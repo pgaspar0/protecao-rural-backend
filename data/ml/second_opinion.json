@@ -1,0 +1,106 @@
+{
+  "decisionRule": {
+    "description": "Opens SEGUNDA_OPINIAO ExceptionCase when >= 3 of 6 complementary indicators are in stress.",
+    "kThreshold": 3,
+    "operator": ">=",
+    "totalIndicators": 6
+  },
+  "exceptionReason": "SEGUNDA_OPINIAO",
+  "generatedAtUtc": "2026-11-20T05:00:00Z",
+  "indicators": [
+    {
+      "id": "GGPEN_NDVI",
+      "name": "GGPEN Tech-Agro NDVI",
+      "operator": "<=",
+      "source": "GGPEN_TECH_AGRO",
+      "threshold": "0.33",
+      "unit": "index"
+    },
+    {
+      "id": "SPI_3",
+      "name": "Standardized Precipitation Index (3-month, WMO-No. 1090)",
+      "operator": "<=",
+      "source": "INAMET_CHIRPS",
+      "threshold": "-1.0",
+      "unit": "z-score"
+    },
+    {
+      "id": "CDD",
+      "name": "Consecutive Dry Days (ETCCDI #23)",
+      "operator": ">=",
+      "source": "CHIRPS_V3_FINAL",
+      "threshold": "15",
+      "unit": "days"
+    },
+    {
+      "id": "P30",
+      "name": "30-Day Cumulative Rainfall vs Historical P20",
+      "operator": "<",
+      "source": "CHIRPS_V3_FINAL",
+      "threshold": "42.0",
+      "unit": "mm"
+    },
+    {
+      "id": "ERA5_SOIL_MOISTURE_ANOMALY",
+      "name": "ERA5-Land Root-Zone Soil Moisture Anomaly",
+      "operator": "<=",
+      "source": "ERA5_LAND",
+      "threshold": "-1.0",
+      "unit": "z-score"
+    },
+    {
+      "id": "RELIEF_RUNOFF_RISK",
+      "name": "SRTM Slope Surface Runoff Risk",
+      "operator": ">=",
+      "source": "SRTM_DEM",
+      "threshold": "4.0",
+      "unit": "pct"
+    }
+  ],
+  "leaveOneSeasonOutValidation": {
+    "falseNegativesCaught": 2,
+    "falsePositivesFlagged": 1,
+    "precision": "0.88",
+    "recall": "0.78",
+    "seasonsEvaluated": 44
+  },
+  "modelVersion": "second-opinion-v1.0",
+  "ndviScaleSource": "GGPEN TECH-AGRO FINALISSIMO V1 (Slide 15)",
+  "ndviTiers": [
+    {
+      "code": "MUITO_SAUDAVEL",
+      "labelPt": "MUITO SAUDÁVEL",
+      "maxInclusive": "1.00",
+      "minInclusive": "0.66",
+      "rangeLabel": "0.66 - 1.00"
+    },
+    {
+      "code": "MODERADAMENTE_SAUDAVEL",
+      "labelPt": "MODERADAMENTE SAUDÁVEL",
+      "maxExclusive": "0.66",
+      "minExclusive": "0.33",
+      "rangeLabel": "0.33 - 0.66"
+    },
+    {
+      "code": "ALGUM_TIPO_DE_DEFICIENCIA",
+      "labelPt": "ALGUM TIPO DE DEFICIÊNCIA",
+      "maxInclusive": "0.33",
+      "minExclusive": "0.00",
+      "rangeLabel": "0.00 - 0.33"
+    },
+    {
+      "code": "SEM_ACTIVIDADE_NAO_VEGETAL",
+      "labelPt": "SEM ACTIVIDADE E ALVOS NÃO-VEGETAIS",
+      "maxInclusive": "0.00",
+      "minInclusive": "-1.00",
+      "rangeLabel": "-1.00 - 0.00"
+    }
+  ],
+  "neverAltersPayout": true,
+  "ruleCode": "RN-85",
+  "stressTrigger": {
+    "metric": "GGPEN_NDVI",
+    "operator": "<=",
+    "threshold": "0.33"
+  }
+}

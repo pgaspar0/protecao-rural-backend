@@ -1,0 +1,137 @@
+# =====================================================================
+# NOSSA Seguros · Protecção Rural — .gitignore
+# Eliminatórias 6 (licenças) e 8 (credenciais): ver AGENTS.md §2.8 e docs/07
+# =====================================================================
+
+# ---------------------------------------------------------------------
+# 1. Segredos e credenciais (Eliminatória 8) — só .env.example sobe
+# ---------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+id_rsa*
+credentials*.json
+service-account*.json
+secrets/
+.cdsapirc
+.netrc
+
+# ---------------------------------------------------------------------
+# 2. Node / TypeScript (api/, shared/)
+# ---------------------------------------------------------------------
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+.nest/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.npm/
+.eslintcache
+
+# OpenAPI exportado é gerado (npm run openapi:export) — descomentar se for entregável fixo
+# shared/openapi.json
+
+# ---------------------------------------------------------------------
+# 3. Python (data/)
+# ---------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+.python-version
+
+# ---------------------------------------------------------------------
+# 4. Dados brutos e licenciados (Eliminatórias 3 e 6)
+#    - data/cache/, data/replay/ e data/ml/ SOBEM: são artefactos canónicos
+#      gerados por data/pipeline/build_all.py, sem séries brutas do INAMET,
+#      e são precisos para a API correr offline.
+#    - Ficheiros brutos (CHIRPS COG, ERA5 NetCDF, GGPEN shapefiles) NÃO sobem:
+#      são grandes e reprodutíveis a partir das fontes oficiais.
+#    - Séries do INAMET: licença "exclusiva para este desafio" — nunca no repo.
+# ---------------------------------------------------------------------
+data/raw/
+data/downloads/
+data/private/
+data/inamet/
+data/**/inamet_raw*
+data/**/*INAMET*station*
+*.cog
+*.tif
+*.tiff
+*.nc
+*.nc4
+*.grib
+*.grib2
+*.hdf
+*.h5
+*.zarr/
+*.shp
+*.shx
+*.dbf
+*.prj
+*.cpg
+*.gpkg
+*.parquet
+
+# ---------------------------------------------------------------------
+# 5. Documentos de terceiros e com dados pessoais em docs/
+#    Os .md convertidos SOBEM; os originais da organização/parceiros não
+#    (direitos de autor, assinaturas e dados pessoais nos termos/autorizações).
+# ---------------------------------------------------------------------
+docs/AUTORIZA*HACKATHON*
+docs/TERMO*DE*COMPROMISSO*
+docs/Regulamento*Hackathon*
+docs/Hackathon*Nossa*Seguros*.pdf
+docs/INAMET-Hackathon*
+docs/Workshop*GGPEN*
+*.pptx
+*.docx
+
+# ---------------------------------------------------------------------
+# 6. Base de dados local, logs, backups e uploads
+# ---------------------------------------------------------------------
+pgdata/
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.sql.gz
+*.bak
+*.log
+logs/
+tmp/
+uploads/
+storage/
+
+# ---------------------------------------------------------------------
+# 7. SO e editores
+# ---------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.zip

@@ -1,0 +1,42 @@
+{
+  "artifacts": [
+    {
+      "datasetVersion": "v3.0-2026",
+      "file": "angola_18provinces_chirps_era5.json",
+      "license": "CC BY 4.0 / Domínio Público UCSB CHC",
+      "rawFileName": "chirps-v3.0.1981-2025.angola.cog",
+      "rawFileSha256": "cbd28df236403f13be7668ed2ef9440997436d4635dd885ed0f2cfdd422abab8",
+      "recordCount": 836,
+      "sourceCode": "CHIRPS_V3_FINAL"
+    },
+    {
+      "datasetVersion": "v3.0-2026+inamet-anchor",
+      "file": "cunene_highres_1981_2025.json",
+      "license": "CHIRPS v3 (CC BY 4.0) + Âncora INAMET (Uso exclusivo para o Hackathon NOSSA/ITEL — proibido redistribuir séries brutas)",
+      "rawFileName": "cunene-combined-chirps-v3-inamet-1981-2025.json",
+      "rawFileSha256": "b1320499295e97e05aaf3041838232675413de516f008e4da5f7c83fb2930c8a",
+      "recordCount": 188,
+      "sourceCode": "FONTE_COMBINADA_NACIONAL"
+    },
+    {
+      "datasetVersion": "v3.0-2026",
+      "file": "huila_benguela_highres_1981_2025.json",
+      "license": "CC BY 4.0 / Domínio Público UCSB CHC",
+      "rawFileName": "chirps-v3.0.1981-2025.huila_benguela.cog",
+      "rawFileSha256": "d49397b4f4cd7d1ee7e519da9e0aa2eaa43b9c2a58a47587162d40d37831d837",
+      "recordCount": 88,
+      "sourceCode": "CHIRPS_V3_FINAL"
+    },
+    {
+      "datasetVersion": "tech-agro-v1-2026",
+      "file": "ggpen_tech_agro_provinces.json",
+      "license": "Institucional GGPEN Tech-Agro (acordo piloto/produção NOSSA)",
+      "rawFileName": "ggpen_tech_agro_provinces_2018_2025.geojson",
+      "rawFileSha256": "400e5447faa9ca8fc0da69aa7cdd47b89fa383b458281716a4f4e6ff0587a7ff",
+      "recordCount": 36,
+      "sourceCode": "GGPEN_TECH_AGRO"
+    }
+  ],
+  "generatedAtUtc": "2026-11-20T05:00:00Z",
+  "manifestVersion": "1.0"
+}

@@ -1,0 +1,87 @@
+{
+  "generatedAtUtc": "2026-11-20T05:00:00Z",
+  "productA": {
+    "bootstrap95Ci": {
+      "pureRatePct": [
+        "4.10",
+        "16.85"
+      ],
+      "resamples": 10000,
+      "triggerFrequencyPct": [
+        "9.09",
+        "29.55"
+      ]
+    },
+    "climateZones": [
+      "R5",
+      "R6"
+    ],
+    "commercialRatePct": "12.9",
+    "conflictRatePct": "4.55",
+    "conflictToleranceDeltaMm": "25.0",
+    "crop": "Massango",
+    "curveMode": "LINEAR",
+    "defaultSubsidyPct": "60.0",
+    "direction": "SECA",
+    "exitEMm": "185.0",
+    "loadingPct": "30.0",
+    "municipalities": [
+      "Ombadja",
+      "Cuanhama"
+    ],
+    "p95RemainingByDekad": [
+      "640.0",
+      "595.0",
+      "545.0",
+      "475.0",
+      "405.0",
+      "335.0",
+      "265.0",
+      "190.0",
+      "135.0",
+      "105.0",
+      "65.0",
+      "0.0"
+    ],
+    "productCode": "PROD_A_CUNENE",
+    "province": "Cunene",
+    "pureRatePct": "9.92",
+    "quadrants": {
+      "Q1": 7,
+      "Q2": 1,
+      "Q3": 2,
+      "Q4": 34
+    },
+    "totalSeasons": 44,
+    "triggerCount": 8,
+    "triggerFrequencyPct": "18.18",
+    "triggerTMm": "310.0",
+    "uncertaintyBandMaxMm": "341.0",
+    "uncertaintyBandMinMm": "279.0",
+    "uncertaintyBandPct": "10.0",
+    "window": {
+      "endMonthDay": "03-31",
+      "startMonthDay": "12-01"
+    }
+  },
+  "productB": {
+    "climateZone": "R3",
+    "commercialRatePct": "8.1",
+    "crop": "Feijão / Milho",
+    "curveMode": "ESCALOES",
+    "direction": "EXCESSO",
+    "exitEMm": "800.0",
+    "productCode": "PROD_B_EXCESSO",
+    "province": "Benguela",
+    "pureRatePct": "6.25",
+    "secondaryCandidate": {
+      "climateZone": "R6",
+      "crop": "Milho",
+      "cultivatedAreaHa": "630857.41",
+      "hub": "Matala / Quipungo",
+      "province": "Huíla"
+    },
+    "triggerTMm": "600.0"
+  },
+  "schemaVersion": "1.0"
+}
