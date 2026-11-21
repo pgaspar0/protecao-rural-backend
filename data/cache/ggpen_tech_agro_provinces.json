@@ -1,0 +1,689 @@
+{
+  "generatedAtUtc": "2026-11-20T05:00:00Z",
+  "ndviScale": [
+    {
+      "code": "MUITO_SAUDAVEL",
+      "labelPt": "MUITO SAUDÁVEL",
+      "maxInclusive": "1.00",
+      "minInclusive": "0.66",
+      "rangeLabel": "0.66 - 1.00"
+    },
+    {
+      "code": "MODERADAMENTE_SAUDAVEL",
+      "labelPt": "MODERADAMENTE SAUDÁVEL",
+      "maxExclusive": "0.66",
+      "minExclusive": "0.33",
+      "rangeLabel": "0.33 - 0.66"
+    },
+    {
+      "code": "ALGUM_TIPO_DE_DEFICIENCIA",
+      "labelPt": "ALGUM TIPO DE DEFICIÊNCIA",
+      "maxInclusive": "0.33",
+      "minExclusive": "0.00",
+      "rangeLabel": "0.00 - 0.33"
+    },
+    {
+      "code": "SEM_ACTIVIDADE_NAO_VEGETAL",
+      "labelPt": "SEM ACTIVIDADE E ALVOS NÃO-VEGETAIS",
+      "maxInclusive": "0.00",
+      "minInclusive": "-1.00",
+      "rangeLabel": "-1.00 - 0.00"
+    }
+  ],
+  "observations": [
+    {
+      "datasetVersion": "tech-agro-v1-2026",
+      "observedDate": "2024-02-29",
+      "pixelId": "AO-CAB-01",
+      "qualityFlag": "VALID",
+      "rawFileRef": "ggpen_tech_agro_provinces_2018_2025.geojson",
+      "rawFileSha256": "539b2afd56a58f67b4ded9ee16e3eef00935537f5bd23a0feea6ea2043bdf4c3",
+      "sourceCode": "GGPEN_TECH_AGRO",
+      "unit": "index",
+      "valueDecimal": "0.64",
+      "variable": "NDVI"
+    },
+    {
+      "datasetVersion": "tech-agro-v1-2026",
+      "observedDate": "2024-02-29",
+      "pixelId": "AO-ZAI-01",
+      "qualityFlag": "VALID",
+      "rawFileRef": "ggpen_tech_agro_provinces_2018_2025.geojson",
+      "rawFileSha256": "539b2afd56a58f67b4ded9ee16e3eef00935537f5bd23a0feea6ea2043bdf4c3",
+      "sourceCode": "GGPEN_TECH_AGRO",
+      "unit": "index",
+      "valueDecimal": "0.61",
+      "variable": "NDVI"
+    },
+    {
+      "datasetVersion": "tech-agro-v1-2026",
+      "observedDate": "2024-02-29",
+      "pixelId": "AO-UIG-01",
+      "qualityFlag": "VALID",
+      "rawFileRef": "ggpen_tech_agro_provinces_2018_2025.geojson",
+      "rawFileSha256": "539b2afd56a58f67b4ded9ee16e3eef00935537f5bd23a0feea6ea2043bdf4c3",
+      "sourceCode": "GGPEN_TECH_AGRO",
+      "unit": "index",
+      "valueDecimal": "0.65",
+      "variable": "NDVI"
+    },
+    {
+      "datasetVersion": "tech-agro-v1-2026",
+      "observedDate": "2024-02-29",
+      "pixelId": "AO-BGO-01",
+      "qualityFlag": "VALID",
+      "rawFileRef": "ggpen_tech_agro_provinces_2018_2025.geojson",
+      "rawFileSha256": "539b2afd56a58f67b4ded9ee16e3eef00935537f5bd23a0feea6ea2043bdf4c3",
+      "sourceCode": "GGPEN_TECH_AGRO",
+      "unit": "index",
+      "valueDecimal": "0.52",
+      "variable": "NDVI"
+    },
+    {
+      "datasetVersion": "tech-agro-v1-2026",
+      "observedDate": "2024-02-29",
+      "pixelId": "AO-LUA-01",
+      "qualityFlag": "VALID",
+      "rawFileRef": "ggpen_tech_agro_provinces_2018_2025.geojson",
+      "rawFileSha256": "539b2afd56a58f67b4ded9ee16e3eef00935537f5bd23a0feea6ea2043bdf4c3",
+      "sourceCode": "GGPEN_TECH_AGRO",
+      "unit": "index",
+      "valueDecimal": "0.44",
+      "variable": "NDVI"
+    },
+    {
+      "datasetVersion": "tech-agro-v1-2026",
+      "observedDate": "2024-02-29",
+      "pixelId": "AO-CNO-01",
+      "qualityFlag": "VALID",
+      "rawFileRef": "ggpen_tech_agro_provinces_2018_2025.geojson",
+      "rawFileSha256": "539b2afd56a58f67b4ded9ee16e3eef00935537f5bd23a0feea6ea2043bdf4c3",
+      "sourceCode": "GGPEN_TECH_AGRO",
+      "unit": "index",
+      "valueDecimal": "0.60",
+      "variable": "NDVI"
+    },
+    {
+      "datasetVersion": "tech-agro-v1-2026",
+      "observedDate": "2024-02-29",
+      "pixelId": "AO-MAL-01",
+      "qualityFlag": "VALID",
+      "rawFileRef": "ggpen_tech_agro_provinces_2018_2025.geojson",
+      "rawFileSha256": "539b2afd56a58f67b4ded9ee16e3eef00935537f5bd23a0feea6ea2043bdf4c3",
+      "sourceCode": "GGPEN_TECH_AGRO",
+      "unit": "index",
+      "valueDecimal": "0.59",
+      "variable": "NDVI"
+    },
+    {
+      "datasetVersion": "tech-agro-v1-2026",
+      "observedDate": "2024-02-29",
+      "pixelId": "AO-LNO-01",
+      "qualityFlag": "VALID",
+      "rawFileRef": "ggpen_tech_agro_provinces_2018_2025.geojson",
+      "rawFileSha256": "539b2afd56a58f67b4ded9ee16e3eef00935537f5bd23a0feea6ea2043bdf4c3",
+      "sourceCode": "GGPEN_TECH_AGRO",
+      "unit": "index",
+      "valueDecimal": "0.63",
+      "variable": "NDVI"
+    },
+    {
+      "datasetVersion": "tech-agro-v1-2026",
+      "observedDate": "2024-02-29",
+      "pixelId": "AO-LSU-01",
+      "qualityFlag": "VALID",
+      "rawFileRef": "ggpen_tech_agro_provinces_2018_2025.geojson",
+      "rawFileSha256": "539b2afd56a58f67b4ded9ee16e3eef00935537f5bd23a0feea6ea2043bdf4c3",
+      "sourceCode": "GGPEN_TECH_AGRO",
+      "unit": "index",
+      "valueDecimal": "0.60",
+      "variable": "NDVI"
+    },
+    {
+      "datasetVersion": "tech-agro-v1-2026",
+      "observedDate": "2024-02-29",
+      "pixelId": "AO-CSU-01",
+      "qualityFlag": "VALID",
+      "rawFileRef": "ggpen_tech_agro_provinces_2018_2025.geojson",
+      "rawFileSha256": "539b2afd56a58f67b4ded9ee16e3eef00935537f5bd23a0feea6ea2043bdf4c3",
+      "sourceCode": "GGPEN_TECH_AGRO",
+      "unit": "index",
+      "valueDecimal": "0.57",
+      "variable": "NDVI"
+    },
+    {
+      "datasetVersion": "tech-agro-v1-2026",
+      "observedDate": "2024-02-29",
+      "pixelId": "AO-BGU-01",
+      "qualityFlag": "VALID",
+      "rawFileRef": "ggpen_tech_agro_provinces_2018_2025.geojson",
+      "rawFileSha256": "539b2afd56a58f67b4ded9ee16e3eef00935537f5bd23a0feea6ea2043bdf4c3",
+      "sourceCode": "GGPEN_TECH_AGRO",
+      "unit": "index",
+      "valueDecimal": "0.51",
+      "variable": "NDVI"
+    },
+    {
+      "datasetVersion": "tech-agro-v1-2026",
+      "observedDate": "2024-02-29",
+      "pixelId": "AO-HUA-01",
+      "qualityFlag": "VALID",
+      "rawFileRef": "ggpen_tech_agro_provinces_2018_2025.geojson",
+      "rawFileSha256": "539b2afd56a58f67b4ded9ee16e3eef00935537f5bd23a0feea6ea2043bdf4c3",
+      "sourceCode": "GGPEN_TECH_AGRO",
+      "unit": "index",
+      "valueDecimal": "0.62",
+      "variable": "NDVI"
+    },
+    {
+      "datasetVersion": "tech-agro-v1-2026",
+      "observedDate": "2024-02-29",
+      "pixelId": "AO-BIE-01",
+      "qualityFlag": "VALID",
+      "rawFileRef": "ggpen_tech_agro_provinces_2018_2025.geojson",
+      "rawFileSha256": "539b2afd56a58f67b4ded9ee16e3eef00935537f5bd23a0feea6ea2043bdf4c3",
+      "sourceCode": "GGPEN_TECH_AGRO",
+      "unit": "index",
+      "valueDecimal": "0.60",
+      "variable": "NDVI"
+    },
+    {
+      "datasetVersion": "tech-agro-v1-2026",
+      "observedDate": "2024-02-29",
+      "pixelId": "AO-MOX-01",
+      "qualityFlag": "VALID",
+      "rawFileRef": "ggpen_tech_agro_provinces_2018_2025.geojson",
+      "rawFileSha256": "539b2afd56a58f67b4ded9ee16e3eef00935537f5bd23a0feea6ea2043bdf4c3",
+      "sourceCode": "GGPEN_TECH_AGRO",
+      "unit": "index",
+      "valueDecimal": "0.58",
+      "variable": "NDVI"
+    },
+    {
+      "datasetVersion": "tech-agro-v1-2026",
+      "observedDate": "2024-02-29",
+      "pixelId": "AO-NAM-01",
+      "qualityFlag": "VALID",
+      "rawFileRef": "ggpen_tech_agro_provinces_2018_2025.geojson",
+      "rawFileSha256": "539b2afd56a58f67b4ded9ee16e3eef00935537f5bd23a0feea6ea2043bdf4c3",
+      "sourceCode": "GGPEN_TECH_AGRO",
+      "unit": "index",
+      "valueDecimal": "0.29",
+      "variable": "NDVI"
+    },
+    {
+      "datasetVersion": "tech-agro-v1-2026",
+      "observedDate": "2024-02-29",
+      "pixelId": "AO-CUN-CUANHAMA-01",
+      "qualityFlag": "VALID",
+      "rawFileRef": "ggpen_tech_agro_provinces_2018_2025.geojson",
+      "rawFileSha256": "539b2afd56a58f67b4ded9ee16e3eef00935537f5bd23a0feea6ea2043bdf4c3",
+      "sourceCode": "GGPEN_TECH_AGRO",
+      "unit": "index",
+      "valueDecimal": "0.38",
+      "variable": "NDVI"
+    },
+    {
+      "datasetVersion": "tech-agro-v1-2026",
+      "observedDate": "2024-02-29",
+      "pixelId": "AO-HUI-01",
+      "qualityFlag": "VALID",
+      "rawFileRef": "ggpen_tech_agro_provinces_2018_2025.geojson",
+      "rawFileSha256": "539b2afd56a58f67b4ded9ee16e3eef00935537f5bd23a0feea6ea2043bdf4c3",
+      "sourceCode": "GGPEN_TECH_AGRO",
+      "unit": "index",
+      "valueDecimal": "0.55",
+      "variable": "NDVI"
+    },
+    {
+      "datasetVersion": "tech-agro-v1-2026",
+      "observedDate": "2024-02-29",
+      "pixelId": "AO-CCU-01",
+      "qualityFlag": "VALID",
+      "rawFileRef": "ggpen_tech_agro_provinces_2018_2025.geojson",
+      "rawFileSha256": "539b2afd56a58f67b4ded9ee16e3eef00935537f5bd23a0feea6ea2043bdf4c3",
+      "sourceCode": "GGPEN_TECH_AGRO",
+      "unit": "index",
+      "valueDecimal": "0.50",
+      "variable": "NDVI"
+    }
+  ],
+  "provinceCount": 18,
+  "provinces": [
+    {
+      "baselineNdvi": "0.64",
+      "climateZoneCode": "R1",
+      "climateZones": [
+        "R1"
+      ],
+      "code": "CAB",
+      "cultivatedAreaHa": "3200.00",
+      "drainageClass": "MODERATE",
+      "elevationM": "42",
+      "lat": "-5.5500",
+      "lon": "12.2000",
+      "ndviTier": "MODERADAMENTE_SAUDAVEL",
+      "pixelId": "AO-CAB-01",
+      "precision": "CALIBRATED_ESTIMATE",
+      "primaryCrops": [
+        "Mandioca",
+        "Banana",
+        "Feijão"
+      ],
+      "provenanceNote": "Cabinda omitted in Slide 16 numeric labels; calibrated forest-enclave estimate",
+      "province": "Cabinda",
+      "slopePct": "3.1"
+    },
+    {
+      "baselineNdvi": "0.61",
+      "climateZoneCode": "R1",
+      "climateZones": [
+        "R1"
+      ],
+      "code": "ZAI",
+      "cultivatedAreaHa": "9126.54",
+      "drainageClass": "MODERATE",
+      "elevationM": "510",
+      "lat": "-6.2670",
+      "lon": "14.2400",
+      "ndviTier": "MODERADAMENTE_SAUDAVEL",
+      "pixelId": "AO-ZAI-01",
+      "precision": "EXACT",
+      "primaryCrops": [
+        "Mandioca",
+        "Feijão",
+        "Milho"
+      ],
+      "provenanceNote": "GGPEN Tech-Agro Slide 16 exact 2018-2021 average",
+      "province": "Zaire",
+      "slopePct": "2.8"
+    },
+    {
+      "baselineNdvi": "0.65",
+      "climateZoneCode": "R1",
+      "climateZones": [
+        "R1"
+      ],
+      "code": "UIG",
+      "cultivatedAreaHa": "10287.32",
+      "drainageClass": "WELL_DRAINED",
+      "elevationM": "825",
+      "lat": "-7.6087",
+      "lon": "15.0613",
+      "ndviTier": "MODERADAMENTE_SAUDAVEL",
+      "pixelId": "AO-UIG-01",
+      "precision": "EXACT",
+      "primaryCrops": [
+        "Café",
+        "Mandioca",
+        "Feijão"
+      ],
+      "provenanceNote": "GGPEN Tech-Agro Slide 16 exact 2018-2021 average",
+      "province": "Uíge",
+      "slopePct": "4.2"
+    },
+    {
+      "baselineNdvi": "0.52",
+      "climateZoneCode": "R1",
+      "climateZones": [
+        "R1"
+      ],
+      "code": "BGO",
+      "cultivatedAreaHa": "16400.00",
+      "drainageClass": "POOR_FLOODPLAIN",
+      "elevationM": "85",
+      "lat": "-8.5785",
+      "lon": "13.6643",
+      "ndviTier": "MODERADAMENTE_SAUDAVEL",
+      "pixelId": "AO-BGO-01",
+      "precision": "APPROXIMATE_SLIDE_16",
+      "primaryCrops": [
+        "Banana",
+        "Mandioca",
+        "Milho"
+      ],
+      "provenanceNote": "GGPEN Tech-Agro Slide 16 approximate chart bar (~16.4k ha)",
+      "province": "Bengo",
+      "slopePct": "1.9"
+    },
+    {
+      "baselineNdvi": "0.44",
+      "climateZoneCode": "R1",
+      "climateZones": [
+        "R1"
+      ],
+      "code": "LUA",
+      "cultivatedAreaHa": "21619.61",
+      "drainageClass": "MODERATE",
+      "elevationM": "68",
+      "lat": "-8.9200",
+      "lon": "13.3700",
+      "ndviTier": "MODERADAMENTE_SAUDAVEL",
+      "pixelId": "AO-LUA-01",
+      "precision": "EXACT",
+      "primaryCrops": [
+        "Hortícolas",
+        "Milho",
+        "Mandioca"
+      ],
+      "provenanceNote": "GGPEN Tech-Agro Slide 16 exact 2018-2021 average",
+      "province": "Luanda",
+      "slopePct": "1.4"
+    },
+    {
+      "baselineNdvi": "0.60",
+      "climateZoneCode": "R1",
+      "climateZones": [
+        "R1"
+      ],
+      "code": "CNO",
+      "cultivatedAreaHa": "15400.00",
+      "drainageClass": "WELL_DRAINED",
+      "elevationM": "770",
+      "lat": "-9.2978",
+      "lon": "14.9116",
+      "ndviTier": "MODERADAMENTE_SAUDAVEL",
+      "pixelId": "AO-CNO-01",
+      "precision": "APPROXIMATE_SLIDE_16",
+      "primaryCrops": [
+        "Café",
+        "Mandioca",
+        "Milho"
+      ],
+      "provenanceNote": "GGPEN Tech-Agro Slide 16 approximate chart bar (~15.4k ha)",
+      "province": "Cuanza Norte",
+      "slopePct": "4.6"
+    },
+    {
+      "baselineNdvi": "0.59",
+      "climateZoneCode": "R2",
+      "climateZones": [
+        "R2"
+      ],
+      "code": "MAL",
+      "cultivatedAreaHa": "57857.02",
+      "drainageClass": "WELL_DRAINED",
+      "elevationM": "1140",
+      "lat": "-9.5402",
+      "lon": "16.3410",
+      "ndviTier": "MODERADAMENTE_SAUDAVEL",
+      "pixelId": "AO-MAL-01",
+      "precision": "EXACT",
+      "primaryCrops": [
+        "Milho",
+        "Mandioca",
+        "Feijão"
+      ],
+      "provenanceNote": "GGPEN Tech-Agro Slide 16 exact 2018-2021 average",
+      "province": "Malanje",
+      "slopePct": "2.5"
+    },
+    {
+      "baselineNdvi": "0.63",
+      "climateZoneCode": "R2",
+      "climateZones": [
+        "R2"
+      ],
+      "code": "LNO",
+      "cultivatedAreaHa": "12899.98",
+      "drainageClass": "MODERATE",
+      "elevationM": "730",
+      "lat": "-7.3800",
+      "lon": "20.8300",
+      "ndviTier": "MODERADAMENTE_SAUDAVEL",
+      "pixelId": "AO-LNO-01",
+      "precision": "EXACT",
+      "primaryCrops": [
+        "Mandioca",
+        "Milho",
+        "Arroz"
+      ],
+      "provenanceNote": "GGPEN Tech-Agro Slide 16 exact 2018-2021 average",
+      "province": "Lunda Norte",
+      "slopePct": "2.1"
+    },
+    {
+      "baselineNdvi": "0.60",
+      "climateZoneCode": "R2",
+      "climateZones": [
+        "R2"
+      ],
+      "code": "LSU",
+      "cultivatedAreaHa": "4199.04",
+      "drainageClass": "WELL_DRAINED",
+      "elevationM": "1080",
+      "lat": "-9.6608",
+      "lon": "20.3916",
+      "ndviTier": "MODERADAMENTE_SAUDAVEL",
+      "pixelId": "AO-LSU-01",
+      "precision": "EXACT",
+      "primaryCrops": [
+        "Mandioca",
+        "Milho",
+        "Amendoim"
+      ],
+      "provenanceNote": "GGPEN Tech-Agro Slide 16 exact 2018-2021 average",
+      "province": "Lunda Sul",
+      "slopePct": "2.3"
+    },
+    {
+      "baselineNdvi": "0.57",
+      "climateZoneCode": "R3",
+      "climateZones": [
+        "R3"
+      ],
+      "code": "CSU",
+      "cultivatedAreaHa": "82300.00",
+      "drainageClass": "WELL_DRAINED",
+      "elevationM": "1180",
+      "lat": "-11.2061",
+      "lon": "14.3600",
+      "ndviTier": "MODERADAMENTE_SAUDAVEL",
+      "pixelId": "AO-CSU-01",
+      "precision": "APPROXIMATE_SLIDE_16",
+      "primaryCrops": [
+        "Milho",
+        "Feijão",
+        "Café"
+      ],
+      "provenanceNote": "GGPEN Tech-Agro Slide 16 approximate chart bar (~82.3k ha)",
+      "province": "Cuanza Sul",
+      "slopePct": "3.8"
+    },
+    {
+      "baselineNdvi": "0.51",
+      "climateZoneCode": "R3",
+      "climateZones": [
+        "R3"
+      ],
+      "code": "BGU",
+      "cultivatedAreaHa": "140076.17",
+      "drainageClass": "POOR_COASTAL_BASIN",
+      "elevationM": "35",
+      "lat": "-12.5763",
+      "lon": "13.4055",
+      "ndviTier": "MODERADAMENTE_SAUDAVEL",
+      "pixelId": "AO-BGU-01",
+      "precision": "EXACT",
+      "primaryCrops": [
+        "Feijão",
+        "Milho",
+        "Hortícolas"
+      ],
+      "provenanceNote": "GGPEN Tech-Agro Slide 16 exact 2018-2021 average (Produto B EXCESSO)",
+      "province": "Benguela",
+      "slopePct": "2.4"
+    },
+    {
+      "baselineNdvi": "0.62",
+      "climateZoneCode": "R3",
+      "climateZones": [
+        "R3"
+      ],
+      "code": "HUA",
+      "cultivatedAreaHa": "204782.18",
+      "drainageClass": "WELL_DRAINED",
+      "elevationM": "1700",
+      "lat": "-12.7761",
+      "lon": "15.7392",
+      "ndviTier": "MODERADAMENTE_SAUDAVEL",
+      "pixelId": "AO-HUA-01",
+      "precision": "EXACT",
+      "primaryCrops": [
+        "Milho",
+        "Feijão",
+        "Batata"
+      ],
+      "provenanceNote": "GGPEN Tech-Agro Slide 16 exact 2018-2021 average",
+      "province": "Huambo",
+      "slopePct": "4.5"
+    },
+    {
+      "baselineNdvi": "0.60",
+      "climateZoneCode": "R4",
+      "climateZones": [
+        "R4"
+      ],
+      "code": "BIE",
+      "cultivatedAreaHa": "65635.21",
+      "drainageClass": "WELL_DRAINED",
+      "elevationM": "1695",
+      "lat": "-12.3833",
+      "lon": "16.9333",
+      "ndviTier": "MODERADAMENTE_SAUDAVEL",
+      "pixelId": "AO-BIE-01",
+      "precision": "EXACT",
+      "primaryCrops": [
+        "Milho",
+        "Feijão",
+        "Mandioca"
+      ],
+      "provenanceNote": "GGPEN Tech-Agro Slide 16 exact 2018-2021 average",
+      "province": "Bié",
+      "slopePct": "3.2"
+    },
+    {
+      "baselineNdvi": "0.58",
+      "climateZoneCode": "R4",
+      "climateZones": [
+        "R4"
+      ],
+      "code": "MOX",
+      "cultivatedAreaHa": "93555.50",
+      "drainageClass": "MODERATE",
+      "elevationM": "1320",
+      "lat": "-11.7833",
+      "lon": "19.9167",
+      "ndviTier": "MODERADAMENTE_SAUDAVEL",
+      "pixelId": "AO-MOX-01",
+      "precision": "EXACT",
+      "primaryCrops": [
+        "Mandioca",
+        "Milho",
+        "Arroz"
+      ],
+      "provenanceNote": "GGPEN Tech-Agro Slide 16 exact 2018-2021 average",
+      "province": "Moxico",
+      "slopePct": "1.8"
+    },
+    {
+      "baselineNdvi": "0.29",
+      "climateZoneCode": "R5",
+      "climateZones": [
+        "R5"
+      ],
+      "code": "NAM",
+      "cultivatedAreaHa": "6793.24",
+      "drainageClass": "ARID_SANDY",
+      "elevationM": "45",
+      "lat": "-15.1961",
+      "lon": "12.1522",
+      "ndviTier": "ALGUM_TIPO_DE_DEFICIENCIA",
+      "pixelId": "AO-NAM-01",
+      "precision": "EXACT",
+      "primaryCrops": [
+        "Milho",
+        "Massango",
+        "Hortícolas"
+      ],
+      "provenanceNote": "GGPEN Tech-Agro Slide 16 exact 2018-2021 average",
+      "province": "Namibe",
+      "slopePct": "2.9"
+    },
+    {
+      "baselineNdvi": "0.38",
+      "climateZoneCode": "R6",
+      "climateZones": [
+        "R5",
+        "R6"
+      ],
+      "code": "CUN",
+      "cultivatedAreaHa": "15362.10",
+      "drainageClass": "SEMI_ARID_SANDY_LOAM",
+      "elevationM": "1108",
+      "lat": "-17.0667",
+      "lon": "15.7333",
+      "ndviTier": "MODERADAMENTE_SAUDAVEL",
+      "pixelId": "AO-CUN-CUANHAMA-01",
+      "precision": "EXACT",
+      "primaryCrops": [
+        "Massango",
+        "Sorgo",
+        "Feijão-frade"
+      ],
+      "provenanceNote": "GGPEN Tech-Agro Slide 16 exact 2018-2021 average (Produto A pilot)",
+      "province": "Cunene",
+      "slopePct": "1.5"
+    },
+    {
+      "baselineNdvi": "0.55",
+      "climateZoneCode": "R6",
+      "climateZones": [
+        "R6"
+      ],
+      "code": "HUI",
+      "cultivatedAreaHa": "630857.41",
+      "drainageClass": "WELL_DRAINED",
+      "elevationM": "1310",
+      "lat": "-14.7400",
+      "lon": "15.0300",
+      "ndviTier": "MODERADAMENTE_SAUDAVEL",
+      "pixelId": "AO-HUI-01",
+      "precision": "EXACT",
+      "primaryCrops": [
+        "Milho",
+        "Massango",
+        "Feijão"
+      ],
+      "provenanceNote": "GGPEN Tech-Agro Slide 16 exact 2018-2021 average (#1 province, Produto B candidate)",
+      "province": "Huíla",
+      "slopePct": "3.4"
+    },
+    {
+      "baselineNdvi": "0.50",
+      "climateZoneCode": "R7",
+      "climateZones": [
+        "R7"
+      ],
+      "code": "CCU",
+      "cultivatedAreaHa": "56123.42",
+      "drainageClass": "SANDY_KALAHARI",
+      "elevationM": "1348",
+      "lat": "-14.6585",
+      "lon": "17.6910",
+      "ndviTier": "MODERADAMENTE_SAUDAVEL",
+      "pixelId": "AO-CCU-01",
+      "precision": "EXACT",
+      "primaryCrops": [
+        "Massango",
+        "Milho",
+        "Mandioca"
+      ],
+      "provenanceNote": "GGPEN Tech-Agro Slide 16 exact 2018-2021 average",
+      "province": "Cuando Cubango",
+      "slopePct": "1.7"
+    }
+  ],
+  "schemaVersion": "1.0",
+  "source": "GGPEN Tech-Agro (Slides 14-16)"
+}

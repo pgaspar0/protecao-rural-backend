@@ -1,0 +1,6 @@
+# Core pipeline runtime uses Python 3.11+ stdlib (decimal, json, csv, hashlib, datetime, calendar, pathlib)
+# to guarantee RN-57 Decimal precision and offline zero-dependency execution.
+# Only OSS-compatible (MIT / BSD-3-Clause / Apache-2.0) packages are listed below.
+pytest>=8.0.0          # MIT License (test suite)
+pandas>=2.2.0          # BSD-3-Clause (optional tabular CSV/raw ingestion)
+numpy>=1.26.0          # BSD-3-Clause (optional raster/array extraction)

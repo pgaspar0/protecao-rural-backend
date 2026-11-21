@@ -1,0 +1,497 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// ENUMS (21)
+// ============================================================================
+
+enum UserRole {
+  CLIENT
+  MANAGER
+  OPERATOR
+}
+
+enum ClimateZoneCode {
+  R1
+  R2
+  R3
+  R4
+  R5
+  R6
+  R7
+}
+
+enum ProductVersionStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum SettlementModel {
+  PARAMETRIC_AUTOMATIC
+  HYBRID_REMOTE_SENSING
+  TRADITIONAL_INDEMNITY
+}
+
+enum CampaignMode {
+  PRODUCTION
+  REPLAY
+}
+
+enum QuoteStatus {
+  ACTIVE
+  ACCEPTED
+  EXPIRED
+}
+
+enum PolicyStatus {
+  PENDENTE_PAGAMENTO
+  ACTIVA
+  ENCERRADA
+  CANCELADA
+}
+
+enum SponsorReceivableStatus {
+  A_RECEBER
+  RECEBIDO
+  NAO_APLICAVEL
+}
+
+enum DataSourceRole {
+  ANCHOR
+  DECISION
+  CONFIRMATION
+  EVIDENCE
+}
+
+enum ObservationVariable {
+  PRECIP_MM
+  NDVI
+  SOIL_MOISTURE
+  TMAX_C
+  SPI_3
+}
+
+enum QualityFlag {
+  VALID
+  INVALID
+  SIMULATED
+}
+
+enum SettlementPhase {
+  ADVANCE
+  FINAL_SETTLEMENT
+  MANUAL_CLAIM
+}
+
+enum ClaimStatus {
+  APROVADO
+  EM_ANALISE
+  REJEITADO
+  PAGO
+}
+
+enum SeverityLabel {
+  SEM_EVENTO
+  LEVE
+  MODERADA
+  SEVERA
+  MAXIMA
+}
+
+enum ExceptionReason {
+  DADOS_INSUFICIENTES
+  FONTE_INDISPONIVEL
+  CONFLITO_FONTES
+  LIMITE_CARTEIRA
+  RECLAMACAO
+  SEGUNDA_OPINIAO
+}
+
+enum ExceptionStatus {
+  ABERTA
+  AGUARDANDO_DADOS
+  APROVADA
+  RECUSADA
+}
+
+enum PaymentChannel {
+  UNITEL_MONEY
+  BANK_TRANSFER
+  SIMULATED_PAY
+}
+
+enum PaymentOrderStatus {
+  PENDENTE
+  ENVIADO
+  CONFIRMADO
+  FALHADO
+}
+
+enum NotificationChannel {
+  SMS
+  IN_APP
+  USSD
+}
+
+enum NotificationStatus {
+  SENT
+  SIMULATED
+}
+
+enum ClockMode {
+  REAL
+  SIMULATED
+}
+
+// ============================================================================
+// DOMAIN MODELS (15)
+// ============================================================================
+
+model User {
+  id              String   @id @default(uuid())
+  role            UserRole
+  name            String
+  phone           String?  @unique
+  email           String?  @unique
+  documentId      String?
+  passwordHash    String?
+  cooperativeName String?
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  farms             Farm[]
+  quotes            Quote[]
+  policies          Policy[]
+  notifications     Notification[]
+  auditLogs         AuditLog[]
+  decidedExceptions ExceptionCase[] @relation("OperatorDecisions")
+
+  @@index([role])
+  @@index([documentId])
+}
+
+model Farm {
+  id                     String          @id @default(uuid())
+  ownerId                String
+  name                   String
+  province               String
+  municipality           String
+  climateZone            ClimateZoneCode
+  lat                    Float
+  lon                    Float
+  pixelId                String
+  nearestInametStationId String
+  declaredAreaHa         Decimal         @db.Decimal(10, 2)
+  declaredCrop           String
+  ggpenEstimatedAreaHa   Decimal?        @db.Decimal(10, 2)
+  ggpenCropType          String?
+  ggpenLandUseClass      String?
+  ggpenNdviBaseline      Decimal?        @db.Decimal(5, 3)
+  ggpenNdviTier          String?
+  slopePct               Decimal?        @db.Decimal(5, 2)
+  elevationM             Decimal?        @db.Decimal(7, 1)
+  drainageClass          String?
+  createdAt              DateTime        @default(now())
+  updatedAt              DateTime        @updatedAt
+
+  owner    User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  quotes   Quote[]
+  policies Policy[]
+
+  @@index([ownerId])
+  @@index([province, municipality])
+  @@index([pixelId])
+}
+
+model Product {
+  id        String   @id @default(uuid())
+  code      String   @unique
+  name      String
+  isPilot   Boolean  @default(false)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  versions ProductVersion[]
+}
+
+model ProductVersion {
+  id              String               @id @default(uuid())
+  productId       String
+  version         Int
+  status          ProductVersionStatus @default(DRAFT)
+  settlementModel SettlementModel      @default(PARAMETRIC_AUTOMATIC)
+  configJson      Json
+  termsText       String
+  publishedAt     DateTime?
+  createdAt       DateTime             @default(now())
+
+  product  Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  quotes   Quote[]
+  policies Policy[]
+
+  @@unique([productId, version])
+  @@index([status])
+}
+
+model Quote {
+  id                     String       @id @default(uuid())
+  userId                 String
+  farmId                 String
+  productVersionId       String
+  campaignMode           CampaignMode @default(PRODUCTION)
+  season                 String
+  capitalKz              Int
+  pureRatePct            Decimal      @db.Decimal(6, 2)
+  commercialRatePct      Decimal      @db.Decimal(6, 2)
+  finalRatePct           Decimal      @db.Decimal(6, 2)
+  totalPremiumKz         Int
+  sponsorShareKz         Int
+  farmerShareKz          Int
+  subsidyPct             Decimal      @db.Decimal(6, 2)
+  triggerT               Decimal      @db.Decimal(8, 1)
+  exitE                  Decimal      @db.Decimal(8, 1)
+  historicalTriggerCount Int
+  historicalTotalYears   Int
+  severityTableJson      Json
+  explanationJson        Json
+  expiresAt              DateTime
+  status                 QuoteStatus  @default(ACTIVE)
+  createdAt              DateTime     @default(now())
+
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  farm           Farm           @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  productVersion ProductVersion @relation(fields: [productVersionId], references: [id])
+  policy         Policy?
+
+  @@index([userId, expiresAt])
+  @@index([farmId, campaignMode])
+}
+
+model Policy {
+  id                      String                  @id @default(uuid())
+  policyNumber            String                  @unique
+  userId                  String
+  farmId                  String
+  productVersionId        String
+  quoteId                 String                  @unique
+  campaignMode            CampaignMode            @default(PRODUCTION)
+  season                  String
+  status                  PolicyStatus            @default(PENDENTE_PAGAMENTO)
+  capitalKz               Int
+  farmerShareKz           Int
+  sponsorShareKz          Int
+  sponsorReceivableStatus SponsorReceivableStatus @default(A_RECEBER)
+  acceptedAt              DateTime?
+  acceptedTermsVersion    String?
+  issuedAt                DateTime?
+  externalIssuanceRef     String?
+  createdAt               DateTime                @default(now())
+  updatedAt               DateTime                @updatedAt
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  farm           Farm            @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  productVersion ProductVersion  @relation(fields: [productVersionId], references: [id])
+  quote          Quote           @relation(fields: [quoteId], references: [id])
+  claims         Claim[]
+  indexReadings  IndexReading[]
+  exceptionCases ExceptionCase[]
+  paymentOrders  PaymentOrder[]
+  notifications  Notification[]
+
+  // Partial unique index on (farmId, productVersionId, season, campaignMode)
+  // WHERE "status" != 'CANCELADA' is defined in the SQL migration (RN-05).
+  @@index([farmId, productVersionId, season, campaignMode])
+  @@index([status, campaignMode])
+  @@index([userId])
+}
+
+model DataSource {
+  id             String         @id @default(uuid())
+  code           String         @unique
+  name           String
+  priority       Int
+  role           DataSourceRole
+  waitDaysParam  Int            @default(0)
+  licenseNote    String
+  isActive       Boolean        @default(true)
+  lastIngestedAt DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  observations Observation[]
+
+  @@index([priority])
+}
+
+model Observation {
+  id             String              @id @default(uuid())
+  sourceCode     String
+  datasetVersion String
+  pixelId        String
+  stationId      String?
+  observedDate   DateTime            @db.Date
+  variable       ObservationVariable
+  valueDecimal   Decimal             @db.Decimal(12, 4)
+  unit           String              @default("mm")
+  qualityFlag    QualityFlag
+  rawFileRef     String?
+  rawFileSha256  String
+  ingestedAt     DateTime            @default(now())
+
+  dataSource DataSource @relation(fields: [sourceCode], references: [code])
+
+  @@unique([sourceCode, datasetVersion, pixelId, observedDate, variable])
+  @@index([pixelId, observedDate, sourceCode, variable])
+}
+
+model IndexReading {
+  id             String       @id @default(uuid())
+  policyId       String
+  windowId       String
+  asOfDate       DateTime     @db.Date
+  dekadIndex     Int
+  accumulatedMm  Decimal      @db.Decimal(10, 1)
+  normalToDateMm Decimal      @db.Decimal(10, 1)
+  p95RemainingMm Decimal?     @db.Decimal(10, 1)
+  validDays      Int
+  totalDays      Int
+  sourceCode     String
+  campaignMode   CampaignMode
+  createdAt      DateTime     @default(now())
+
+  policy Policy @relation(fields: [policyId], references: [id], onDelete: Cascade)
+
+  @@unique([policyId, windowId, asOfDate, sourceCode])
+  @@index([policyId, campaignMode])
+}
+
+model Claim {
+  id                     String          @id @default(uuid())
+  policyId               String
+  windowId               String
+  settlementPhase        SettlementPhase
+  dekadKey               String
+  campaignMode           CampaignMode
+  status                 ClaimStatus
+  ruleCode               String
+  decisionSourceCode     String
+  decisionRainfallMm     Decimal         @db.Decimal(10, 1)
+  confirmationSourceCode String?
+  confirmationRainfallMm Decimal?        @db.Decimal(10, 1)
+  payoutPct              Decimal         @db.Decimal(6, 2)
+  indemnityKz            Int
+  alreadyPaidAdvanceKz   Int             @default(0)
+  netPayableKz           Int
+  severityLabel          SeverityLabel
+  explanationJson        Json
+  receiptJson            Json
+  receiptHash            String
+  evaluatedAt            DateTime        @default(now())
+
+  policy         Policy          @relation(fields: [policyId], references: [id], onDelete: Cascade)
+  paymentOrder   PaymentOrder?
+  exceptionCases ExceptionCase[]
+
+  @@unique([policyId, windowId, settlementPhase, dekadKey])
+  @@index([status, campaignMode])
+}
+
+model ExceptionCase {
+  id               String          @id @default(uuid())
+  policyId         String
+  claimId          String?
+  reason           ExceptionReason
+  status           ExceptionStatus @default(ABERTA)
+  evidenceJson     Json
+  operatorId       String?
+  chosenSourceCode String?
+  justification    String?
+  deadlineAt       DateTime?
+  decidedAt        DateTime?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  policy   Policy @relation(fields: [policyId], references: [id], onDelete: Cascade)
+  claim    Claim? @relation(fields: [claimId], references: [id], onDelete: SetNull)
+  operator User?  @relation("OperatorDecisions", fields: [operatorId], references: [id], onDelete: SetNull)
+
+  @@index([status, reason])
+  @@index([policyId])
+}
+
+model PaymentOrder {
+  id                 String             @id @default(uuid())
+  claimId            String             @unique
+  policyId           String
+  amountKz           Int
+  channel            PaymentChannel
+  status             PaymentOrderStatus @default(PENDENTE)
+  attemptCount       Int                @default(0)
+  referenceCode      String             @unique
+  externalPaymentRef String?
+  lastError          String?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  claim  Claim  @relation(fields: [claimId], references: [id], onDelete: Cascade)
+  policy Policy @relation(fields: [policyId], references: [id], onDelete: Cascade)
+
+  @@index([status, policyId])
+}
+
+model Notification {
+  id          String              @id @default(uuid())
+  userId      String
+  policyId    String?
+  channel     NotificationChannel
+  phoneNumber String?
+  messageType String
+  summaryText String
+  payloadJson Json?
+  status      NotificationStatus
+  createdAt   DateTime            @default(now())
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  policy Policy? @relation(fields: [policyId], references: [id], onDelete: SetNull)
+
+  @@index([phoneNumber, createdAt])
+  @@index([userId, createdAt])
+}
+
+model AuditLog {
+  id          BigInt   @id @default(autoincrement())
+  actorId     String?
+  actorRole   String
+  action      String
+  entityType  String
+  entityId    String
+  ruleCode    String?
+  payloadJson Json
+  prevHash    String
+  entryHash   String
+  createdAt   DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, createdAt])
+  @@index([actorId])
+}
+
+model SystemClockState {
+  id                   Int       @id @default(1)
+  mode                 ClockMode @default(REAL)
+  simulatedNowIso      String?
+  replaySeason         String?
+  replayActive         Boolean   @default(false)
+  injectedFailuresJson Json      @default("{}")
+  updatedAt            DateTime  @updatedAt
+}

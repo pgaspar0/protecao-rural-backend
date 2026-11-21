@@ -1,0 +1,5108 @@
+{
+  "climateZones": {
+    "R1": {
+      "cessationLabel": "31/May",
+      "cessationMonthDay": "05-31",
+      "code": "R1",
+      "durationDaysNonLeap": 266,
+      "name": "R1 Northwest",
+      "onsetLabel": "8/Sep",
+      "onsetMonthDay": "09-08"
+    },
+    "R2": {
+      "cessationLabel": "3/Jun",
+      "cessationMonthDay": "06-03",
+      "code": "R2",
+      "durationDaysNonLeap": 307,
+      "name": "R2 Northeast",
+      "onsetLabel": "1/Aug",
+      "onsetMonthDay": "08-01"
+    },
+    "R3": {
+      "cessationLabel": "18/May",
+      "cessationMonthDay": "05-18",
+      "code": "R3",
+      "durationDaysNonLeap": 252,
+      "name": "R3 Central West",
+      "onsetLabel": "9/Sep",
+      "onsetMonthDay": "09-09"
+    },
+    "R4": {
+      "cessationLabel": "16/May",
+      "cessationMonthDay": "05-16",
+      "code": "R4",
+      "durationDaysNonLeap": 261,
+      "name": "R4 Central East",
+      "onsetLabel": "29/Aug",
+      "onsetMonthDay": "08-29"
+    },
+    "R5": {
+      "cessationLabel": "9/May",
+      "cessationMonthDay": "05-09",
+      "code": "R5",
+      "durationDaysNonLeap": 215,
+      "name": "R5 Southwest",
+      "onsetLabel": "7/Oct",
+      "onsetMonthDay": "10-07"
+    },
+    "R6": {
+      "cessationLabel": "13/May",
+      "cessationMonthDay": "05-13",
+      "code": "R6",
+      "durationDaysNonLeap": 240,
+      "name": "R6 South Central",
+      "onsetLabel": "16/Sep",
+      "onsetMonthDay": "09-16"
+    },
+    "R7": {
+      "cessationLabel": "12/May",
+      "cessationMonthDay": "05-12",
+      "code": "R7",
+      "durationDaysNonLeap": 235,
+      "name": "R7 Southeast",
+      "onsetLabel": "20/Sep",
+      "onsetMonthDay": "09-20"
+    }
+  },
+  "generatedAtUtc": "2026-11-20T05:00:00Z",
+  "pixelCount": 19,
+  "pixels": [
+    {
+      "climateZoneCode": "R1",
+      "climateZoneName": "R1 Northwest",
+      "drainageClass": "MODERATE",
+      "durationDaysNonLeap": 266,
+      "elevationM": "42",
+      "lat": "-5.5500",
+      "latestObservation": {
+        "datasetVersion": "v3.0-2026",
+        "observedDate": "2024-03-31",
+        "pixelId": "AO-CAB-01",
+        "qualityFlag": "VALID",
+        "rawFileRef": "chirps-v3.0.1981-2025.AO-CAB-01.cog",
+        "rawFileSha256": "e18771a6389ab9461acecd9df8facf243d5d06cb87ab4c3f82c3b7f0ad550b49",
+        "sourceCode": "CHIRPS_V3_FINAL",
+        "unit": "mm",
+        "valueDecimal": "49.1",
+        "variable": "PRECIP_MM"
+      },
+      "lon": "12.2000",
+      "municipality": "Cabinda",
+      "nearestInametStationId": "INAMET-CAB-01",
+      "normalDecMarRainfallMm": "640.0",
+      "p95RemainingByDekad": [
+        "890.4",
+        "827.8",
+        "758.3",
+        "660.9",
+        "563.5",
+        "466.1",
+        "368.7",
+        "264.3",
+        "187.8",
+        "146.1",
+        "90.4",
+        "0.0"
+      ],
+      "pixelId": "AO-CAB-01",
+      "province": "Cabinda",
+      "rainyCessation": "05-31",
+      "rainyOnset": "09-08",
+      "seasons": [
+        {
+          "chirpsV3FinalMm": "396.8",
+          "era5LandQmMm": "388.9",
+          "season": "1981/82"
+        },
+        {
+          "chirpsV3FinalMm": "505.6",
+          "era5LandQmMm": "495.5",
+          "season": "1982/83"
+        },
+        {
+          "chirpsV3FinalMm": "614.4",
+          "era5LandQmMm": "602.1",
+          "season": "1983/84"
+        },
+        {
+          "chirpsV3FinalMm": "723.2",
+          "era5LandQmMm": "708.7",
+          "season": "1984/85"
+        },
+        {
+          "chirpsV3FinalMm": "832.0",
+          "era5LandQmMm": "815.4",
+          "season": "1985/86"
+        },
+        {
+          "chirpsV3FinalMm": "454.4",
+          "era5LandQmMm": "445.3",
+          "season": "1986/87"
+        },
+        {
+          "chirpsV3FinalMm": "563.2",
+          "era5LandQmMm": "551.9",
+          "season": "1987/88"
+        },
+        {
+          "chirpsV3FinalMm": "672.0",
+          "era5LandQmMm": "658.6",
+          "season": "1988/89"
+        },
+        {
+          "chirpsV3FinalMm": "780.8",
+          "era5LandQmMm": "765.2",
+          "season": "1989/90"
+        },
+        {
+          "chirpsV3FinalMm": "403.2",
+          "era5LandQmMm": "395.1",
+          "season": "1990/91"
+        },
+        {
+          "chirpsV3FinalMm": "512.0",
+          "era5LandQmMm": "501.8",
+          "season": "1991/92"
+        },
+        {
+          "chirpsV3FinalMm": "620.8",
+          "era5LandQmMm": "608.4",
+          "season": "1992/93"
+        },
+        {
+          "chirpsV3FinalMm": "729.6",
+          "era5LandQmMm": "715.0",
+          "season": "1993/94"
+        },
+        {
+          "chirpsV3FinalMm": "838.4",
+          "era5LandQmMm": "821.6",
+          "season": "1994/95"
+        },
+        {
+          "chirpsV3FinalMm": "460.8",
+          "era5LandQmMm": "451.6",
+          "season": "1995/96"
+        },
+        {
+          "chirpsV3FinalMm": "569.6",
+          "era5LandQmMm": "558.2",
+          "season": "1996/97"
+        },
+        {
+          "chirpsV3FinalMm": "678.4",
+          "era5LandQmMm": "664.8",
+          "season": "1997/98"
+        },
+        {
+          "chirpsV3FinalMm": "787.2",
+          "era5LandQmMm": "771.5",
+          "season": "1998/99"
+        },
+        {
+          "chirpsV3FinalMm": "409.6",
+          "era5LandQmMm": "401.4",
+          "season": "1999/00"
+        },
+        {
+          "chirpsV3FinalMm": "518.4",
+          "era5LandQmMm": "508.0",
+          "season": "2000/01"
+        },
+        {
+          "chirpsV3FinalMm": "627.2",
+          "era5LandQmMm": "614.7",
+          "season": "2001/02"
+        },
+        {
+          "chirpsV3FinalMm": "736.0",
+          "era5LandQmMm": "721.3",
+          "season": "2002/03"
+        },
+        {
+          "chirpsV3FinalMm": "844.8",
+          "era5LandQmMm": "827.9",
+          "season": "2003/04"
+        },
+        {
+          "chirpsV3FinalMm": "467.2",
+          "era5LandQmMm": "457.9",
+          "season": "2004/05"
+        },
+        {
+          "chirpsV3FinalMm": "576.0",
+          "era5LandQmMm": "564.5",
+          "season": "2005/06"
+        },
+        {
+          "chirpsV3FinalMm": "684.8",
+          "era5LandQmMm": "671.1",
+          "season": "2006/07"
+        },
+        {
+          "chirpsV3FinalMm": "793.6",
+          "era5LandQmMm": "777.7",
+          "season": "2007/08"
+        },
+        {
+          "chirpsV3FinalMm": "416.0",
+          "era5LandQmMm": "407.7",
+          "season": "2008/09"
+        },
+        {
+          "chirpsV3FinalMm": "524.8",
+          "era5LandQmMm": "514.3",
+          "season": "2009/10"
+        },
+        {
+          "chirpsV3FinalMm": "633.6",
+          "era5LandQmMm": "620.9",
+          "season": "2010/11"
+        },
+        {
+          "chirpsV3FinalMm": "742.4",
+          "era5LandQmMm": "727.6",
+          "season": "2011/12"
+        },
+        {
+          "chirpsV3FinalMm": "851.2",
+          "era5LandQmMm": "834.2",
+          "season": "2012/13"
+        },
+        {
+          "chirpsV3FinalMm": "473.6",
+          "era5LandQmMm": "464.1",
+          "season": "2013/14"
+        },
+        {
+          "chirpsV3FinalMm": "582.4",
+          "era5LandQmMm": "570.8",
+          "season": "2014/15"
+        },
+        {
+          "chirpsV3FinalMm": "691.2",
+          "era5LandQmMm": "677.4",
+          "season": "2015/16"
+        },
+        {
+          "chirpsV3FinalMm": "800.0",
+          "era5LandQmMm": "784.0",
+          "season": "2016/17"
+        },
+        {
+          "chirpsV3FinalMm": "422.4",
+          "era5LandQmMm": "414.0",
+          "season": "2017/18"
+        },
+        {
+          "chirpsV3FinalMm": "531.2",
+          "era5LandQmMm": "520.6",
+          "season": "2018/19"
+        },
+        {
+          "chirpsV3FinalMm": "640.0",
+          "era5LandQmMm": "627.2",
+          "season": "2019/20"
+        },
+        {
+          "chirpsV3FinalMm": "748.8",
+          "era5LandQmMm": "733.8",
+          "season": "2020/21"
+        },
+        {
+          "chirpsV3FinalMm": "857.6",
+          "era5LandQmMm": "840.4",
+          "season": "2021/22"
+        },
+        {
+          "chirpsV3FinalMm": "480.0",
+          "era5LandQmMm": "470.4",
+          "season": "2022/23"
+        },
+        {
+          "chirpsV3FinalMm": "588.8",
+          "era5LandQmMm": "577.0",
+          "season": "2023/24"
+        },
+        {
+          "chirpsV3FinalMm": "697.6",
+          "era5LandQmMm": "683.6",
+          "season": "2024/25"
+        }
+      ],
+      "slopePct": "3.1"
+    },
+    {
+      "climateZoneCode": "R1",
+      "climateZoneName": "R1 Northwest",
+      "drainageClass": "MODERATE",
+      "durationDaysNonLeap": 266,
+      "elevationM": "510",
+      "lat": "-6.2670",
+      "latestObservation": {
+        "datasetVersion": "v3.0-2026",
+        "observedDate": "2024-03-31",
+        "pixelId": "AO-ZAI-01",
+        "qualityFlag": "VALID",
+        "rawFileRef": "chirps-v3.0.1981-2025.AO-ZAI-01.cog",
+        "rawFileSha256": "1514084f759b7fccc9f0e73aceb827cbd25a032357c5940375800540189c1699",
+        "sourceCode": "CHIRPS_V3_FINAL",
+        "unit": "mm",
+        "valueDecimal": "60.4",
+        "variable": "PRECIP_MM"
+      },
+      "lon": "14.2400",
+      "municipality": "Mbanza Kongo",
+      "nearestInametStationId": "INAMET-ZAI-01",
+      "normalDecMarRainfallMm": "690.0",
+      "p95RemainingByDekad": [
+        "960.0",
+        "892.5",
+        "817.5",
+        "712.5",
+        "607.5",
+        "502.5",
+        "397.5",
+        "285.0",
+        "202.5",
+        "157.5",
+        "97.5",
+        "0.0"
+      ],
+      "pixelId": "AO-ZAI-01",
+      "province": "Zaire",
+      "rainyCessation": "05-31",
+      "rainyOnset": "09-08",
+      "seasons": [
+        {
+          "chirpsV3FinalMm": "517.5",
+          "era5LandQmMm": "507.2",
+          "season": "1981/82"
+        },
+        {
+          "chirpsV3FinalMm": "634.8",
+          "era5LandQmMm": "622.1",
+          "season": "1982/83"
+        },
+        {
+          "chirpsV3FinalMm": "752.1",
+          "era5LandQmMm": "737.1",
+          "season": "1983/84"
+        },
+        {
+          "chirpsV3FinalMm": "869.4",
+          "era5LandQmMm": "852.0",
+          "season": "1984/85"
+        },
+        {
+          "chirpsV3FinalMm": "462.3",
+          "era5LandQmMm": "453.1",
+          "season": "1985/86"
+        },
+        {
+          "chirpsV3FinalMm": "579.6",
+          "era5LandQmMm": "568.0",
+          "season": "1986/87"
+        },
+        {
+          "chirpsV3FinalMm": "696.9",
+          "era5LandQmMm": "683.0",
+          "season": "1987/88"
+        },
+        {
+          "chirpsV3FinalMm": "814.2",
+          "era5LandQmMm": "797.9",
+          "season": "1988/89"
+        },
+        {
+          "chirpsV3FinalMm": "931.5",
+          "era5LandQmMm": "912.9",
+          "season": "1989/90"
+        },
+        {
+          "chirpsV3FinalMm": "524.4",
+          "era5LandQmMm": "513.9",
+          "season": "1990/91"
+        },
+        {
+          "chirpsV3FinalMm": "641.7",
+          "era5LandQmMm": "628.9",
+          "season": "1991/92"
+        },
+        {
+          "chirpsV3FinalMm": "759.0",
+          "era5LandQmMm": "743.8",
+          "season": "1992/93"
+        },
+        {
+          "chirpsV3FinalMm": "876.3",
+          "era5LandQmMm": "858.8",
+          "season": "1993/94"
+        },
+        {
+          "chirpsV3FinalMm": "469.2",
+          "era5LandQmMm": "459.8",
+          "season": "1994/95"
+        },
+        {
+          "chirpsV3FinalMm": "586.5",
+          "era5LandQmMm": "574.8",
+          "season": "1995/96"
+        },
+        {
+          "chirpsV3FinalMm": "703.8",
+          "era5LandQmMm": "689.7",
+          "season": "1996/97"
+        },
+        {
+          "chirpsV3FinalMm": "821.1",
+          "era5LandQmMm": "804.7",
+          "season": "1997/98"
+        },
+        {
+          "chirpsV3FinalMm": "938.4",
+          "era5LandQmMm": "919.6",
+          "season": "1998/99"
+        },
+        {
+          "chirpsV3FinalMm": "531.3",
+          "era5LandQmMm": "520.7",
+          "season": "1999/00"
+        },
+        {
+          "chirpsV3FinalMm": "648.6",
+          "era5LandQmMm": "635.6",
+          "season": "2000/01"
+        },
+        {
+          "chirpsV3FinalMm": "765.9",
+          "era5LandQmMm": "750.6",
+          "season": "2001/02"
+        },
+        {
+          "chirpsV3FinalMm": "883.2",
+          "era5LandQmMm": "865.5",
+          "season": "2002/03"
+        },
+        {
+          "chirpsV3FinalMm": "476.1",
+          "era5LandQmMm": "466.6",
+          "season": "2003/04"
+        },
+        {
+          "chirpsV3FinalMm": "593.4",
+          "era5LandQmMm": "581.5",
+          "season": "2004/05"
+        },
+        {
+          "chirpsV3FinalMm": "710.7",
+          "era5LandQmMm": "696.5",
+          "season": "2005/06"
+        },
+        {
+          "chirpsV3FinalMm": "828.0",
+          "era5LandQmMm": "811.4",
+          "season": "2006/07"
+        },
+        {
+          "chirpsV3FinalMm": "945.3",
+          "era5LandQmMm": "926.4",
+          "season": "2007/08"
+        },
+        {
+          "chirpsV3FinalMm": "538.2",
+          "era5LandQmMm": "527.4",
+          "season": "2008/09"
+        },
+        {
+          "chirpsV3FinalMm": "655.5",
+          "era5LandQmMm": "642.4",
+          "season": "2009/10"
+        },
+        {
+          "chirpsV3FinalMm": "772.8",
+          "era5LandQmMm": "757.3",
+          "season": "2010/11"
+        },
+        {
+          "chirpsV3FinalMm": "890.1",
+          "era5LandQmMm": "872.3",
+          "season": "2011/12"
+        },
+        {
+          "chirpsV3FinalMm": "483.0",
+          "era5LandQmMm": "473.3",
+          "season": "2012/13"
+        },
+        {
+          "chirpsV3FinalMm": "600.3",
+          "era5LandQmMm": "588.3",
+          "season": "2013/14"
+        },
+        {
+          "chirpsV3FinalMm": "717.6",
+          "era5LandQmMm": "703.2",
+          "season": "2014/15"
+        },
+        {
+          "chirpsV3FinalMm": "834.9",
+          "era5LandQmMm": "818.2",
+          "season": "2015/16"
+        },
+        {
+          "chirpsV3FinalMm": "427.8",
+          "era5LandQmMm": "419.2",
+          "season": "2016/17"
+        },
+        {
+          "chirpsV3FinalMm": "545.1",
+          "era5LandQmMm": "534.2",
+          "season": "2017/18"
+        },
+        {
+          "chirpsV3FinalMm": "662.4",
+          "era5LandQmMm": "649.2",
+          "season": "2018/19"
+        },
+        {
+          "chirpsV3FinalMm": "779.7",
+          "era5LandQmMm": "764.1",
+          "season": "2019/20"
+        },
+        {
+          "chirpsV3FinalMm": "897.0",
+          "era5LandQmMm": "879.1",
+          "season": "2020/21"
+        },
+        {
+          "chirpsV3FinalMm": "489.9",
+          "era5LandQmMm": "480.1",
+          "season": "2021/22"
+        },
+        {
+          "chirpsV3FinalMm": "607.2",
+          "era5LandQmMm": "595.1",
+          "season": "2022/23"
+        },
+        {
+          "chirpsV3FinalMm": "724.5",
+          "era5LandQmMm": "710.0",
+          "season": "2023/24"
+        },
+        {
+          "chirpsV3FinalMm": "841.8",
+          "era5LandQmMm": "825.0",
+          "season": "2024/25"
+        }
+      ],
+      "slopePct": "2.8"
+    },
+    {
+      "climateZoneCode": "R1",
+      "climateZoneName": "R1 Northwest",
+      "drainageClass": "WELL_DRAINED",
+      "durationDaysNonLeap": 266,
+      "elevationM": "825",
+      "lat": "-7.6087",
+      "latestObservation": {
+        "datasetVersion": "v3.0-2026",
+        "observedDate": "2024-03-31",
+        "pixelId": "AO-UIG-01",
+        "qualityFlag": "VALID",
+        "rawFileRef": "chirps-v3.0.1981-2025.AO-UIG-01.cog",
+        "rawFileSha256": "d69660bd47c248a1dac7aea352ff879c07feec7d1cb2b767fb467dfbd374ab7a",
+        "sourceCode": "CHIRPS_V3_FINAL",
+        "unit": "mm",
+        "valueDecimal": "76.7",
+        "variable": "PRECIP_MM"
+      },
+      "lon": "15.0613",
+      "municipality": "Uíge",
+      "nearestInametStationId": "INAMET-UIG-01",
+      "normalDecMarRainfallMm": "780.0",
+      "p95RemainingByDekad": [
+        "1085.2",
+        "1008.9",
+        "924.1",
+        "805.4",
+        "686.7",
+        "568.0",
+        "449.3",
+        "322.2",
+        "228.9",
+        "178.0",
+        "110.2",
+        "0.0"
+      ],
+      "pixelId": "AO-UIG-01",
+      "province": "Uíge",
+      "rainyCessation": "05-31",
+      "rainyOnset": "09-08",
+      "seasons": [
+        {
+          "chirpsV3FinalMm": "686.4",
+          "era5LandQmMm": "672.7",
+          "season": "1981/82"
+        },
+        {
+          "chirpsV3FinalMm": "819.0",
+          "era5LandQmMm": "802.6",
+          "season": "1982/83"
+        },
+        {
+          "chirpsV3FinalMm": "951.6",
+          "era5LandQmMm": "932.6",
+          "season": "1983/84"
+        },
+        {
+          "chirpsV3FinalMm": "491.4",
+          "era5LandQmMm": "481.6",
+          "season": "1984/85"
+        },
+        {
+          "chirpsV3FinalMm": "624.0",
+          "era5LandQmMm": "611.5",
+          "season": "1985/86"
+        },
+        {
+          "chirpsV3FinalMm": "756.6",
+          "era5LandQmMm": "741.5",
+          "season": "1986/87"
+        },
+        {
+          "chirpsV3FinalMm": "889.2",
+          "era5LandQmMm": "871.4",
+          "season": "1987/88"
+        },
+        {
+          "chirpsV3FinalMm": "1021.8",
+          "era5LandQmMm": "1001.4",
+          "season": "1988/89"
+        },
+        {
+          "chirpsV3FinalMm": "561.6",
+          "era5LandQmMm": "550.4",
+          "season": "1989/90"
+        },
+        {
+          "chirpsV3FinalMm": "694.2",
+          "era5LandQmMm": "680.3",
+          "season": "1990/91"
+        },
+        {
+          "chirpsV3FinalMm": "826.8",
+          "era5LandQmMm": "810.3",
+          "season": "1991/92"
+        },
+        {
+          "chirpsV3FinalMm": "959.4",
+          "era5LandQmMm": "940.2",
+          "season": "1992/93"
+        },
+        {
+          "chirpsV3FinalMm": "499.2",
+          "era5LandQmMm": "489.2",
+          "season": "1993/94"
+        },
+        {
+          "chirpsV3FinalMm": "631.8",
+          "era5LandQmMm": "619.2",
+          "season": "1994/95"
+        },
+        {
+          "chirpsV3FinalMm": "764.4",
+          "era5LandQmMm": "749.1",
+          "season": "1995/96"
+        },
+        {
+          "chirpsV3FinalMm": "897.0",
+          "era5LandQmMm": "879.1",
+          "season": "1996/97"
+        },
+        {
+          "chirpsV3FinalMm": "1029.6",
+          "era5LandQmMm": "1009.0",
+          "season": "1997/98"
+        },
+        {
+          "chirpsV3FinalMm": "569.4",
+          "era5LandQmMm": "558.0",
+          "season": "1998/99"
+        },
+        {
+          "chirpsV3FinalMm": "702.0",
+          "era5LandQmMm": "688.0",
+          "season": "1999/00"
+        },
+        {
+          "chirpsV3FinalMm": "834.6",
+          "era5LandQmMm": "817.9",
+          "season": "2000/01"
+        },
+        {
+          "chirpsV3FinalMm": "967.2",
+          "era5LandQmMm": "947.9",
+          "season": "2001/02"
+        },
+        {
+          "chirpsV3FinalMm": "507.0",
+          "era5LandQmMm": "496.9",
+          "season": "2002/03"
+        },
+        {
+          "chirpsV3FinalMm": "639.6",
+          "era5LandQmMm": "626.8",
+          "season": "2003/04"
+        },
+        {
+          "chirpsV3FinalMm": "772.2",
+          "era5LandQmMm": "756.8",
+          "season": "2004/05"
+        },
+        {
+          "chirpsV3FinalMm": "904.8",
+          "era5LandQmMm": "886.7",
+          "season": "2005/06"
+        },
+        {
+          "chirpsV3FinalMm": "1037.4",
+          "era5LandQmMm": "1016.7",
+          "season": "2006/07"
+        },
+        {
+          "chirpsV3FinalMm": "577.2",
+          "era5LandQmMm": "565.7",
+          "season": "2007/08"
+        },
+        {
+          "chirpsV3FinalMm": "709.8",
+          "era5LandQmMm": "695.6",
+          "season": "2008/09"
+        },
+        {
+          "chirpsV3FinalMm": "842.4",
+          "era5LandQmMm": "825.6",
+          "season": "2009/10"
+        },
+        {
+          "chirpsV3FinalMm": "975.0",
+          "era5LandQmMm": "955.5",
+          "season": "2010/11"
+        },
+        {
+          "chirpsV3FinalMm": "514.8",
+          "era5LandQmMm": "504.5",
+          "season": "2011/12"
+        },
+        {
+          "chirpsV3FinalMm": "647.4",
+          "era5LandQmMm": "634.5",
+          "season": "2012/13"
+        },
+        {
+          "chirpsV3FinalMm": "780.0",
+          "era5LandQmMm": "764.4",
+          "season": "2013/14"
+        },
+        {
+          "chirpsV3FinalMm": "912.6",
+          "era5LandQmMm": "894.3",
+          "season": "2014/15"
+        },
+        {
+          "chirpsV3FinalMm": "1045.2",
+          "era5LandQmMm": "1024.3",
+          "season": "2015/16"
+        },
+        {
+          "chirpsV3FinalMm": "585.0",
+          "era5LandQmMm": "573.3",
+          "season": "2016/17"
+        },
+        {
+          "chirpsV3FinalMm": "717.6",
+          "era5LandQmMm": "703.2",
+          "season": "2017/18"
+        },
+        {
+          "chirpsV3FinalMm": "850.2",
+          "era5LandQmMm": "833.2",
+          "season": "2018/19"
+        },
+        {
+          "chirpsV3FinalMm": "982.8",
+          "era5LandQmMm": "963.1",
+          "season": "2019/20"
+        },
+        {
+          "chirpsV3FinalMm": "522.6",
+          "era5LandQmMm": "512.1",
+          "season": "2020/21"
+        },
+        {
+          "chirpsV3FinalMm": "655.2",
+          "era5LandQmMm": "642.1",
+          "season": "2021/22"
+        },
+        {
+          "chirpsV3FinalMm": "787.8",
+          "era5LandQmMm": "772.0",
+          "season": "2022/23"
+        },
+        {
+          "chirpsV3FinalMm": "920.4",
+          "era5LandQmMm": "902.0",
+          "season": "2023/24"
+        },
+        {
+          "chirpsV3FinalMm": "1053.0",
+          "era5LandQmMm": "1031.9",
+          "season": "2024/25"
+        }
+      ],
+      "slopePct": "4.2"
+    },
+    {
+      "climateZoneCode": "R1",
+      "climateZoneName": "R1 Northwest",
+      "drainageClass": "POOR_FLOODPLAIN",
+      "durationDaysNonLeap": 266,
+      "elevationM": "85",
+      "lat": "-8.5785",
+      "latestObservation": {
+        "datasetVersion": "v3.0-2026",
+        "observedDate": "2024-03-31",
+        "pixelId": "AO-BGO-01",
+        "qualityFlag": "VALID",
+        "rawFileRef": "chirps-v3.0.1981-2025.AO-BGO-01.cog",
+        "rawFileSha256": "9c39e69901a707850b8aa74841d2e6f19a8f52e82c410d584e5c42b9840ad8cb",
+        "sourceCode": "CHIRPS_V3_FINAL",
+        "unit": "mm",
+        "valueDecimal": "54.0",
+        "variable": "PRECIP_MM"
+      },
+      "lon": "13.6643",
+      "municipality": "Caxito",
+      "nearestInametStationId": "INAMET-BGO-01",
+      "normalDecMarRainfallMm": "495.0",
+      "p95RemainingByDekad": [
+        "688.7",
+        "640.3",
+        "586.5",
+        "511.1",
+        "435.8",
+        "360.5",
+        "285.2",
+        "204.5",
+        "145.3",
+        "113.0",
+        "69.9",
+        "0.0"
+      ],
+      "pixelId": "AO-BGO-01",
+      "province": "Bengo",
+      "rainyCessation": "05-31",
+      "rainyOnset": "09-08",
+      "seasons": [
+        {
+          "chirpsV3FinalMm": "500.0",
+          "era5LandQmMm": "490.0",
+          "season": "1981/82"
+        },
+        {
+          "chirpsV3FinalMm": "584.1",
+          "era5LandQmMm": "572.4",
+          "season": "1982/83"
+        },
+        {
+          "chirpsV3FinalMm": "668.2",
+          "era5LandQmMm": "654.8",
+          "season": "1983/84"
+        },
+        {
+          "chirpsV3FinalMm": "376.2",
+          "era5LandQmMm": "368.7",
+          "season": "1984/85"
+        },
+        {
+          "chirpsV3FinalMm": "460.4",
+          "era5LandQmMm": "451.2",
+          "season": "1985/86"
+        },
+        {
+          "chirpsV3FinalMm": "544.5",
+          "era5LandQmMm": "533.6",
+          "season": "1986/87"
+        },
+        {
+          "chirpsV3FinalMm": "628.6",
+          "era5LandQmMm": "616.0",
+          "season": "1987/88"
+        },
+        {
+          "chirpsV3FinalMm": "336.6",
+          "era5LandQmMm": "329.9",
+          "season": "1988/89"
+        },
+        {
+          "chirpsV3FinalMm": "420.8",
+          "era5LandQmMm": "412.4",
+          "season": "1989/90"
+        },
+        {
+          "chirpsV3FinalMm": "504.9",
+          "era5LandQmMm": "494.8",
+          "season": "1990/91"
+        },
+        {
+          "chirpsV3FinalMm": "589.0",
+          "era5LandQmMm": "577.2",
+          "season": "1991/92"
+        },
+        {
+          "chirpsV3FinalMm": "673.2",
+          "era5LandQmMm": "659.7",
+          "season": "1992/93"
+        },
+        {
+          "chirpsV3FinalMm": "381.2",
+          "era5LandQmMm": "373.6",
+          "season": "1993/94"
+        },
+        {
+          "chirpsV3FinalMm": "465.3",
+          "era5LandQmMm": "456.0",
+          "season": "1994/95"
+        },
+        {
+          "chirpsV3FinalMm": "549.4",
+          "era5LandQmMm": "538.4",
+          "season": "1995/96"
+        },
+        {
+          "chirpsV3FinalMm": "633.6",
+          "era5LandQmMm": "620.9",
+          "season": "1996/97"
+        },
+        {
+          "chirpsV3FinalMm": "341.6",
+          "era5LandQmMm": "334.8",
+          "season": "1997/98"
+        },
+        {
+          "chirpsV3FinalMm": "425.7",
+          "era5LandQmMm": "417.2",
+          "season": "1998/99"
+        },
+        {
+          "chirpsV3FinalMm": "509.8",
+          "era5LandQmMm": "499.6",
+          "season": "1999/00"
+        },
+        {
+          "chirpsV3FinalMm": "594.0",
+          "era5LandQmMm": "582.1",
+          "season": "2000/01"
+        },
+        {
+          "chirpsV3FinalMm": "678.2",
+          "era5LandQmMm": "664.6",
+          "season": "2001/02"
+        },
+        {
+          "chirpsV3FinalMm": "386.1",
+          "era5LandQmMm": "378.4",
+          "season": "2002/03"
+        },
+        {
+          "chirpsV3FinalMm": "470.2",
+          "era5LandQmMm": "460.8",
+          "season": "2003/04"
+        },
+        {
+          "chirpsV3FinalMm": "554.4",
+          "era5LandQmMm": "543.3",
+          "season": "2004/05"
+        },
+        {
+          "chirpsV3FinalMm": "638.6",
+          "era5LandQmMm": "625.8",
+          "season": "2005/06"
+        },
+        {
+          "chirpsV3FinalMm": "346.5",
+          "era5LandQmMm": "339.6",
+          "season": "2006/07"
+        },
+        {
+          "chirpsV3FinalMm": "430.6",
+          "era5LandQmMm": "422.0",
+          "season": "2007/08"
+        },
+        {
+          "chirpsV3FinalMm": "514.8",
+          "era5LandQmMm": "504.5",
+          "season": "2008/09"
+        },
+        {
+          "chirpsV3FinalMm": "599.0",
+          "era5LandQmMm": "587.0",
+          "season": "2009/10"
+        },
+        {
+          "chirpsV3FinalMm": "306.9",
+          "era5LandQmMm": "300.8",
+          "season": "2010/11"
+        },
+        {
+          "chirpsV3FinalMm": "391.0",
+          "era5LandQmMm": "383.2",
+          "season": "2011/12"
+        },
+        {
+          "chirpsV3FinalMm": "475.2",
+          "era5LandQmMm": "465.7",
+          "season": "2012/13"
+        },
+        {
+          "chirpsV3FinalMm": "559.4",
+          "era5LandQmMm": "548.2",
+          "season": "2013/14"
+        },
+        {
+          "chirpsV3FinalMm": "643.5",
+          "era5LandQmMm": "630.6",
+          "season": "2014/15"
+        },
+        {
+          "chirpsV3FinalMm": "351.4",
+          "era5LandQmMm": "344.4",
+          "season": "2015/16"
+        },
+        {
+          "chirpsV3FinalMm": "435.6",
+          "era5LandQmMm": "426.9",
+          "season": "2016/17"
+        },
+        {
+          "chirpsV3FinalMm": "519.8",
+          "era5LandQmMm": "509.4",
+          "season": "2017/18"
+        },
+        {
+          "chirpsV3FinalMm": "603.9",
+          "era5LandQmMm": "591.8",
+          "season": "2018/19"
+        },
+        {
+          "chirpsV3FinalMm": "311.8",
+          "era5LandQmMm": "305.6",
+          "season": "2019/20"
+        },
+        {
+          "chirpsV3FinalMm": "396.0",
+          "era5LandQmMm": "388.1",
+          "season": "2020/21"
+        },
+        {
+          "chirpsV3FinalMm": "480.2",
+          "era5LandQmMm": "470.6",
+          "season": "2021/22"
+        },
+        {
+          "chirpsV3FinalMm": "564.3",
+          "era5LandQmMm": "553.0",
+          "season": "2022/23"
+        },
+        {
+          "chirpsV3FinalMm": "648.4",
+          "era5LandQmMm": "635.4",
+          "season": "2023/24"
+        },
+        {
+          "chirpsV3FinalMm": "356.4",
+          "era5LandQmMm": "349.3",
+          "season": "2024/25"
+        }
+      ],
+      "slopePct": "1.9"
+    },
+    {
+      "climateZoneCode": "R1",
+      "climateZoneName": "R1 Northwest",
+      "drainageClass": "MODERATE",
+      "durationDaysNonLeap": 266,
+      "elevationM": "68",
+      "lat": "-8.9200",
+      "latestObservation": {
+        "datasetVersion": "v3.0-2026",
+        "observedDate": "2024-03-31",
+        "pixelId": "AO-LUA-01",
+        "qualityFlag": "VALID",
+        "rawFileRef": "chirps-v3.0.1981-2025.AO-LUA-01.cog",
+        "rawFileSha256": "f94360d592b7864e61d0d8679c96fc946efb925fb8be67030fd83a0c188aab88",
+        "sourceCode": "CHIRPS_V3_FINAL",
+        "unit": "mm",
+        "valueDecimal": "20.4",
+        "variable": "PRECIP_MM"
+      },
+      "lon": "13.3700",
+      "municipality": "Luanda / Viana",
+      "nearestInametStationId": "INAMET-LUA-01",
+      "normalDecMarRainfallMm": "360.0",
+      "p95RemainingByDekad": [
+        "500.9",
+        "465.7",
+        "426.5",
+        "371.7",
+        "317.0",
+        "262.2",
+        "207.4",
+        "148.7",
+        "105.7",
+        "82.2",
+        "50.9",
+        "0.0"
+      ],
+      "pixelId": "AO-LUA-01",
+      "province": "Luanda",
+      "rainyCessation": "05-31",
+      "rainyOnset": "09-08",
+      "seasons": [
+        {
+          "chirpsV3FinalMm": "410.4",
+          "era5LandQmMm": "402.2",
+          "season": "1981/82"
+        },
+        {
+          "chirpsV3FinalMm": "471.6",
+          "era5LandQmMm": "462.2",
+          "season": "1982/83"
+        },
+        {
+          "chirpsV3FinalMm": "259.2",
+          "era5LandQmMm": "254.0",
+          "season": "1983/84"
+        },
+        {
+          "chirpsV3FinalMm": "320.4",
+          "era5LandQmMm": "314.0",
+          "season": "1984/85"
+        },
+        {
+          "chirpsV3FinalMm": "381.6",
+          "era5LandQmMm": "374.0",
+          "season": "1985/86"
+        },
+        {
+          "chirpsV3FinalMm": "442.8",
+          "era5LandQmMm": "433.9",
+          "season": "1986/87"
+        },
+        {
+          "chirpsV3FinalMm": "230.4",
+          "era5LandQmMm": "225.8",
+          "season": "1987/88"
+        },
+        {
+          "chirpsV3FinalMm": "291.6",
+          "era5LandQmMm": "285.8",
+          "season": "1988/89"
+        },
+        {
+          "chirpsV3FinalMm": "352.8",
+          "era5LandQmMm": "345.7",
+          "season": "1989/90"
+        },
+        {
+          "chirpsV3FinalMm": "414.0",
+          "era5LandQmMm": "405.7",
+          "season": "1990/91"
+        },
+        {
+          "chirpsV3FinalMm": "475.2",
+          "era5LandQmMm": "465.7",
+          "season": "1991/92"
+        },
+        {
+          "chirpsV3FinalMm": "262.8",
+          "era5LandQmMm": "257.5",
+          "season": "1992/93"
+        },
+        {
+          "chirpsV3FinalMm": "324.0",
+          "era5LandQmMm": "317.5",
+          "season": "1993/94"
+        },
+        {
+          "chirpsV3FinalMm": "385.2",
+          "era5LandQmMm": "377.5",
+          "season": "1994/95"
+        },
+        {
+          "chirpsV3FinalMm": "446.4",
+          "era5LandQmMm": "437.5",
+          "season": "1995/96"
+        },
+        {
+          "chirpsV3FinalMm": "234.0",
+          "era5LandQmMm": "229.3",
+          "season": "1996/97"
+        },
+        {
+          "chirpsV3FinalMm": "295.2",
+          "era5LandQmMm": "289.3",
+          "season": "1997/98"
+        },
+        {
+          "chirpsV3FinalMm": "356.4",
+          "era5LandQmMm": "349.3",
+          "season": "1998/99"
+        },
+        {
+          "chirpsV3FinalMm": "417.6",
+          "era5LandQmMm": "409.2",
+          "season": "1999/00"
+        },
+        {
+          "chirpsV3FinalMm": "478.8",
+          "era5LandQmMm": "469.2",
+          "season": "2000/01"
+        },
+        {
+          "chirpsV3FinalMm": "266.4",
+          "era5LandQmMm": "261.1",
+          "season": "2001/02"
+        },
+        {
+          "chirpsV3FinalMm": "327.6",
+          "era5LandQmMm": "321.0",
+          "season": "2002/03"
+        },
+        {
+          "chirpsV3FinalMm": "388.8",
+          "era5LandQmMm": "381.0",
+          "season": "2003/04"
+        },
+        {
+          "chirpsV3FinalMm": "450.0",
+          "era5LandQmMm": "441.0",
+          "season": "2004/05"
+        },
+        {
+          "chirpsV3FinalMm": "237.6",
+          "era5LandQmMm": "232.8",
+          "season": "2005/06"
+        },
+        {
+          "chirpsV3FinalMm": "298.8",
+          "era5LandQmMm": "292.8",
+          "season": "2006/07"
+        },
+        {
+          "chirpsV3FinalMm": "360.0",
+          "era5LandQmMm": "352.8",
+          "season": "2007/08"
+        },
+        {
+          "chirpsV3FinalMm": "421.2",
+          "era5LandQmMm": "412.8",
+          "season": "2008/09"
+        },
+        {
+          "chirpsV3FinalMm": "482.4",
+          "era5LandQmMm": "472.8",
+          "season": "2009/10"
+        },
+        {
+          "chirpsV3FinalMm": "270.0",
+          "era5LandQmMm": "264.6",
+          "season": "2010/11"
+        },
+        {
+          "chirpsV3FinalMm": "331.2",
+          "era5LandQmMm": "324.6",
+          "season": "2011/12"
+        },
+        {
+          "chirpsV3FinalMm": "392.4",
+          "era5LandQmMm": "384.6",
+          "season": "2012/13"
+        },
+        {
+          "chirpsV3FinalMm": "453.6",
+          "era5LandQmMm": "444.5",
+          "season": "2013/14"
+        },
+        {
+          "chirpsV3FinalMm": "241.2",
+          "era5LandQmMm": "236.4",
+          "season": "2014/15"
+        },
+        {
+          "chirpsV3FinalMm": "302.4",
+          "era5LandQmMm": "296.4",
+          "season": "2015/16"
+        },
+        {
+          "chirpsV3FinalMm": "363.6",
+          "era5LandQmMm": "356.3",
+          "season": "2016/17"
+        },
+        {
+          "chirpsV3FinalMm": "424.8",
+          "era5LandQmMm": "416.3",
+          "season": "2017/18"
+        },
+        {
+          "chirpsV3FinalMm": "486.0",
+          "era5LandQmMm": "476.3",
+          "season": "2018/19"
+        },
+        {
+          "chirpsV3FinalMm": "273.6",
+          "era5LandQmMm": "268.1",
+          "season": "2019/20"
+        },
+        {
+          "chirpsV3FinalMm": "334.8",
+          "era5LandQmMm": "328.1",
+          "season": "2020/21"
+        },
+        {
+          "chirpsV3FinalMm": "396.0",
+          "era5LandQmMm": "388.1",
+          "season": "2021/22"
+        },
+        {
+          "chirpsV3FinalMm": "457.2",
+          "era5LandQmMm": "448.1",
+          "season": "2022/23"
+        },
+        {
+          "chirpsV3FinalMm": "244.8",
+          "era5LandQmMm": "239.9",
+          "season": "2023/24"
+        },
+        {
+          "chirpsV3FinalMm": "306.0",
+          "era5LandQmMm": "299.9",
+          "season": "2024/25"
+        }
+      ],
+      "slopePct": "1.4"
+    },
+    {
+      "climateZoneCode": "R1",
+      "climateZoneName": "R1 Northwest",
+      "drainageClass": "WELL_DRAINED",
+      "durationDaysNonLeap": 266,
+      "elevationM": "770",
+      "lat": "-9.2978",
+      "latestObservation": {
+        "datasetVersion": "v3.0-2026",
+        "observedDate": "2024-03-31",
+        "pixelId": "AO-CNO-01",
+        "qualityFlag": "VALID",
+        "rawFileRef": "chirps-v3.0.1981-2025.AO-CNO-01.cog",
+        "rawFileSha256": "f80d71da3db33e261cfb3b9cd3850edfdf85952f4e91e61e6acc1253189655da",
+        "sourceCode": "CHIRPS_V3_FINAL",
+        "unit": "mm",
+        "valueDecimal": "47.9",
+        "variable": "PRECIP_MM"
+      },
+      "lon": "14.9116",
+      "municipality": "Ndalatando",
+      "nearestInametStationId": "INAMET-CNO-01",
+      "normalDecMarRainfallMm": "710.0",
+      "p95RemainingByDekad": [
+        "987.8",
+        "918.4",
+        "841.2",
+        "733.2",
+        "625.1",
+        "517.1",
+        "409.0",
+        "293.3",
+        "208.4",
+        "162.1",
+        "100.3",
+        "0.0"
+      ],
+      "pixelId": "AO-CNO-01",
+      "province": "Cuanza Norte",
+      "rainyCessation": "05-31",
+      "rainyOnset": "09-08",
+      "seasons": [
+        {
+          "chirpsV3FinalMm": "901.7",
+          "era5LandQmMm": "883.7",
+          "season": "1981/82"
+        },
+        {
+          "chirpsV3FinalMm": "482.8",
+          "era5LandQmMm": "473.1",
+          "season": "1982/83"
+        },
+        {
+          "chirpsV3FinalMm": "603.5",
+          "era5LandQmMm": "591.4",
+          "season": "1983/84"
+        },
+        {
+          "chirpsV3FinalMm": "724.2",
+          "era5LandQmMm": "709.7",
+          "season": "1984/85"
+        },
+        {
+          "chirpsV3FinalMm": "844.9",
+          "era5LandQmMm": "828.0",
+          "season": "1985/86"
+        },
+        {
+          "chirpsV3FinalMm": "965.6",
+          "era5LandQmMm": "946.3",
+          "season": "1986/87"
+        },
+        {
+          "chirpsV3FinalMm": "546.7",
+          "era5LandQmMm": "535.8",
+          "season": "1987/88"
+        },
+        {
+          "chirpsV3FinalMm": "667.4",
+          "era5LandQmMm": "654.1",
+          "season": "1988/89"
+        },
+        {
+          "chirpsV3FinalMm": "788.1",
+          "era5LandQmMm": "772.3",
+          "season": "1989/90"
+        },
+        {
+          "chirpsV3FinalMm": "908.8",
+          "era5LandQmMm": "890.6",
+          "season": "1990/91"
+        },
+        {
+          "chirpsV3FinalMm": "489.9",
+          "era5LandQmMm": "480.1",
+          "season": "1991/92"
+        },
+        {
+          "chirpsV3FinalMm": "610.6",
+          "era5LandQmMm": "598.4",
+          "season": "1992/93"
+        },
+        {
+          "chirpsV3FinalMm": "731.3",
+          "era5LandQmMm": "716.7",
+          "season": "1993/94"
+        },
+        {
+          "chirpsV3FinalMm": "852.0",
+          "era5LandQmMm": "835.0",
+          "season": "1994/95"
+        },
+        {
+          "chirpsV3FinalMm": "972.7",
+          "era5LandQmMm": "953.2",
+          "season": "1995/96"
+        },
+        {
+          "chirpsV3FinalMm": "553.8",
+          "era5LandQmMm": "542.7",
+          "season": "1996/97"
+        },
+        {
+          "chirpsV3FinalMm": "674.5",
+          "era5LandQmMm": "661.0",
+          "season": "1997/98"
+        },
+        {
+          "chirpsV3FinalMm": "795.2",
+          "era5LandQmMm": "779.3",
+          "season": "1998/99"
+        },
+        {
+          "chirpsV3FinalMm": "915.9",
+          "era5LandQmMm": "897.6",
+          "season": "1999/00"
+        },
+        {
+          "chirpsV3FinalMm": "497.0",
+          "era5LandQmMm": "487.1",
+          "season": "2000/01"
+        },
+        {
+          "chirpsV3FinalMm": "617.7",
+          "era5LandQmMm": "605.3",
+          "season": "2001/02"
+        },
+        {
+          "chirpsV3FinalMm": "738.4",
+          "era5LandQmMm": "723.6",
+          "season": "2002/03"
+        },
+        {
+          "chirpsV3FinalMm": "859.1",
+          "era5LandQmMm": "841.9",
+          "season": "2003/04"
+        },
+        {
+          "chirpsV3FinalMm": "440.2",
+          "era5LandQmMm": "431.4",
+          "season": "2004/05"
+        },
+        {
+          "chirpsV3FinalMm": "560.9",
+          "era5LandQmMm": "549.7",
+          "season": "2005/06"
+        },
+        {
+          "chirpsV3FinalMm": "681.6",
+          "era5LandQmMm": "668.0",
+          "season": "2006/07"
+        },
+        {
+          "chirpsV3FinalMm": "802.3",
+          "era5LandQmMm": "786.3",
+          "season": "2007/08"
+        },
+        {
+          "chirpsV3FinalMm": "923.0",
+          "era5LandQmMm": "904.5",
+          "season": "2008/09"
+        },
+        {
+          "chirpsV3FinalMm": "504.1",
+          "era5LandQmMm": "494.0",
+          "season": "2009/10"
+        },
+        {
+          "chirpsV3FinalMm": "624.8",
+          "era5LandQmMm": "612.3",
+          "season": "2010/11"
+        },
+        {
+          "chirpsV3FinalMm": "745.5",
+          "era5LandQmMm": "730.6",
+          "season": "2011/12"
+        },
+        {
+          "chirpsV3FinalMm": "866.2",
+          "era5LandQmMm": "848.9",
+          "season": "2012/13"
+        },
+        {
+          "chirpsV3FinalMm": "447.3",
+          "era5LandQmMm": "438.4",
+          "season": "2013/14"
+        },
+        {
+          "chirpsV3FinalMm": "568.0",
+          "era5LandQmMm": "556.6",
+          "season": "2014/15"
+        },
+        {
+          "chirpsV3FinalMm": "688.7",
+          "era5LandQmMm": "674.9",
+          "season": "2015/16"
+        },
+        {
+          "chirpsV3FinalMm": "809.4",
+          "era5LandQmMm": "793.2",
+          "season": "2016/17"
+        },
+        {
+          "chirpsV3FinalMm": "930.1",
+          "era5LandQmMm": "911.5",
+          "season": "2017/18"
+        },
+        {
+          "chirpsV3FinalMm": "511.2",
+          "era5LandQmMm": "501.0",
+          "season": "2018/19"
+        },
+        {
+          "chirpsV3FinalMm": "631.9",
+          "era5LandQmMm": "619.3",
+          "season": "2019/20"
+        },
+        {
+          "chirpsV3FinalMm": "752.6",
+          "era5LandQmMm": "737.5",
+          "season": "2020/21"
+        },
+        {
+          "chirpsV3FinalMm": "873.3",
+          "era5LandQmMm": "855.8",
+          "season": "2021/22"
+        },
+        {
+          "chirpsV3FinalMm": "454.4",
+          "era5LandQmMm": "445.3",
+          "season": "2022/23"
+        },
+        {
+          "chirpsV3FinalMm": "575.1",
+          "era5LandQmMm": "563.6",
+          "season": "2023/24"
+        },
+        {
+          "chirpsV3FinalMm": "695.8",
+          "era5LandQmMm": "681.9",
+          "season": "2024/25"
+        }
+      ],
+      "slopePct": "4.6"
+    },
+    {
+      "climateZoneCode": "R2",
+      "climateZoneName": "R2 Northeast",
+      "drainageClass": "WELL_DRAINED",
+      "durationDaysNonLeap": 307,
+      "elevationM": "1140",
+      "lat": "-9.5402",
+      "latestObservation": {
+        "datasetVersion": "v3.0-2026",
+        "observedDate": "2024-03-31",
+        "pixelId": "AO-MAL-01",
+        "qualityFlag": "VALID",
+        "rawFileRef": "chirps-v3.0.1981-2025.AO-MAL-01.cog",
+        "rawFileSha256": "b425d3ea994b60e576fce8f97c5aab9936fea2e1a39e57ca0fe145370e088bed",
+        "sourceCode": "CHIRPS_V3_FINAL",
+        "unit": "mm",
+        "valueDecimal": "59.5",
+        "variable": "PRECIP_MM"
+      },
+      "lon": "16.3410",
+      "municipality": "Malanje",
+      "nearestInametStationId": "INAMET-MAL-01",
+      "normalDecMarRainfallMm": "760.0",
+      "p95RemainingByDekad": [
+        "1057.4",
+        "983.0",
+        "900.4",
+        "784.8",
+        "669.1",
+        "553.5",
+        "437.8",
+        "313.9",
+        "223.0",
+        "173.5",
+        "107.4",
+        "0.0"
+      ],
+      "pixelId": "AO-MAL-01",
+      "province": "Malanje",
+      "rainyCessation": "06-03",
+      "rainyOnset": "08-01",
+      "seasons": [
+        {
+          "chirpsV3FinalMm": "486.4",
+          "era5LandQmMm": "476.7",
+          "season": "1981/82"
+        },
+        {
+          "chirpsV3FinalMm": "615.6",
+          "era5LandQmMm": "603.3",
+          "season": "1982/83"
+        },
+        {
+          "chirpsV3FinalMm": "744.8",
+          "era5LandQmMm": "729.9",
+          "season": "1983/84"
+        },
+        {
+          "chirpsV3FinalMm": "874.0",
+          "era5LandQmMm": "856.5",
+          "season": "1984/85"
+        },
+        {
+          "chirpsV3FinalMm": "1003.2",
+          "era5LandQmMm": "983.1",
+          "season": "1985/86"
+        },
+        {
+          "chirpsV3FinalMm": "554.8",
+          "era5LandQmMm": "543.7",
+          "season": "1986/87"
+        },
+        {
+          "chirpsV3FinalMm": "684.0",
+          "era5LandQmMm": "670.3",
+          "season": "1987/88"
+        },
+        {
+          "chirpsV3FinalMm": "813.2",
+          "era5LandQmMm": "796.9",
+          "season": "1988/89"
+        },
+        {
+          "chirpsV3FinalMm": "942.4",
+          "era5LandQmMm": "923.6",
+          "season": "1989/90"
+        },
+        {
+          "chirpsV3FinalMm": "494.0",
+          "era5LandQmMm": "484.1",
+          "season": "1990/91"
+        },
+        {
+          "chirpsV3FinalMm": "623.2",
+          "era5LandQmMm": "610.7",
+          "season": "1991/92"
+        },
+        {
+          "chirpsV3FinalMm": "752.4",
+          "era5LandQmMm": "737.4",
+          "season": "1992/93"
+        },
+        {
+          "chirpsV3FinalMm": "881.6",
+          "era5LandQmMm": "864.0",
+          "season": "1993/94"
+        },
+        {
+          "chirpsV3FinalMm": "1010.8",
+          "era5LandQmMm": "990.6",
+          "season": "1994/95"
+        },
+        {
+          "chirpsV3FinalMm": "562.4",
+          "era5LandQmMm": "551.2",
+          "season": "1995/96"
+        },
+        {
+          "chirpsV3FinalMm": "691.6",
+          "era5LandQmMm": "677.8",
+          "season": "1996/97"
+        },
+        {
+          "chirpsV3FinalMm": "820.8",
+          "era5LandQmMm": "804.4",
+          "season": "1997/98"
+        },
+        {
+          "chirpsV3FinalMm": "950.0",
+          "era5LandQmMm": "931.0",
+          "season": "1998/99"
+        },
+        {
+          "chirpsV3FinalMm": "501.6",
+          "era5LandQmMm": "491.6",
+          "season": "1999/00"
+        },
+        {
+          "chirpsV3FinalMm": "630.8",
+          "era5LandQmMm": "618.2",
+          "season": "2000/01"
+        },
+        {
+          "chirpsV3FinalMm": "760.0",
+          "era5LandQmMm": "744.8",
+          "season": "2001/02"
+        },
+        {
+          "chirpsV3FinalMm": "889.2",
+          "era5LandQmMm": "871.4",
+          "season": "2002/03"
+        },
+        {
+          "chirpsV3FinalMm": "1018.4",
+          "era5LandQmMm": "998.0",
+          "season": "2003/04"
+        },
+        {
+          "chirpsV3FinalMm": "570.0",
+          "era5LandQmMm": "558.6",
+          "season": "2004/05"
+        },
+        {
+          "chirpsV3FinalMm": "699.2",
+          "era5LandQmMm": "685.2",
+          "season": "2005/06"
+        },
+        {
+          "chirpsV3FinalMm": "828.4",
+          "era5LandQmMm": "811.8",
+          "season": "2006/07"
+        },
+        {
+          "chirpsV3FinalMm": "957.6",
+          "era5LandQmMm": "938.4",
+          "season": "2007/08"
+        },
+        {
+          "chirpsV3FinalMm": "509.2",
+          "era5LandQmMm": "499.0",
+          "season": "2008/09"
+        },
+        {
+          "chirpsV3FinalMm": "638.4",
+          "era5LandQmMm": "625.6",
+          "season": "2009/10"
+        },
+        {
+          "chirpsV3FinalMm": "767.6",
+          "era5LandQmMm": "752.2",
+          "season": "2010/11"
+        },
+        {
+          "chirpsV3FinalMm": "896.8",
+          "era5LandQmMm": "878.9",
+          "season": "2011/12"
+        },
+        {
+          "chirpsV3FinalMm": "1026.0",
+          "era5LandQmMm": "1005.5",
+          "season": "2012/13"
+        },
+        {
+          "chirpsV3FinalMm": "577.6",
+          "era5LandQmMm": "566.0",
+          "season": "2013/14"
+        },
+        {
+          "chirpsV3FinalMm": "706.8",
+          "era5LandQmMm": "692.7",
+          "season": "2014/15"
+        },
+        {
+          "chirpsV3FinalMm": "836.0",
+          "era5LandQmMm": "819.3",
+          "season": "2015/16"
+        },
+        {
+          "chirpsV3FinalMm": "965.2",
+          "era5LandQmMm": "945.9",
+          "season": "2016/17"
+        },
+        {
+          "chirpsV3FinalMm": "516.8",
+          "era5LandQmMm": "506.5",
+          "season": "2017/18"
+        },
+        {
+          "chirpsV3FinalMm": "646.0",
+          "era5LandQmMm": "633.1",
+          "season": "2018/19"
+        },
+        {
+          "chirpsV3FinalMm": "775.2",
+          "era5LandQmMm": "759.7",
+          "season": "2019/20"
+        },
+        {
+          "chirpsV3FinalMm": "904.4",
+          "era5LandQmMm": "886.3",
+          "season": "2020/21"
+        },
+        {
+          "chirpsV3FinalMm": "1033.6",
+          "era5LandQmMm": "1012.9",
+          "season": "2021/22"
+        },
+        {
+          "chirpsV3FinalMm": "585.2",
+          "era5LandQmMm": "573.5",
+          "season": "2022/23"
+        },
+        {
+          "chirpsV3FinalMm": "714.4",
+          "era5LandQmMm": "700.1",
+          "season": "2023/24"
+        },
+        {
+          "chirpsV3FinalMm": "843.6",
+          "era5LandQmMm": "826.7",
+          "season": "2024/25"
+        }
+      ],
+      "slopePct": "2.5"
+    },
+    {
+      "climateZoneCode": "R2",
+      "climateZoneName": "R2 Northeast",
+      "drainageClass": "MODERATE",
+      "durationDaysNonLeap": 307,
+      "elevationM": "730",
+      "lat": "-7.3800",
+      "latestObservation": {
+        "datasetVersion": "v3.0-2026",
+        "observedDate": "2024-03-31",
+        "pixelId": "AO-LNO-01",
+        "qualityFlag": "VALID",
+        "rawFileRef": "chirps-v3.0.1981-2025.AO-LNO-01.cog",
+        "rawFileSha256": "d0855eef57d3520cd2b263700adde25f92b71d95117dbeb093fa2f406366e8f1",
+        "sourceCode": "CHIRPS_V3_FINAL",
+        "unit": "mm",
+        "valueDecimal": "73.1",
+        "variable": "PRECIP_MM"
+      },
+      "lon": "20.8300",
+      "municipality": "Dundo",
+      "nearestInametStationId": "INAMET-LNO-01",
+      "normalDecMarRainfallMm": "820.0",
+      "p95RemainingByDekad": [
+        "1140.9",
+        "1060.7",
+        "971.5",
+        "846.7",
+        "722.0",
+        "597.2",
+        "472.4",
+        "338.7",
+        "240.7",
+        "187.2",
+        "115.9",
+        "0.0"
+      ],
+      "pixelId": "AO-LNO-01",
+      "province": "Lunda Norte",
+      "rainyCessation": "06-03",
+      "rainyOnset": "08-01",
+      "seasons": [
+        {
+          "chirpsV3FinalMm": "631.4",
+          "era5LandQmMm": "618.8",
+          "season": "1981/82"
+        },
+        {
+          "chirpsV3FinalMm": "770.8",
+          "era5LandQmMm": "755.4",
+          "season": "1982/83"
+        },
+        {
+          "chirpsV3FinalMm": "910.2",
+          "era5LandQmMm": "892.0",
+          "season": "1983/84"
+        },
+        {
+          "chirpsV3FinalMm": "1049.6",
+          "era5LandQmMm": "1028.6",
+          "season": "1984/85"
+        },
+        {
+          "chirpsV3FinalMm": "565.8",
+          "era5LandQmMm": "554.5",
+          "season": "1985/86"
+        },
+        {
+          "chirpsV3FinalMm": "705.2",
+          "era5LandQmMm": "691.1",
+          "season": "1986/87"
+        },
+        {
+          "chirpsV3FinalMm": "844.6",
+          "era5LandQmMm": "827.7",
+          "season": "1987/88"
+        },
+        {
+          "chirpsV3FinalMm": "984.0",
+          "era5LandQmMm": "964.3",
+          "season": "1988/89"
+        },
+        {
+          "chirpsV3FinalMm": "1123.4",
+          "era5LandQmMm": "1100.9",
+          "season": "1989/90"
+        },
+        {
+          "chirpsV3FinalMm": "639.6",
+          "era5LandQmMm": "626.8",
+          "season": "1990/91"
+        },
+        {
+          "chirpsV3FinalMm": "779.0",
+          "era5LandQmMm": "763.4",
+          "season": "1991/92"
+        },
+        {
+          "chirpsV3FinalMm": "918.4",
+          "era5LandQmMm": "900.0",
+          "season": "1992/93"
+        },
+        {
+          "chirpsV3FinalMm": "1057.8",
+          "era5LandQmMm": "1036.6",
+          "season": "1993/94"
+        },
+        {
+          "chirpsV3FinalMm": "574.0",
+          "era5LandQmMm": "562.5",
+          "season": "1994/95"
+        },
+        {
+          "chirpsV3FinalMm": "713.4",
+          "era5LandQmMm": "699.1",
+          "season": "1995/96"
+        },
+        {
+          "chirpsV3FinalMm": "852.8",
+          "era5LandQmMm": "835.7",
+          "season": "1996/97"
+        },
+        {
+          "chirpsV3FinalMm": "992.2",
+          "era5LandQmMm": "972.4",
+          "season": "1997/98"
+        },
+        {
+          "chirpsV3FinalMm": "508.4",
+          "era5LandQmMm": "498.2",
+          "season": "1998/99"
+        },
+        {
+          "chirpsV3FinalMm": "647.8",
+          "era5LandQmMm": "634.8",
+          "season": "1999/00"
+        },
+        {
+          "chirpsV3FinalMm": "787.2",
+          "era5LandQmMm": "771.5",
+          "season": "2000/01"
+        },
+        {
+          "chirpsV3FinalMm": "926.6",
+          "era5LandQmMm": "908.1",
+          "season": "2001/02"
+        },
+        {
+          "chirpsV3FinalMm": "1066.0",
+          "era5LandQmMm": "1044.7",
+          "season": "2002/03"
+        },
+        {
+          "chirpsV3FinalMm": "582.2",
+          "era5LandQmMm": "570.6",
+          "season": "2003/04"
+        },
+        {
+          "chirpsV3FinalMm": "721.6",
+          "era5LandQmMm": "707.2",
+          "season": "2004/05"
+        },
+        {
+          "chirpsV3FinalMm": "861.0",
+          "era5LandQmMm": "843.8",
+          "season": "2005/06"
+        },
+        {
+          "chirpsV3FinalMm": "1000.4",
+          "era5LandQmMm": "980.4",
+          "season": "2006/07"
+        },
+        {
+          "chirpsV3FinalMm": "516.6",
+          "era5LandQmMm": "506.3",
+          "season": "2007/08"
+        },
+        {
+          "chirpsV3FinalMm": "656.0",
+          "era5LandQmMm": "642.9",
+          "season": "2008/09"
+        },
+        {
+          "chirpsV3FinalMm": "795.4",
+          "era5LandQmMm": "779.5",
+          "season": "2009/10"
+        },
+        {
+          "chirpsV3FinalMm": "934.8",
+          "era5LandQmMm": "916.1",
+          "season": "2010/11"
+        },
+        {
+          "chirpsV3FinalMm": "1074.2",
+          "era5LandQmMm": "1052.7",
+          "season": "2011/12"
+        },
+        {
+          "chirpsV3FinalMm": "590.4",
+          "era5LandQmMm": "578.6",
+          "season": "2012/13"
+        },
+        {
+          "chirpsV3FinalMm": "729.8",
+          "era5LandQmMm": "715.2",
+          "season": "2013/14"
+        },
+        {
+          "chirpsV3FinalMm": "869.2",
+          "era5LandQmMm": "851.8",
+          "season": "2014/15"
+        },
+        {
+          "chirpsV3FinalMm": "1008.6",
+          "era5LandQmMm": "988.4",
+          "season": "2015/16"
+        },
+        {
+          "chirpsV3FinalMm": "524.8",
+          "era5LandQmMm": "514.3",
+          "season": "2016/17"
+        },
+        {
+          "chirpsV3FinalMm": "664.2",
+          "era5LandQmMm": "650.9",
+          "season": "2017/18"
+        },
+        {
+          "chirpsV3FinalMm": "803.6",
+          "era5LandQmMm": "787.5",
+          "season": "2018/19"
+        },
+        {
+          "chirpsV3FinalMm": "943.0",
+          "era5LandQmMm": "924.1",
+          "season": "2019/20"
+        },
+        {
+          "chirpsV3FinalMm": "1082.4",
+          "era5LandQmMm": "1060.8",
+          "season": "2020/21"
+        },
+        {
+          "chirpsV3FinalMm": "598.6",
+          "era5LandQmMm": "586.6",
+          "season": "2021/22"
+        },
+        {
+          "chirpsV3FinalMm": "738.0",
+          "era5LandQmMm": "723.2",
+          "season": "2022/23"
+        },
+        {
+          "chirpsV3FinalMm": "877.4",
+          "era5LandQmMm": "859.9",
+          "season": "2023/24"
+        },
+        {
+          "chirpsV3FinalMm": "1016.8",
+          "era5LandQmMm": "996.5",
+          "season": "2024/25"
+        }
+      ],
+      "slopePct": "2.1"
+    },
+    {
+      "climateZoneCode": "R2",
+      "climateZoneName": "R2 Northeast",
+      "drainageClass": "WELL_DRAINED",
+      "durationDaysNonLeap": 307,
+      "elevationM": "1080",
+      "lat": "-9.6608",
+      "latestObservation": {
+        "datasetVersion": "v3.0-2026",
+        "observedDate": "2024-03-31",
+        "pixelId": "AO-LSU-01",
+        "qualityFlag": "VALID",
+        "rawFileRef": "chirps-v3.0.1981-2025.AO-LSU-01.cog",
+        "rawFileSha256": "92164b2712dcf6336d2d0ab73efc5e16a964e5118cc77a1ed5c4f8ebab944a28",
+        "sourceCode": "CHIRPS_V3_FINAL",
+        "unit": "mm",
+        "valueDecimal": "80.5",
+        "variable": "PRECIP_MM"
+      },
+      "lon": "20.3916",
+      "municipality": "Saurimo",
+      "nearestInametStationId": "INAMET-LSU-01",
+      "normalDecMarRainfallMm": "805.0",
+      "p95RemainingByDekad": [
+        "1120.0",
+        "1041.2",
+        "953.8",
+        "831.2",
+        "708.8",
+        "586.2",
+        "463.8",
+        "332.5",
+        "236.2",
+        "183.8",
+        "113.8",
+        "0.0"
+      ],
+      "pixelId": "AO-LSU-01",
+      "province": "Lunda Sul",
+      "rainyCessation": "06-03",
+      "rainyOnset": "08-01",
+      "seasons": [
+        {
+          "chirpsV3FinalMm": "724.5",
+          "era5LandQmMm": "710.0",
+          "season": "1981/82"
+        },
+        {
+          "chirpsV3FinalMm": "861.4",
+          "era5LandQmMm": "844.2",
+          "season": "1982/83"
+        },
+        {
+          "chirpsV3FinalMm": "998.2",
+          "era5LandQmMm": "978.2",
+          "season": "1983/84"
+        },
+        {
+          "chirpsV3FinalMm": "523.2",
+          "era5LandQmMm": "512.7",
+          "season": "1984/85"
+        },
+        {
+          "chirpsV3FinalMm": "660.1",
+          "era5LandQmMm": "646.9",
+          "season": "1985/86"
+        },
+        {
+          "chirpsV3FinalMm": "797.0",
+          "era5LandQmMm": "781.1",
+          "season": "1986/87"
+        },
+        {
+          "chirpsV3FinalMm": "933.8",
+          "era5LandQmMm": "915.1",
+          "season": "1987/88"
+        },
+        {
+          "chirpsV3FinalMm": "1070.6",
+          "era5LandQmMm": "1049.2",
+          "season": "1988/89"
+        },
+        {
+          "chirpsV3FinalMm": "595.7",
+          "era5LandQmMm": "583.8",
+          "season": "1989/90"
+        },
+        {
+          "chirpsV3FinalMm": "732.6",
+          "era5LandQmMm": "717.9",
+          "season": "1990/91"
+        },
+        {
+          "chirpsV3FinalMm": "869.4",
+          "era5LandQmMm": "852.0",
+          "season": "1991/92"
+        },
+        {
+          "chirpsV3FinalMm": "1006.2",
+          "era5LandQmMm": "986.1",
+          "season": "1992/93"
+        },
+        {
+          "chirpsV3FinalMm": "531.3",
+          "era5LandQmMm": "520.7",
+          "season": "1993/94"
+        },
+        {
+          "chirpsV3FinalMm": "668.2",
+          "era5LandQmMm": "654.8",
+          "season": "1994/95"
+        },
+        {
+          "chirpsV3FinalMm": "805.0",
+          "era5LandQmMm": "788.9",
+          "season": "1995/96"
+        },
+        {
+          "chirpsV3FinalMm": "941.8",
+          "era5LandQmMm": "923.0",
+          "season": "1996/97"
+        },
+        {
+          "chirpsV3FinalMm": "1078.7",
+          "era5LandQmMm": "1057.1",
+          "season": "1997/98"
+        },
+        {
+          "chirpsV3FinalMm": "603.8",
+          "era5LandQmMm": "591.7",
+          "season": "1998/99"
+        },
+        {
+          "chirpsV3FinalMm": "740.6",
+          "era5LandQmMm": "725.8",
+          "season": "1999/00"
+        },
+        {
+          "chirpsV3FinalMm": "877.4",
+          "era5LandQmMm": "859.9",
+          "season": "2000/01"
+        },
+        {
+          "chirpsV3FinalMm": "1014.3",
+          "era5LandQmMm": "994.0",
+          "season": "2001/02"
+        },
+        {
+          "chirpsV3FinalMm": "539.4",
+          "era5LandQmMm": "528.6",
+          "season": "2002/03"
+        },
+        {
+          "chirpsV3FinalMm": "676.2",
+          "era5LandQmMm": "662.7",
+          "season": "2003/04"
+        },
+        {
+          "chirpsV3FinalMm": "813.0",
+          "era5LandQmMm": "796.7",
+          "season": "2004/05"
+        },
+        {
+          "chirpsV3FinalMm": "949.9",
+          "era5LandQmMm": "930.9",
+          "season": "2005/06"
+        },
+        {
+          "chirpsV3FinalMm": "1086.8",
+          "era5LandQmMm": "1065.1",
+          "season": "2006/07"
+        },
+        {
+          "chirpsV3FinalMm": "611.8",
+          "era5LandQmMm": "599.6",
+          "season": "2007/08"
+        },
+        {
+          "chirpsV3FinalMm": "748.6",
+          "era5LandQmMm": "733.6",
+          "season": "2008/09"
+        },
+        {
+          "chirpsV3FinalMm": "885.5",
+          "era5LandQmMm": "867.8",
+          "season": "2009/10"
+        },
+        {
+          "chirpsV3FinalMm": "1022.4",
+          "era5LandQmMm": "1002.0",
+          "season": "2010/11"
+        },
+        {
+          "chirpsV3FinalMm": "547.4",
+          "era5LandQmMm": "536.5",
+          "season": "2011/12"
+        },
+        {
+          "chirpsV3FinalMm": "684.2",
+          "era5LandQmMm": "670.5",
+          "season": "2012/13"
+        },
+        {
+          "chirpsV3FinalMm": "821.1",
+          "era5LandQmMm": "804.7",
+          "season": "2013/14"
+        },
+        {
+          "chirpsV3FinalMm": "958.0",
+          "era5LandQmMm": "938.8",
+          "season": "2014/15"
+        },
+        {
+          "chirpsV3FinalMm": "1094.8",
+          "era5LandQmMm": "1072.9",
+          "season": "2015/16"
+        },
+        {
+          "chirpsV3FinalMm": "619.8",
+          "era5LandQmMm": "607.4",
+          "season": "2016/17"
+        },
+        {
+          "chirpsV3FinalMm": "756.7",
+          "era5LandQmMm": "741.6",
+          "season": "2017/18"
+        },
+        {
+          "chirpsV3FinalMm": "893.6",
+          "era5LandQmMm": "875.7",
+          "season": "2018/19"
+        },
+        {
+          "chirpsV3FinalMm": "1030.4",
+          "era5LandQmMm": "1009.8",
+          "season": "2019/20"
+        },
+        {
+          "chirpsV3FinalMm": "555.4",
+          "era5LandQmMm": "544.3",
+          "season": "2020/21"
+        },
+        {
+          "chirpsV3FinalMm": "692.3",
+          "era5LandQmMm": "678.5",
+          "season": "2021/22"
+        },
+        {
+          "chirpsV3FinalMm": "829.2",
+          "era5LandQmMm": "812.6",
+          "season": "2022/23"
+        },
+        {
+          "chirpsV3FinalMm": "966.0",
+          "era5LandQmMm": "946.7",
+          "season": "2023/24"
+        },
+        {
+          "chirpsV3FinalMm": "1102.8",
+          "era5LandQmMm": "1080.7",
+          "season": "2024/25"
+        }
+      ],
+      "slopePct": "2.3"
+    },
+    {
+      "climateZoneCode": "R3",
+      "climateZoneName": "R3 Central West",
+      "drainageClass": "WELL_DRAINED",
+      "durationDaysNonLeap": 252,
+      "elevationM": "1180",
+      "lat": "-11.2061",
+      "latestObservation": {
+        "datasetVersion": "v3.0-2026",
+        "observedDate": "2024-03-31",
+        "pixelId": "AO-CSU-01",
+        "qualityFlag": "VALID",
+        "rawFileRef": "chirps-v3.0.1981-2025.AO-CSU-01.cog",
+        "rawFileSha256": "87d00e4ba97905249ec1fc241358a2e7aacc33baef61b13367e01b5cc3774e6e",
+        "sourceCode": "CHIRPS_V3_FINAL",
+        "unit": "mm",
+        "valueDecimal": "67.6",
+        "variable": "PRECIP_MM"
+      },
+      "lon": "14.3600",
+      "municipality": "Sumbe / Cela",
+      "nearestInametStationId": "INAMET-CSU-01",
+      "normalDecMarRainfallMm": "610.0",
+      "p95RemainingByDekad": [
+        "848.7",
+        "789.0",
+        "722.7",
+        "629.9",
+        "537.1",
+        "444.2",
+        "351.4",
+        "252.0",
+        "179.0",
+        "139.2",
+        "86.2",
+        "0.0"
+      ],
+      "pixelId": "AO-CSU-01",
+      "province": "Cuanza Sul",
+      "rainyCessation": "05-18",
+      "rainyOnset": "09-09",
+      "seasons": [
+        {
+          "chirpsV3FinalMm": "628.3",
+          "era5LandQmMm": "615.7",
+          "season": "1981/82"
+        },
+        {
+          "chirpsV3FinalMm": "732.0",
+          "era5LandQmMm": "717.4",
+          "season": "1982/83"
+        },
+        {
+          "chirpsV3FinalMm": "835.7",
+          "era5LandQmMm": "819.0",
+          "season": "1983/84"
+        },
+        {
+          "chirpsV3FinalMm": "475.8",
+          "era5LandQmMm": "466.3",
+          "season": "1984/85"
+        },
+        {
+          "chirpsV3FinalMm": "579.5",
+          "era5LandQmMm": "567.9",
+          "season": "1985/86"
+        },
+        {
+          "chirpsV3FinalMm": "683.2",
+          "era5LandQmMm": "669.5",
+          "season": "1986/87"
+        },
+        {
+          "chirpsV3FinalMm": "786.9",
+          "era5LandQmMm": "771.2",
+          "season": "1987/88"
+        },
+        {
+          "chirpsV3FinalMm": "427.0",
+          "era5LandQmMm": "418.5",
+          "season": "1988/89"
+        },
+        {
+          "chirpsV3FinalMm": "530.7",
+          "era5LandQmMm": "520.1",
+          "season": "1989/90"
+        },
+        {
+          "chirpsV3FinalMm": "634.4",
+          "era5LandQmMm": "621.7",
+          "season": "1990/91"
+        },
+        {
+          "chirpsV3FinalMm": "738.1",
+          "era5LandQmMm": "723.3",
+          "season": "1991/92"
+        },
+        {
+          "chirpsV3FinalMm": "378.2",
+          "era5LandQmMm": "370.6",
+          "season": "1992/93"
+        },
+        {
+          "chirpsV3FinalMm": "481.9",
+          "era5LandQmMm": "472.3",
+          "season": "1993/94"
+        },
+        {
+          "chirpsV3FinalMm": "585.6",
+          "era5LandQmMm": "573.9",
+          "season": "1994/95"
+        },
+        {
+          "chirpsV3FinalMm": "689.3",
+          "era5LandQmMm": "675.5",
+          "season": "1995/96"
+        },
+        {
+          "chirpsV3FinalMm": "793.0",
+          "era5LandQmMm": "777.1",
+          "season": "1996/97"
+        },
+        {
+          "chirpsV3FinalMm": "433.1",
+          "era5LandQmMm": "424.4",
+          "season": "1997/98"
+        },
+        {
+          "chirpsV3FinalMm": "536.8",
+          "era5LandQmMm": "526.1",
+          "season": "1998/99"
+        },
+        {
+          "chirpsV3FinalMm": "640.5",
+          "era5LandQmMm": "627.7",
+          "season": "1999/00"
+        },
+        {
+          "chirpsV3FinalMm": "744.2",
+          "era5LandQmMm": "729.3",
+          "season": "2000/01"
+        },
+        {
+          "chirpsV3FinalMm": "384.3",
+          "era5LandQmMm": "376.6",
+          "season": "2001/02"
+        },
+        {
+          "chirpsV3FinalMm": "488.0",
+          "era5LandQmMm": "478.2",
+          "season": "2002/03"
+        },
+        {
+          "chirpsV3FinalMm": "591.7",
+          "era5LandQmMm": "579.9",
+          "season": "2003/04"
+        },
+        {
+          "chirpsV3FinalMm": "695.4",
+          "era5LandQmMm": "681.5",
+          "season": "2004/05"
+        },
+        {
+          "chirpsV3FinalMm": "799.1",
+          "era5LandQmMm": "783.1",
+          "season": "2005/06"
+        },
+        {
+          "chirpsV3FinalMm": "439.2",
+          "era5LandQmMm": "430.4",
+          "season": "2006/07"
+        },
+        {
+          "chirpsV3FinalMm": "542.9",
+          "era5LandQmMm": "532.0",
+          "season": "2007/08"
+        },
+        {
+          "chirpsV3FinalMm": "646.6",
+          "era5LandQmMm": "633.7",
+          "season": "2008/09"
+        },
+        {
+          "chirpsV3FinalMm": "750.3",
+          "era5LandQmMm": "735.3",
+          "season": "2009/10"
+        },
+        {
+          "chirpsV3FinalMm": "390.4",
+          "era5LandQmMm": "382.6",
+          "season": "2010/11"
+        },
+        {
+          "chirpsV3FinalMm": "494.1",
+          "era5LandQmMm": "484.2",
+          "season": "2011/12"
+        },
+        {
+          "chirpsV3FinalMm": "597.8",
+          "era5LandQmMm": "585.8",
+          "season": "2012/13"
+        },
+        {
+          "chirpsV3FinalMm": "701.5",
+          "era5LandQmMm": "687.5",
+          "season": "2013/14"
+        },
+        {
+          "chirpsV3FinalMm": "805.2",
+          "era5LandQmMm": "789.1",
+          "season": "2014/15"
+        },
+        {
+          "chirpsV3FinalMm": "445.3",
+          "era5LandQmMm": "436.4",
+          "season": "2015/16"
+        },
+        {
+          "chirpsV3FinalMm": "549.0",
+          "era5LandQmMm": "538.0",
+          "season": "2016/17"
+        },
+        {
+          "chirpsV3FinalMm": "652.7",
+          "era5LandQmMm": "639.6",
+          "season": "2017/18"
+        },
+        {
+          "chirpsV3FinalMm": "756.4",
+          "era5LandQmMm": "741.3",
+          "season": "2018/19"
+        },
+        {
+          "chirpsV3FinalMm": "396.5",
+          "era5LandQmMm": "388.6",
+          "season": "2019/20"
+        },
+        {
+          "chirpsV3FinalMm": "500.2",
+          "era5LandQmMm": "490.2",
+          "season": "2020/21"
+        },
+        {
+          "chirpsV3FinalMm": "603.9",
+          "era5LandQmMm": "591.8",
+          "season": "2021/22"
+        },
+        {
+          "chirpsV3FinalMm": "707.6",
+          "era5LandQmMm": "693.4",
+          "season": "2022/23"
+        },
+        {
+          "chirpsV3FinalMm": "811.3",
+          "era5LandQmMm": "795.1",
+          "season": "2023/24"
+        },
+        {
+          "chirpsV3FinalMm": "451.4",
+          "era5LandQmMm": "442.4",
+          "season": "2024/25"
+        }
+      ],
+      "slopePct": "3.8"
+    },
+    {
+      "climateZoneCode": "R3",
+      "climateZoneName": "R3 Central West",
+      "drainageClass": "POOR_COASTAL_BASIN",
+      "durationDaysNonLeap": 252,
+      "elevationM": "35",
+      "lat": "-12.5763",
+      "latestObservation": {
+        "datasetVersion": "v3.0-2026",
+        "observedDate": "2024-03-31",
+        "pixelId": "AO-BGU-01",
+        "qualityFlag": "VALID",
+        "rawFileRef": "chirps-v3.0.1981-2025.AO-BGU-01.cog",
+        "rawFileSha256": "92e38d15c10b816fdd66c4d538662e1b821df1a2b0c588efd39ac5ca71432ad7",
+        "sourceCode": "CHIRPS_V3_FINAL",
+        "unit": "mm",
+        "valueDecimal": "44.4",
+        "variable": "PRECIP_MM"
+      },
+      "lon": "13.4055",
+      "municipality": "Benguela / Catumbela",
+      "nearestInametStationId": "INAMET-BGU-01",
+      "normalDecMarRainfallMm": "490.0",
+      "p95RemainingByDekad": [
+        "681.7",
+        "633.8",
+        "580.5",
+        "506.0",
+        "431.4",
+        "356.8",
+        "282.3",
+        "202.4",
+        "143.8",
+        "111.8",
+        "69.2",
+        "0.0"
+      ],
+      "pixelId": "AO-BGU-01",
+      "province": "Benguela",
+      "rainyCessation": "05-18",
+      "rainyOnset": "09-09",
+      "seasons": [
+        {
+          "chirpsV3FinalMm": "395.0",
+          "era5LandQmMm": "383.0",
+          "season": "1981/82"
+        },
+        {
+          "chirpsV3FinalMm": "424.0",
+          "era5LandQmMm": "412.0",
+          "season": "1982/83"
+        },
+        {
+          "chirpsV3FinalMm": "453.0",
+          "era5LandQmMm": "441.0",
+          "season": "1983/84"
+        },
+        {
+          "chirpsV3FinalMm": "482.0",
+          "era5LandQmMm": "470.0",
+          "season": "1984/85"
+        },
+        {
+          "chirpsV3FinalMm": "625.0",
+          "era5LandQmMm": "613.0",
+          "season": "1985/86"
+        },
+        {
+          "chirpsV3FinalMm": "540.0",
+          "era5LandQmMm": "528.0",
+          "season": "1986/87"
+        },
+        {
+          "chirpsV3FinalMm": "569.0",
+          "era5LandQmMm": "557.0",
+          "season": "1987/88"
+        },
+        {
+          "chirpsV3FinalMm": "418.0",
+          "era5LandQmMm": "406.0",
+          "season": "1988/89"
+        },
+        {
+          "chirpsV3FinalMm": "447.0",
+          "era5LandQmMm": "435.0",
+          "season": "1989/90"
+        },
+        {
+          "chirpsV3FinalMm": "476.0",
+          "era5LandQmMm": "464.0",
+          "season": "1990/91"
+        },
+        {
+          "chirpsV3FinalMm": "505.0",
+          "era5LandQmMm": "493.0",
+          "season": "1991/92"
+        },
+        {
+          "chirpsV3FinalMm": "534.0",
+          "era5LandQmMm": "522.0",
+          "season": "1992/93"
+        },
+        {
+          "chirpsV3FinalMm": "563.0",
+          "era5LandQmMm": "551.0",
+          "season": "1993/94"
+        },
+        {
+          "chirpsV3FinalMm": "412.0",
+          "era5LandQmMm": "400.0",
+          "season": "1994/95"
+        },
+        {
+          "chirpsV3FinalMm": "441.0",
+          "era5LandQmMm": "429.0",
+          "season": "1995/96"
+        },
+        {
+          "chirpsV3FinalMm": "470.0",
+          "era5LandQmMm": "458.0",
+          "season": "1996/97"
+        },
+        {
+          "chirpsV3FinalMm": "658.0",
+          "era5LandQmMm": "646.0",
+          "season": "1997/98"
+        },
+        {
+          "chirpsV3FinalMm": "528.0",
+          "era5LandQmMm": "516.0",
+          "season": "1998/99"
+        },
+        {
+          "chirpsV3FinalMm": "557.0",
+          "era5LandQmMm": "545.0",
+          "season": "1999/00"
+        },
+        {
+          "chirpsV3FinalMm": "720.0",
+          "era5LandQmMm": "708.0",
+          "season": "2000/01"
+        },
+        {
+          "chirpsV3FinalMm": "435.0",
+          "era5LandQmMm": "423.0",
+          "season": "2001/02"
+        },
+        {
+          "chirpsV3FinalMm": "464.0",
+          "era5LandQmMm": "452.0",
+          "season": "2002/03"
+        },
+        {
+          "chirpsV3FinalMm": "493.0",
+          "era5LandQmMm": "481.0",
+          "season": "2003/04"
+        },
+        {
+          "chirpsV3FinalMm": "522.0",
+          "era5LandQmMm": "510.0",
+          "season": "2004/05"
+        },
+        {
+          "chirpsV3FinalMm": "551.0",
+          "era5LandQmMm": "539.0",
+          "season": "2005/06"
+        },
+        {
+          "chirpsV3FinalMm": "400.0",
+          "era5LandQmMm": "388.0",
+          "season": "2006/07"
+        },
+        {
+          "chirpsV3FinalMm": "429.0",
+          "era5LandQmMm": "417.0",
+          "season": "2007/08"
+        },
+        {
+          "chirpsV3FinalMm": "458.0",
+          "era5LandQmMm": "446.0",
+          "season": "2008/09"
+        },
+        {
+          "chirpsV3FinalMm": "682.0",
+          "era5LandQmMm": "670.0",
+          "season": "2009/10"
+        },
+        {
+          "chirpsV3FinalMm": "516.0",
+          "era5LandQmMm": "504.0",
+          "season": "2010/11"
+        },
+        {
+          "chirpsV3FinalMm": "545.0",
+          "era5LandQmMm": "533.0",
+          "season": "2011/12"
+        },
+        {
+          "chirpsV3FinalMm": "574.0",
+          "era5LandQmMm": "562.0",
+          "season": "2012/13"
+        },
+        {
+          "chirpsV3FinalMm": "423.0",
+          "era5LandQmMm": "411.0",
+          "season": "2013/14"
+        },
+        {
+          "chirpsV3FinalMm": "452.0",
+          "era5LandQmMm": "440.0",
+          "season": "2014/15"
+        },
+        {
+          "chirpsV3FinalMm": "755.0",
+          "era5LandQmMm": "743.0",
+          "season": "2015/16"
+        },
+        {
+          "chirpsV3FinalMm": "510.0",
+          "era5LandQmMm": "498.0",
+          "season": "2016/17"
+        },
+        {
+          "chirpsV3FinalMm": "539.0",
+          "era5LandQmMm": "527.0",
+          "season": "2017/18"
+        },
+        {
+          "chirpsV3FinalMm": "568.0",
+          "era5LandQmMm": "556.0",
+          "season": "2018/19"
+        },
+        {
+          "chirpsV3FinalMm": "417.0",
+          "era5LandQmMm": "405.0",
+          "season": "2019/20"
+        },
+        {
+          "chirpsV3FinalMm": "446.0",
+          "era5LandQmMm": "434.0",
+          "season": "2020/21"
+        },
+        {
+          "chirpsV3FinalMm": "815.0",
+          "era5LandQmMm": "803.0",
+          "season": "2021/22"
+        },
+        {
+          "chirpsV3FinalMm": "504.0",
+          "era5LandQmMm": "492.0",
+          "season": "2022/23"
+        },
+        {
+          "chirpsV3FinalMm": "533.0",
+          "era5LandQmMm": "521.0",
+          "season": "2023/24"
+        },
+        {
+          "chirpsV3FinalMm": "562.0",
+          "era5LandQmMm": "550.0",
+          "season": "2024/25"
+        }
+      ],
+      "slopePct": "2.4"
+    },
+    {
+      "climateZoneCode": "R3",
+      "climateZoneName": "R3 Central West",
+      "drainageClass": "WELL_DRAINED",
+      "durationDaysNonLeap": 252,
+      "elevationM": "1700",
+      "lat": "-12.7761",
+      "latestObservation": {
+        "datasetVersion": "v3.0-2026",
+        "observedDate": "2024-03-31",
+        "pixelId": "AO-HUA-01",
+        "qualityFlag": "VALID",
+        "rawFileRef": "chirps-v3.0.1981-2025.AO-HUA-01.cog",
+        "rawFileSha256": "2c44171943ed70450c252686ef254a7cf4b9d2d2e3159c363c17202359178143",
+        "sourceCode": "CHIRPS_V3_FINAL",
+        "unit": "mm",
+        "valueDecimal": "54.3",
+        "variable": "PRECIP_MM"
+      },
+      "lon": "15.7392",
+      "municipality": "Huambo",
+      "nearestInametStationId": "INAMET-HUA-01",
+      "normalDecMarRainfallMm": "785.0",
+      "p95RemainingByDekad": [
+        "1092.2",
+        "1015.4",
+        "930.1",
+        "810.6",
+        "691.1",
+        "571.7",
+        "452.2",
+        "324.2",
+        "230.4",
+        "179.2",
+        "110.9",
+        "0.0"
+      ],
+      "pixelId": "AO-HUA-01",
+      "province": "Huambo",
+      "rainyCessation": "05-18",
+      "rainyOnset": "09-09",
+      "seasons": [
+        {
+          "chirpsV3FinalMm": "1012.6",
+          "era5LandQmMm": "992.3",
+          "season": "1981/82"
+        },
+        {
+          "chirpsV3FinalMm": "549.5",
+          "era5LandQmMm": "538.5",
+          "season": "1982/83"
+        },
+        {
+          "chirpsV3FinalMm": "683.0",
+          "era5LandQmMm": "669.3",
+          "season": "1983/84"
+        },
+        {
+          "chirpsV3FinalMm": "816.4",
+          "era5LandQmMm": "800.1",
+          "season": "1984/85"
+        },
+        {
+          "chirpsV3FinalMm": "949.8",
+          "era5LandQmMm": "930.8",
+          "season": "1985/86"
+        },
+        {
+          "chirpsV3FinalMm": "486.7",
+          "era5LandQmMm": "477.0",
+          "season": "1986/87"
+        },
+        {
+          "chirpsV3FinalMm": "620.2",
+          "era5LandQmMm": "607.8",
+          "season": "1987/88"
+        },
+        {
+          "chirpsV3FinalMm": "753.6",
+          "era5LandQmMm": "738.5",
+          "season": "1988/89"
+        },
+        {
+          "chirpsV3FinalMm": "887.0",
+          "era5LandQmMm": "869.3",
+          "season": "1989/90"
+        },
+        {
+          "chirpsV3FinalMm": "1020.5",
+          "era5LandQmMm": "1000.1",
+          "season": "1990/91"
+        },
+        {
+          "chirpsV3FinalMm": "557.4",
+          "era5LandQmMm": "546.3",
+          "season": "1991/92"
+        },
+        {
+          "chirpsV3FinalMm": "690.8",
+          "era5LandQmMm": "677.0",
+          "season": "1992/93"
+        },
+        {
+          "chirpsV3FinalMm": "824.2",
+          "era5LandQmMm": "807.7",
+          "season": "1993/94"
+        },
+        {
+          "chirpsV3FinalMm": "957.7",
+          "era5LandQmMm": "938.5",
+          "season": "1994/95"
+        },
+        {
+          "chirpsV3FinalMm": "494.6",
+          "era5LandQmMm": "484.7",
+          "season": "1995/96"
+        },
+        {
+          "chirpsV3FinalMm": "628.0",
+          "era5LandQmMm": "615.4",
+          "season": "1996/97"
+        },
+        {
+          "chirpsV3FinalMm": "761.4",
+          "era5LandQmMm": "746.2",
+          "season": "1997/98"
+        },
+        {
+          "chirpsV3FinalMm": "894.9",
+          "era5LandQmMm": "877.0",
+          "season": "1998/99"
+        },
+        {
+          "chirpsV3FinalMm": "1028.4",
+          "era5LandQmMm": "1007.8",
+          "season": "1999/00"
+        },
+        {
+          "chirpsV3FinalMm": "565.2",
+          "era5LandQmMm": "553.9",
+          "season": "2000/01"
+        },
+        {
+          "chirpsV3FinalMm": "698.6",
+          "era5LandQmMm": "684.6",
+          "season": "2001/02"
+        },
+        {
+          "chirpsV3FinalMm": "832.1",
+          "era5LandQmMm": "815.5",
+          "season": "2002/03"
+        },
+        {
+          "chirpsV3FinalMm": "965.6",
+          "era5LandQmMm": "946.3",
+          "season": "2003/04"
+        },
+        {
+          "chirpsV3FinalMm": "502.4",
+          "era5LandQmMm": "492.4",
+          "season": "2004/05"
+        },
+        {
+          "chirpsV3FinalMm": "635.8",
+          "era5LandQmMm": "623.1",
+          "season": "2005/06"
+        },
+        {
+          "chirpsV3FinalMm": "769.3",
+          "era5LandQmMm": "753.9",
+          "season": "2006/07"
+        },
+        {
+          "chirpsV3FinalMm": "902.8",
+          "era5LandQmMm": "884.7",
+          "season": "2007/08"
+        },
+        {
+          "chirpsV3FinalMm": "1036.2",
+          "era5LandQmMm": "1015.5",
+          "season": "2008/09"
+        },
+        {
+          "chirpsV3FinalMm": "573.0",
+          "era5LandQmMm": "561.5",
+          "season": "2009/10"
+        },
+        {
+          "chirpsV3FinalMm": "706.5",
+          "era5LandQmMm": "692.4",
+          "season": "2010/11"
+        },
+        {
+          "chirpsV3FinalMm": "840.0",
+          "era5LandQmMm": "823.2",
+          "season": "2011/12"
+        },
+        {
+          "chirpsV3FinalMm": "973.4",
+          "era5LandQmMm": "953.9",
+          "season": "2012/13"
+        },
+        {
+          "chirpsV3FinalMm": "510.2",
+          "era5LandQmMm": "500.0",
+          "season": "2013/14"
+        },
+        {
+          "chirpsV3FinalMm": "643.7",
+          "era5LandQmMm": "630.8",
+          "season": "2014/15"
+        },
+        {
+          "chirpsV3FinalMm": "777.2",
+          "era5LandQmMm": "761.7",
+          "season": "2015/16"
+        },
+        {
+          "chirpsV3FinalMm": "910.6",
+          "era5LandQmMm": "892.4",
+          "season": "2016/17"
+        },
+        {
+          "chirpsV3FinalMm": "1044.0",
+          "era5LandQmMm": "1023.1",
+          "season": "2017/18"
+        },
+        {
+          "chirpsV3FinalMm": "580.9",
+          "era5LandQmMm": "569.3",
+          "season": "2018/19"
+        },
+        {
+          "chirpsV3FinalMm": "714.4",
+          "era5LandQmMm": "700.1",
+          "season": "2019/20"
+        },
+        {
+          "chirpsV3FinalMm": "847.8",
+          "era5LandQmMm": "830.8",
+          "season": "2020/21"
+        },
+        {
+          "chirpsV3FinalMm": "981.2",
+          "era5LandQmMm": "961.6",
+          "season": "2021/22"
+        },
+        {
+          "chirpsV3FinalMm": "518.1",
+          "era5LandQmMm": "507.7",
+          "season": "2022/23"
+        },
+        {
+          "chirpsV3FinalMm": "651.6",
+          "era5LandQmMm": "638.6",
+          "season": "2023/24"
+        },
+        {
+          "chirpsV3FinalMm": "785.0",
+          "era5LandQmMm": "769.3",
+          "season": "2024/25"
+        }
+      ],
+      "slopePct": "4.5"
+    },
+    {
+      "climateZoneCode": "R4",
+      "climateZoneName": "R4 Central East",
+      "drainageClass": "WELL_DRAINED",
+      "durationDaysNonLeap": 261,
+      "elevationM": "1695",
+      "lat": "-12.3833",
+      "latestObservation": {
+        "datasetVersion": "v3.0-2026",
+        "observedDate": "2024-03-31",
+        "pixelId": "AO-BIE-01",
+        "qualityFlag": "VALID",
+        "rawFileRef": "chirps-v3.0.1981-2025.AO-BIE-01.cog",
+        "rawFileSha256": "eb9976b559a263bbebfc6ab64a7df675cfea0281842aaed8d281f58e056cbd70",
+        "sourceCode": "CHIRPS_V3_FINAL",
+        "unit": "mm",
+        "valueDecimal": "63.2",
+        "variable": "PRECIP_MM"
+      },
+      "lon": "16.9333",
+      "municipality": "Kuito",
+      "nearestInametStationId": "INAMET-BIE-01",
+      "normalDecMarRainfallMm": "790.0",
+      "p95RemainingByDekad": [
+        "1099.1",
+        "1021.8",
+        "936.0",
+        "815.8",
+        "695.5",
+        "575.3",
+        "455.1",
+        "326.3",
+        "231.8",
+        "180.3",
+        "111.6",
+        "0.0"
+      ],
+      "pixelId": "AO-BIE-01",
+      "province": "Bié",
+      "rainyCessation": "05-16",
+      "rainyOnset": "08-29",
+      "seasons": [
+        {
+          "chirpsV3FinalMm": "521.4",
+          "era5LandQmMm": "511.0",
+          "season": "1981/82"
+        },
+        {
+          "chirpsV3FinalMm": "655.7",
+          "era5LandQmMm": "642.6",
+          "season": "1982/83"
+        },
+        {
+          "chirpsV3FinalMm": "790.0",
+          "era5LandQmMm": "774.2",
+          "season": "1983/84"
+        },
+        {
+          "chirpsV3FinalMm": "924.3",
+          "era5LandQmMm": "905.8",
+          "season": "1984/85"
+        },
+        {
+          "chirpsV3FinalMm": "1058.6",
+          "era5LandQmMm": "1037.4",
+          "season": "1985/86"
+        },
+        {
+          "chirpsV3FinalMm": "592.5",
+          "era5LandQmMm": "580.6",
+          "season": "1986/87"
+        },
+        {
+          "chirpsV3FinalMm": "726.8",
+          "era5LandQmMm": "712.3",
+          "season": "1987/88"
+        },
+        {
+          "chirpsV3FinalMm": "861.1",
+          "era5LandQmMm": "843.9",
+          "season": "1988/89"
+        },
+        {
+          "chirpsV3FinalMm": "995.4",
+          "era5LandQmMm": "975.5",
+          "season": "1989/90"
+        },
+        {
+          "chirpsV3FinalMm": "529.3",
+          "era5LandQmMm": "518.7",
+          "season": "1990/91"
+        },
+        {
+          "chirpsV3FinalMm": "663.6",
+          "era5LandQmMm": "650.3",
+          "season": "1991/92"
+        },
+        {
+          "chirpsV3FinalMm": "797.9",
+          "era5LandQmMm": "781.9",
+          "season": "1992/93"
+        },
+        {
+          "chirpsV3FinalMm": "932.2",
+          "era5LandQmMm": "913.6",
+          "season": "1993/94"
+        },
+        {
+          "chirpsV3FinalMm": "1066.5",
+          "era5LandQmMm": "1045.2",
+          "season": "1994/95"
+        },
+        {
+          "chirpsV3FinalMm": "600.4",
+          "era5LandQmMm": "588.4",
+          "season": "1995/96"
+        },
+        {
+          "chirpsV3FinalMm": "734.7",
+          "era5LandQmMm": "720.0",
+          "season": "1996/97"
+        },
+        {
+          "chirpsV3FinalMm": "869.0",
+          "era5LandQmMm": "851.6",
+          "season": "1997/98"
+        },
+        {
+          "chirpsV3FinalMm": "1003.3",
+          "era5LandQmMm": "983.2",
+          "season": "1998/99"
+        },
+        {
+          "chirpsV3FinalMm": "537.2",
+          "era5LandQmMm": "526.5",
+          "season": "1999/00"
+        },
+        {
+          "chirpsV3FinalMm": "671.5",
+          "era5LandQmMm": "658.1",
+          "season": "2000/01"
+        },
+        {
+          "chirpsV3FinalMm": "805.8",
+          "era5LandQmMm": "789.7",
+          "season": "2001/02"
+        },
+        {
+          "chirpsV3FinalMm": "940.1",
+          "era5LandQmMm": "921.3",
+          "season": "2002/03"
+        },
+        {
+          "chirpsV3FinalMm": "1074.4",
+          "era5LandQmMm": "1052.9",
+          "season": "2003/04"
+        },
+        {
+          "chirpsV3FinalMm": "608.3",
+          "era5LandQmMm": "596.1",
+          "season": "2004/05"
+        },
+        {
+          "chirpsV3FinalMm": "742.6",
+          "era5LandQmMm": "727.7",
+          "season": "2005/06"
+        },
+        {
+          "chirpsV3FinalMm": "876.9",
+          "era5LandQmMm": "859.4",
+          "season": "2006/07"
+        },
+        {
+          "chirpsV3FinalMm": "1011.2",
+          "era5LandQmMm": "991.0",
+          "season": "2007/08"
+        },
+        {
+          "chirpsV3FinalMm": "545.1",
+          "era5LandQmMm": "534.2",
+          "season": "2008/09"
+        },
+        {
+          "chirpsV3FinalMm": "679.4",
+          "era5LandQmMm": "665.8",
+          "season": "2009/10"
+        },
+        {
+          "chirpsV3FinalMm": "813.7",
+          "era5LandQmMm": "797.4",
+          "season": "2010/11"
+        },
+        {
+          "chirpsV3FinalMm": "948.0",
+          "era5LandQmMm": "929.0",
+          "season": "2011/12"
+        },
+        {
+          "chirpsV3FinalMm": "1082.3",
+          "era5LandQmMm": "1060.7",
+          "season": "2012/13"
+        },
+        {
+          "chirpsV3FinalMm": "616.2",
+          "era5LandQmMm": "603.9",
+          "season": "2013/14"
+        },
+        {
+          "chirpsV3FinalMm": "750.5",
+          "era5LandQmMm": "735.5",
+          "season": "2014/15"
+        },
+        {
+          "chirpsV3FinalMm": "884.8",
+          "era5LandQmMm": "867.1",
+          "season": "2015/16"
+        },
+        {
+          "chirpsV3FinalMm": "1019.1",
+          "era5LandQmMm": "998.7",
+          "season": "2016/17"
+        },
+        {
+          "chirpsV3FinalMm": "553.0",
+          "era5LandQmMm": "541.9",
+          "season": "2017/18"
+        },
+        {
+          "chirpsV3FinalMm": "687.3",
+          "era5LandQmMm": "673.6",
+          "season": "2018/19"
+        },
+        {
+          "chirpsV3FinalMm": "821.6",
+          "era5LandQmMm": "805.2",
+          "season": "2019/20"
+        },
+        {
+          "chirpsV3FinalMm": "955.9",
+          "era5LandQmMm": "936.8",
+          "season": "2020/21"
+        },
+        {
+          "chirpsV3FinalMm": "489.8",
+          "era5LandQmMm": "480.0",
+          "season": "2021/22"
+        },
+        {
+          "chirpsV3FinalMm": "624.1",
+          "era5LandQmMm": "611.6",
+          "season": "2022/23"
+        },
+        {
+          "chirpsV3FinalMm": "758.4",
+          "era5LandQmMm": "743.2",
+          "season": "2023/24"
+        },
+        {
+          "chirpsV3FinalMm": "892.7",
+          "era5LandQmMm": "874.8",
+          "season": "2024/25"
+        }
+      ],
+      "slopePct": "3.2"
+    },
+    {
+      "climateZoneCode": "R4",
+      "climateZoneName": "R4 Central East",
+      "drainageClass": "MODERATE",
+      "durationDaysNonLeap": 261,
+      "elevationM": "1320",
+      "lat": "-11.7833",
+      "latestObservation": {
+        "datasetVersion": "v3.0-2026",
+        "observedDate": "2024-03-31",
+        "pixelId": "AO-MOX-01",
+        "qualityFlag": "VALID",
+        "rawFileRef": "chirps-v3.0.1981-2025.AO-MOX-01.cog",
+        "rawFileSha256": "b35de73c31bc4acb36aac999efa15a6ac68819f79759cbdf4aafad01cc2bbb3e",
+        "sourceCode": "CHIRPS_V3_FINAL",
+        "unit": "mm",
+        "valueDecimal": "69.5",
+        "variable": "PRECIP_MM"
+      },
+      "lon": "19.9167",
+      "municipality": "Luena",
+      "nearestInametStationId": "INAMET-MOX-01",
+      "normalDecMarRainfallMm": "765.0",
+      "p95RemainingByDekad": [
+        "1064.3",
+        "989.5",
+        "906.4",
+        "789.9",
+        "673.5",
+        "557.1",
+        "440.7",
+        "316.0",
+        "224.5",
+        "174.6",
+        "108.1",
+        "0.0"
+      ],
+      "pixelId": "AO-MOX-01",
+      "province": "Moxico",
+      "rainyCessation": "05-16",
+      "rainyOnset": "08-29",
+      "seasons": [
+        {
+          "chirpsV3FinalMm": "604.4",
+          "era5LandQmMm": "592.3",
+          "season": "1981/82"
+        },
+        {
+          "chirpsV3FinalMm": "734.4",
+          "era5LandQmMm": "719.7",
+          "season": "1982/83"
+        },
+        {
+          "chirpsV3FinalMm": "864.4",
+          "era5LandQmMm": "847.1",
+          "season": "1983/84"
+        },
+        {
+          "chirpsV3FinalMm": "994.5",
+          "era5LandQmMm": "974.6",
+          "season": "1984/85"
+        },
+        {
+          "chirpsV3FinalMm": "543.2",
+          "era5LandQmMm": "532.3",
+          "season": "1985/86"
+        },
+        {
+          "chirpsV3FinalMm": "673.2",
+          "era5LandQmMm": "659.7",
+          "season": "1986/87"
+        },
+        {
+          "chirpsV3FinalMm": "803.2",
+          "era5LandQmMm": "787.1",
+          "season": "1987/88"
+        },
+        {
+          "chirpsV3FinalMm": "933.3",
+          "era5LandQmMm": "914.6",
+          "season": "1988/89"
+        },
+        {
+          "chirpsV3FinalMm": "482.0",
+          "era5LandQmMm": "472.4",
+          "season": "1989/90"
+        },
+        {
+          "chirpsV3FinalMm": "612.0",
+          "era5LandQmMm": "599.8",
+          "season": "1990/91"
+        },
+        {
+          "chirpsV3FinalMm": "742.0",
+          "era5LandQmMm": "727.2",
+          "season": "1991/92"
+        },
+        {
+          "chirpsV3FinalMm": "872.1",
+          "era5LandQmMm": "854.7",
+          "season": "1992/93"
+        },
+        {
+          "chirpsV3FinalMm": "1002.2",
+          "era5LandQmMm": "982.2",
+          "season": "1993/94"
+        },
+        {
+          "chirpsV3FinalMm": "550.8",
+          "era5LandQmMm": "539.8",
+          "season": "1994/95"
+        },
+        {
+          "chirpsV3FinalMm": "680.8",
+          "era5LandQmMm": "667.2",
+          "season": "1995/96"
+        },
+        {
+          "chirpsV3FinalMm": "810.9",
+          "era5LandQmMm": "794.7",
+          "season": "1996/97"
+        },
+        {
+          "chirpsV3FinalMm": "941.0",
+          "era5LandQmMm": "922.2",
+          "season": "1997/98"
+        },
+        {
+          "chirpsV3FinalMm": "489.6",
+          "era5LandQmMm": "479.8",
+          "season": "1998/99"
+        },
+        {
+          "chirpsV3FinalMm": "619.6",
+          "era5LandQmMm": "607.2",
+          "season": "1999/00"
+        },
+        {
+          "chirpsV3FinalMm": "749.7",
+          "era5LandQmMm": "734.7",
+          "season": "2000/01"
+        },
+        {
+          "chirpsV3FinalMm": "879.8",
+          "era5LandQmMm": "862.2",
+          "season": "2001/02"
+        },
+        {
+          "chirpsV3FinalMm": "1009.8",
+          "era5LandQmMm": "989.6",
+          "season": "2002/03"
+        },
+        {
+          "chirpsV3FinalMm": "558.4",
+          "era5LandQmMm": "547.2",
+          "season": "2003/04"
+        },
+        {
+          "chirpsV3FinalMm": "688.5",
+          "era5LandQmMm": "674.7",
+          "season": "2004/05"
+        },
+        {
+          "chirpsV3FinalMm": "818.6",
+          "era5LandQmMm": "802.2",
+          "season": "2005/06"
+        },
+        {
+          "chirpsV3FinalMm": "948.6",
+          "era5LandQmMm": "929.6",
+          "season": "2006/07"
+        },
+        {
+          "chirpsV3FinalMm": "497.2",
+          "era5LandQmMm": "487.3",
+          "season": "2007/08"
+        },
+        {
+          "chirpsV3FinalMm": "627.3",
+          "era5LandQmMm": "614.8",
+          "season": "2008/09"
+        },
+        {
+          "chirpsV3FinalMm": "757.4",
+          "era5LandQmMm": "742.3",
+          "season": "2009/10"
+        },
+        {
+          "chirpsV3FinalMm": "887.4",
+          "era5LandQmMm": "869.7",
+          "season": "2010/11"
+        },
+        {
+          "chirpsV3FinalMm": "1017.4",
+          "era5LandQmMm": "997.1",
+          "season": "2011/12"
+        },
+        {
+          "chirpsV3FinalMm": "566.1",
+          "era5LandQmMm": "554.8",
+          "season": "2012/13"
+        },
+        {
+          "chirpsV3FinalMm": "696.2",
+          "era5LandQmMm": "682.3",
+          "season": "2013/14"
+        },
+        {
+          "chirpsV3FinalMm": "826.2",
+          "era5LandQmMm": "809.7",
+          "season": "2014/15"
+        },
+        {
+          "chirpsV3FinalMm": "956.2",
+          "era5LandQmMm": "937.1",
+          "season": "2015/16"
+        },
+        {
+          "chirpsV3FinalMm": "504.9",
+          "era5LandQmMm": "494.8",
+          "season": "2016/17"
+        },
+        {
+          "chirpsV3FinalMm": "635.0",
+          "era5LandQmMm": "622.3",
+          "season": "2017/18"
+        },
+        {
+          "chirpsV3FinalMm": "765.0",
+          "era5LandQmMm": "749.7",
+          "season": "2018/19"
+        },
+        {
+          "chirpsV3FinalMm": "895.0",
+          "era5LandQmMm": "877.1",
+          "season": "2019/20"
+        },
+        {
+          "chirpsV3FinalMm": "1025.1",
+          "era5LandQmMm": "1004.6",
+          "season": "2020/21"
+        },
+        {
+          "chirpsV3FinalMm": "573.8",
+          "era5LandQmMm": "562.3",
+          "season": "2021/22"
+        },
+        {
+          "chirpsV3FinalMm": "703.8",
+          "era5LandQmMm": "689.7",
+          "season": "2022/23"
+        },
+        {
+          "chirpsV3FinalMm": "833.8",
+          "era5LandQmMm": "817.1",
+          "season": "2023/24"
+        },
+        {
+          "chirpsV3FinalMm": "963.9",
+          "era5LandQmMm": "944.6",
+          "season": "2024/25"
+        }
+      ],
+      "slopePct": "1.8"
+    },
+    {
+      "climateZoneCode": "R5",
+      "climateZoneName": "R5 Southwest",
+      "drainageClass": "ARID_SANDY",
+      "durationDaysNonLeap": 215,
+      "elevationM": "45",
+      "lat": "-15.1961",
+      "latestObservation": {
+        "datasetVersion": "v3.0-2026",
+        "observedDate": "2024-03-31",
+        "pixelId": "AO-NAM-01",
+        "qualityFlag": "VALID",
+        "rawFileRef": "chirps-v3.0.1981-2025.AO-NAM-01.cog",
+        "rawFileSha256": "23232cfc93b505dfe431381c479dbc7ca2e68a23fa25630c90f448398b9a584f",
+        "sourceCode": "CHIRPS_V3_FINAL",
+        "unit": "mm",
+        "valueDecimal": "14.2",
+        "variable": "PRECIP_MM"
+      },
+      "lon": "12.1522",
+      "municipality": "Moçâmedes",
+      "nearestInametStationId": "INAMET-NAM-01",
+      "normalDecMarRainfallMm": "140.0",
+      "p95RemainingByDekad": [
+        "194.8",
+        "181.1",
+        "165.9",
+        "144.6",
+        "123.3",
+        "102.0",
+        "80.7",
+        "57.8",
+        "41.1",
+        "32.0",
+        "19.8",
+        "0.0"
+      ],
+      "pixelId": "AO-NAM-01",
+      "province": "Namibe",
+      "rainyCessation": "05-09",
+      "rainyOnset": "10-07",
+      "seasons": [
+        {
+          "chirpsV3FinalMm": "128.8",
+          "era5LandQmMm": "126.2",
+          "season": "1981/82"
+        },
+        {
+          "chirpsV3FinalMm": "152.6",
+          "era5LandQmMm": "149.5",
+          "season": "1982/83"
+        },
+        {
+          "chirpsV3FinalMm": "176.4",
+          "era5LandQmMm": "172.9",
+          "season": "1983/84"
+        },
+        {
+          "chirpsV3FinalMm": "93.8",
+          "era5LandQmMm": "91.9",
+          "season": "1984/85"
+        },
+        {
+          "chirpsV3FinalMm": "117.6",
+          "era5LandQmMm": "115.2",
+          "season": "1985/86"
+        },
+        {
+          "chirpsV3FinalMm": "141.4",
+          "era5LandQmMm": "138.6",
+          "season": "1986/87"
+        },
+        {
+          "chirpsV3FinalMm": "165.2",
+          "era5LandQmMm": "161.9",
+          "season": "1987/88"
+        },
+        {
+          "chirpsV3FinalMm": "189.0",
+          "era5LandQmMm": "185.2",
+          "season": "1988/89"
+        },
+        {
+          "chirpsV3FinalMm": "106.4",
+          "era5LandQmMm": "104.3",
+          "season": "1989/90"
+        },
+        {
+          "chirpsV3FinalMm": "130.2",
+          "era5LandQmMm": "127.6",
+          "season": "1990/91"
+        },
+        {
+          "chirpsV3FinalMm": "154.0",
+          "era5LandQmMm": "150.9",
+          "season": "1991/92"
+        },
+        {
+          "chirpsV3FinalMm": "177.8",
+          "era5LandQmMm": "174.2",
+          "season": "1992/93"
+        },
+        {
+          "chirpsV3FinalMm": "95.2",
+          "era5LandQmMm": "93.3",
+          "season": "1993/94"
+        },
+        {
+          "chirpsV3FinalMm": "119.0",
+          "era5LandQmMm": "116.6",
+          "season": "1994/95"
+        },
+        {
+          "chirpsV3FinalMm": "142.8",
+          "era5LandQmMm": "139.9",
+          "season": "1995/96"
+        },
+        {
+          "chirpsV3FinalMm": "166.6",
+          "era5LandQmMm": "163.3",
+          "season": "1996/97"
+        },
+        {
+          "chirpsV3FinalMm": "190.4",
+          "era5LandQmMm": "186.6",
+          "season": "1997/98"
+        },
+        {
+          "chirpsV3FinalMm": "107.8",
+          "era5LandQmMm": "105.6",
+          "season": "1998/99"
+        },
+        {
+          "chirpsV3FinalMm": "131.6",
+          "era5LandQmMm": "129.0",
+          "season": "1999/00"
+        },
+        {
+          "chirpsV3FinalMm": "155.4",
+          "era5LandQmMm": "152.3",
+          "season": "2000/01"
+        },
+        {
+          "chirpsV3FinalMm": "179.2",
+          "era5LandQmMm": "175.6",
+          "season": "2001/02"
+        },
+        {
+          "chirpsV3FinalMm": "96.6",
+          "era5LandQmMm": "94.7",
+          "season": "2002/03"
+        },
+        {
+          "chirpsV3FinalMm": "120.4",
+          "era5LandQmMm": "118.0",
+          "season": "2003/04"
+        },
+        {
+          "chirpsV3FinalMm": "144.2",
+          "era5LandQmMm": "141.3",
+          "season": "2004/05"
+        },
+        {
+          "chirpsV3FinalMm": "168.0",
+          "era5LandQmMm": "164.6",
+          "season": "2005/06"
+        },
+        {
+          "chirpsV3FinalMm": "191.8",
+          "era5LandQmMm": "188.0",
+          "season": "2006/07"
+        },
+        {
+          "chirpsV3FinalMm": "109.2",
+          "era5LandQmMm": "107.0",
+          "season": "2007/08"
+        },
+        {
+          "chirpsV3FinalMm": "133.0",
+          "era5LandQmMm": "130.3",
+          "season": "2008/09"
+        },
+        {
+          "chirpsV3FinalMm": "156.8",
+          "era5LandQmMm": "153.7",
+          "season": "2009/10"
+        },
+        {
+          "chirpsV3FinalMm": "180.6",
+          "era5LandQmMm": "177.0",
+          "season": "2010/11"
+        },
+        {
+          "chirpsV3FinalMm": "98.0",
+          "era5LandQmMm": "96.0",
+          "season": "2011/12"
+        },
+        {
+          "chirpsV3FinalMm": "121.8",
+          "era5LandQmMm": "119.4",
+          "season": "2012/13"
+        },
+        {
+          "chirpsV3FinalMm": "145.6",
+          "era5LandQmMm": "142.7",
+          "season": "2013/14"
+        },
+        {
+          "chirpsV3FinalMm": "169.4",
+          "era5LandQmMm": "166.0",
+          "season": "2014/15"
+        },
+        {
+          "chirpsV3FinalMm": "86.8",
+          "era5LandQmMm": "85.1",
+          "season": "2015/16"
+        },
+        {
+          "chirpsV3FinalMm": "110.6",
+          "era5LandQmMm": "108.4",
+          "season": "2016/17"
+        },
+        {
+          "chirpsV3FinalMm": "134.4",
+          "era5LandQmMm": "131.7",
+          "season": "2017/18"
+        },
+        {
+          "chirpsV3FinalMm": "158.2",
+          "era5LandQmMm": "155.0",
+          "season": "2018/19"
+        },
+        {
+          "chirpsV3FinalMm": "182.0",
+          "era5LandQmMm": "178.4",
+          "season": "2019/20"
+        },
+        {
+          "chirpsV3FinalMm": "99.4",
+          "era5LandQmMm": "97.4",
+          "season": "2020/21"
+        },
+        {
+          "chirpsV3FinalMm": "123.2",
+          "era5LandQmMm": "120.7",
+          "season": "2021/22"
+        },
+        {
+          "chirpsV3FinalMm": "147.0",
+          "era5LandQmMm": "144.1",
+          "season": "2022/23"
+        },
+        {
+          "chirpsV3FinalMm": "170.8",
+          "era5LandQmMm": "167.4",
+          "season": "2023/24"
+        },
+        {
+          "chirpsV3FinalMm": "88.2",
+          "era5LandQmMm": "86.4",
+          "season": "2024/25"
+        }
+      ],
+      "slopePct": "2.9"
+    },
+    {
+      "climateZoneCode": "R5",
+      "climateZoneName": "R5 Southwest",
+      "drainageClass": "SEMI_ARID_ALLUVIAL",
+      "durationDaysNonLeap": 215,
+      "elevationM": "1092",
+      "lat": "-16.7478",
+      "latestObservation": {
+        "datasetVersion": "v3.0-2026",
+        "observedDate": "2024-03-31",
+        "pixelId": "AO-CUN-OMBADJA-01",
+        "qualityFlag": "VALID",
+        "rawFileRef": "chirps-v3.0.1981-2025.AO-CUN-OMBADJA-01.cog",
+        "rawFileSha256": "1a1a6853a3cfdcce31a55b6845bda9e299c3400f228a499a0540acc2a57db181",
+        "sourceCode": "CHIRPS_V3_FINAL",
+        "unit": "mm",
+        "valueDecimal": "22.6",
+        "variable": "PRECIP_MM"
+      },
+      "lon": "14.9708",
+      "municipality": "Ombadja",
+      "nearestInametStationId": "FRESAN-OMBADJA-01",
+      "normalDecMarRainfallMm": "435.0",
+      "p95RemainingByDekad": [
+        "605.2",
+        "562.7",
+        "515.4",
+        "449.2",
+        "383.0",
+        "316.8",
+        "250.6",
+        "179.7",
+        "127.7",
+        "99.3",
+        "61.5",
+        "0.0"
+      ],
+      "pixelId": "AO-CUN-OMBADJA-01",
+      "province": "Cunene",
+      "rainyCessation": "05-09",
+      "rainyOnset": "10-07",
+      "seasons": [
+        {
+          "chirpsV3FinalMm": "346.8",
+          "era5LandQmMm": "337.2",
+          "season": "1981/82"
+        },
+        {
+          "chirpsV3FinalMm": "254.6",
+          "era5LandQmMm": "262.2",
+          "season": "1982/83"
+        },
+        {
+          "chirpsV3FinalMm": "417.0",
+          "era5LandQmMm": "407.6",
+          "season": "1983/84"
+        },
+        {
+          "chirpsV3FinalMm": "452.2",
+          "era5LandQmMm": "442.7",
+          "season": "1984/85"
+        },
+        {
+          "chirpsV3FinalMm": "487.4",
+          "era5LandQmMm": "477.8",
+          "season": "1985/86"
+        },
+        {
+          "chirpsV3FinalMm": "522.5",
+          "era5LandQmMm": "513.0",
+          "season": "1986/87"
+        },
+        {
+          "chirpsV3FinalMm": "557.6",
+          "era5LandQmMm": "548.2",
+          "season": "1987/88"
+        },
+        {
+          "chirpsV3FinalMm": "592.8",
+          "era5LandQmMm": "583.3",
+          "season": "1988/89"
+        },
+        {
+          "chirpsV3FinalMm": "362.0",
+          "era5LandQmMm": "352.4",
+          "season": "1989/90"
+        },
+        {
+          "chirpsV3FinalMm": "397.1",
+          "era5LandQmMm": "387.6",
+          "season": "1990/91"
+        },
+        {
+          "chirpsV3FinalMm": "223.2",
+          "era5LandQmMm": "230.8",
+          "season": "1991/92"
+        },
+        {
+          "chirpsV3FinalMm": "467.4",
+          "era5LandQmMm": "457.9",
+          "season": "1992/93"
+        },
+        {
+          "chirpsV3FinalMm": "502.6",
+          "era5LandQmMm": "493.0",
+          "season": "1993/94"
+        },
+        {
+          "chirpsV3FinalMm": "262.2",
+          "era5LandQmMm": "321.1",
+          "season": "1994/95"
+        },
+        {
+          "chirpsV3FinalMm": "572.8",
+          "era5LandQmMm": "563.4",
+          "season": "1995/96"
+        },
+        {
+          "chirpsV3FinalMm": "608.0",
+          "era5LandQmMm": "598.5",
+          "season": "1996/97"
+        },
+        {
+          "chirpsV3FinalMm": "328.7",
+          "era5LandQmMm": "319.2",
+          "season": "1997/98"
+        },
+        {
+          "chirpsV3FinalMm": "412.3",
+          "era5LandQmMm": "402.8",
+          "season": "1998/99"
+        },
+        {
+          "chirpsV3FinalMm": "447.4",
+          "era5LandQmMm": "438.0",
+          "season": "1999/00"
+        },
+        {
+          "chirpsV3FinalMm": "482.6",
+          "era5LandQmMm": "473.1",
+          "season": "2000/01"
+        },
+        {
+          "chirpsV3FinalMm": "517.8",
+          "era5LandQmMm": "508.2",
+          "season": "2001/02"
+        },
+        {
+          "chirpsV3FinalMm": "552.9",
+          "era5LandQmMm": "543.4",
+          "season": "2002/03"
+        },
+        {
+          "chirpsV3FinalMm": "588.0",
+          "era5LandQmMm": "578.6",
+          "season": "2003/04"
+        },
+        {
+          "chirpsV3FinalMm": "313.5",
+          "era5LandQmMm": "266.0",
+          "season": "2004/05"
+        },
+        {
+          "chirpsV3FinalMm": "392.4",
+          "era5LandQmMm": "382.8",
+          "season": "2005/06"
+        },
+        {
+          "chirpsV3FinalMm": "427.5",
+          "era5LandQmMm": "418.0",
+          "season": "2006/07"
+        },
+        {
+          "chirpsV3FinalMm": "462.6",
+          "era5LandQmMm": "453.2",
+          "season": "2007/08"
+        },
+        {
+          "chirpsV3FinalMm": "497.8",
+          "era5LandQmMm": "488.3",
+          "season": "2008/09"
+        },
+        {
+          "chirpsV3FinalMm": "533.0",
+          "era5LandQmMm": "523.4",
+          "season": "2009/10"
+        },
+        {
+          "chirpsV3FinalMm": "724.0",
+          "era5LandQmMm": "678.3",
+          "season": "2010/11"
+        },
+        {
+          "chirpsV3FinalMm": "603.2",
+          "era5LandQmMm": "593.8",
+          "season": "2011/12"
+        },
+        {
+          "chirpsV3FinalMm": "261.4",
+          "era5LandQmMm": "255.9",
+          "season": "2012/13"
+        },
+        {
+          "chirpsV3FinalMm": "407.6",
+          "era5LandQmMm": "398.0",
+          "season": "2013/14"
+        },
+        {
+          "chirpsV3FinalMm": "442.7",
+          "era5LandQmMm": "433.2",
+          "season": "2014/15"
+        },
+        {
+          "chirpsV3FinalMm": "216.6",
+          "era5LandQmMm": "224.2",
+          "season": "2015/16"
+        },
+        {
+          "chirpsV3FinalMm": "513.0",
+          "era5LandQmMm": "503.5",
+          "season": "2016/17"
+        },
+        {
+          "chirpsV3FinalMm": "548.2",
+          "era5LandQmMm": "538.6",
+          "season": "2017/18"
+        },
+        {
+          "chirpsV3FinalMm": "195.3",
+          "era5LandQmMm": "193.1",
+          "season": "2018/19"
+        },
+        {
+          "chirpsV3FinalMm": "352.4",
+          "era5LandQmMm": "343.0",
+          "season": "2019/20"
+        },
+        {
+          "chirpsV3FinalMm": "169.1",
+          "era5LandQmMm": "176.7",
+          "season": "2020/21"
+        },
+        {
+          "chirpsV3FinalMm": "422.8",
+          "era5LandQmMm": "413.2",
+          "season": "2021/22"
+        },
+        {
+          "chirpsV3FinalMm": "457.9",
+          "era5LandQmMm": "448.4",
+          "season": "2022/23"
+        },
+        {
+          "chirpsV3FinalMm": "271.4",
+          "era5LandQmMm": "279.0",
+          "season": "2023/24"
+        },
+        {
+          "chirpsV3FinalMm": "528.2",
+          "era5LandQmMm": "518.7",
+          "season": "2024/25"
+        }
+      ],
+      "slopePct": "1.4"
+    },
+    {
+      "climateZoneCode": "R6",
+      "climateZoneName": "R6 South Central",
+      "drainageClass": "SEMI_ARID_SANDY_LOAM",
+      "durationDaysNonLeap": 240,
+      "elevationM": "1108",
+      "lat": "-17.0667",
+      "latestObservation": {
+        "datasetVersion": "v3.0-2026",
+        "observedDate": "2024-03-31",
+        "pixelId": "AO-CUN-CUANHAMA-01",
+        "qualityFlag": "VALID",
+        "rawFileRef": "chirps-v3.0.1981-2025.AO-CUN-CUANHAMA-01.cog",
+        "rawFileSha256": "edff5b18f6ffa19ff657592abeb0283a196884c0f30552e4f07176fe2578e20e",
+        "sourceCode": "CHIRPS_V3_FINAL",
+        "unit": "mm",
+        "valueDecimal": "23.8",
+        "variable": "PRECIP_MM"
+      },
+      "lon": "15.7333",
+      "municipality": "Cuanhama",
+      "nearestInametStationId": "INAMET-ONDJIVA-01",
+      "normalDecMarRainfallMm": "460.0",
+      "p95RemainingByDekad": [
+        "640.0",
+        "595.0",
+        "545.0",
+        "475.0",
+        "405.0",
+        "335.0",
+        "265.0",
+        "190.0",
+        "135.0",
+        "105.0",
+        "65.0",
+        "0.0"
+      ],
+      "pixelId": "AO-CUN-CUANHAMA-01",
+      "province": "Cunene",
+      "rainyCessation": "05-13",
+      "rainyOnset": "09-16",
+      "seasons": [
+        {
+          "chirpsV3FinalMm": "365.0",
+          "era5LandQmMm": "355.0",
+          "season": "1981/82"
+        },
+        {
+          "chirpsV3FinalMm": "268.0",
+          "era5LandQmMm": "276.0",
+          "season": "1982/83"
+        },
+        {
+          "chirpsV3FinalMm": "439.0",
+          "era5LandQmMm": "429.0",
+          "season": "1983/84"
+        },
+        {
+          "chirpsV3FinalMm": "476.0",
+          "era5LandQmMm": "466.0",
+          "season": "1984/85"
+        },
+        {
+          "chirpsV3FinalMm": "513.0",
+          "era5LandQmMm": "503.0",
+          "season": "1985/86"
+        },
+        {
+          "chirpsV3FinalMm": "550.0",
+          "era5LandQmMm": "540.0",
+          "season": "1986/87"
+        },
+        {
+          "chirpsV3FinalMm": "587.0",
+          "era5LandQmMm": "577.0",
+          "season": "1987/88"
+        },
+        {
+          "chirpsV3FinalMm": "624.0",
+          "era5LandQmMm": "614.0",
+          "season": "1988/89"
+        },
+        {
+          "chirpsV3FinalMm": "381.0",
+          "era5LandQmMm": "371.0",
+          "season": "1989/90"
+        },
+        {
+          "chirpsV3FinalMm": "418.0",
+          "era5LandQmMm": "408.0",
+          "season": "1990/91"
+        },
+        {
+          "chirpsV3FinalMm": "235.0",
+          "era5LandQmMm": "243.0",
+          "season": "1991/92"
+        },
+        {
+          "chirpsV3FinalMm": "492.0",
+          "era5LandQmMm": "482.0",
+          "season": "1992/93"
+        },
+        {
+          "chirpsV3FinalMm": "529.0",
+          "era5LandQmMm": "519.0",
+          "season": "1993/94"
+        },
+        {
+          "chirpsV3FinalMm": "276.0",
+          "era5LandQmMm": "338.0",
+          "season": "1994/95"
+        },
+        {
+          "chirpsV3FinalMm": "603.0",
+          "era5LandQmMm": "593.0",
+          "season": "1995/96"
+        },
+        {
+          "chirpsV3FinalMm": "640.0",
+          "era5LandQmMm": "630.0",
+          "season": "1996/97"
+        },
+        {
+          "chirpsV3FinalMm": "346.0",
+          "era5LandQmMm": "336.0",
+          "season": "1997/98"
+        },
+        {
+          "chirpsV3FinalMm": "434.0",
+          "era5LandQmMm": "424.0",
+          "season": "1998/99"
+        },
+        {
+          "chirpsV3FinalMm": "471.0",
+          "era5LandQmMm": "461.0",
+          "season": "1999/00"
+        },
+        {
+          "chirpsV3FinalMm": "508.0",
+          "era5LandQmMm": "498.0",
+          "season": "2000/01"
+        },
+        {
+          "chirpsV3FinalMm": "545.0",
+          "era5LandQmMm": "535.0",
+          "season": "2001/02"
+        },
+        {
+          "chirpsV3FinalMm": "582.0",
+          "era5LandQmMm": "572.0",
+          "season": "2002/03"
+        },
+        {
+          "chirpsV3FinalMm": "619.0",
+          "era5LandQmMm": "609.0",
+          "season": "2003/04"
+        },
+        {
+          "chirpsV3FinalMm": "330.0",
+          "era5LandQmMm": "280.0",
+          "season": "2004/05"
+        },
+        {
+          "chirpsV3FinalMm": "413.0",
+          "era5LandQmMm": "403.0",
+          "season": "2005/06"
+        },
+        {
+          "chirpsV3FinalMm": "450.0",
+          "era5LandQmMm": "440.0",
+          "season": "2006/07"
+        },
+        {
+          "chirpsV3FinalMm": "487.0",
+          "era5LandQmMm": "477.0",
+          "season": "2007/08"
+        },
+        {
+          "chirpsV3FinalMm": "524.0",
+          "era5LandQmMm": "514.0",
+          "season": "2008/09"
+        },
+        {
+          "chirpsV3FinalMm": "561.0",
+          "era5LandQmMm": "551.0",
+          "season": "2009/10"
+        },
+        {
+          "chirpsV3FinalMm": "724.0",
+          "era5LandQmMm": "714.0",
+          "season": "2010/11"
+        },
+        {
+          "chirpsV3FinalMm": "635.0",
+          "era5LandQmMm": "625.0",
+          "season": "2011/12"
+        },
+        {
+          "chirpsV3FinalMm": "261.4",
+          "era5LandQmMm": "269.4",
+          "season": "2012/13"
+        },
+        {
+          "chirpsV3FinalMm": "429.0",
+          "era5LandQmMm": "419.0",
+          "season": "2013/14"
+        },
+        {
+          "chirpsV3FinalMm": "466.0",
+          "era5LandQmMm": "456.0",
+          "season": "2014/15"
+        },
+        {
+          "chirpsV3FinalMm": "228.0",
+          "era5LandQmMm": "236.0",
+          "season": "2015/16"
+        },
+        {
+          "chirpsV3FinalMm": "540.0",
+          "era5LandQmMm": "530.0",
+          "season": "2016/17"
+        },
+        {
+          "chirpsV3FinalMm": "577.0",
+          "era5LandQmMm": "567.0",
+          "season": "2017/18"
+        },
+        {
+          "chirpsV3FinalMm": "195.3",
+          "era5LandQmMm": "203.3",
+          "season": "2018/19"
+        },
+        {
+          "chirpsV3FinalMm": "371.0",
+          "era5LandQmMm": "361.0",
+          "season": "2019/20"
+        },
+        {
+          "chirpsV3FinalMm": "178.0",
+          "era5LandQmMm": "186.0",
+          "season": "2020/21"
+        },
+        {
+          "chirpsV3FinalMm": "445.0",
+          "era5LandQmMm": "435.0",
+          "season": "2021/22"
+        },
+        {
+          "chirpsV3FinalMm": "482.0",
+          "era5LandQmMm": "472.0",
+          "season": "2022/23"
+        },
+        {
+          "chirpsV3FinalMm": "285.7",
+          "era5LandQmMm": "293.7",
+          "season": "2023/24"
+        },
+        {
+          "chirpsV3FinalMm": "556.0",
+          "era5LandQmMm": "546.0",
+          "season": "2024/25"
+        }
+      ],
+      "slopePct": "1.5"
+    },
+    {
+      "climateZoneCode": "R6",
+      "climateZoneName": "R6 South Central",
+      "drainageClass": "WELL_DRAINED",
+      "durationDaysNonLeap": 240,
+      "elevationM": "1310",
+      "lat": "-14.7400",
+      "latestObservation": {
+        "datasetVersion": "v3.0-2026",
+        "observedDate": "2024-03-31",
+        "pixelId": "AO-HUI-01",
+        "qualityFlag": "VALID",
+        "rawFileRef": "chirps-v3.0.1981-2025.AO-HUI-01.cog",
+        "rawFileSha256": "eb7d0766662dfd2f92db1865847362f6fd6350f6edd3091de9bdc77fcda8e60d",
+        "sourceCode": "CHIRPS_V3_FINAL",
+        "unit": "mm",
+        "valueDecimal": "53.0",
+        "variable": "PRECIP_MM"
+      },
+      "lon": "15.0300",
+      "municipality": "Matala / Lubango",
+      "nearestInametStationId": "INAMET-HUI-01",
+      "normalDecMarRainfallMm": "655.0",
+      "p95RemainingByDekad": [
+        "911.3",
+        "847.2",
+        "776.0",
+        "676.4",
+        "576.7",
+        "477.0",
+        "377.3",
+        "270.5",
+        "192.2",
+        "149.5",
+        "92.6",
+        "0.0"
+      ],
+      "pixelId": "AO-HUI-01",
+      "province": "Huíla",
+      "rainyCessation": "05-13",
+      "rainyOnset": "09-16",
+      "seasons": [
+        {
+          "chirpsV3FinalMm": "540.0",
+          "era5LandQmMm": "531.0",
+          "season": "1981/82"
+        },
+        {
+          "chirpsV3FinalMm": "563.0",
+          "era5LandQmMm": "554.0",
+          "season": "1982/83"
+        },
+        {
+          "chirpsV3FinalMm": "586.0",
+          "era5LandQmMm": "577.0",
+          "season": "1983/84"
+        },
+        {
+          "chirpsV3FinalMm": "609.0",
+          "era5LandQmMm": "600.0",
+          "season": "1984/85"
+        },
+        {
+          "chirpsV3FinalMm": "632.0",
+          "era5LandQmMm": "623.0",
+          "season": "1985/86"
+        },
+        {
+          "chirpsV3FinalMm": "655.0",
+          "era5LandQmMm": "646.0",
+          "season": "1986/87"
+        },
+        {
+          "chirpsV3FinalMm": "678.0",
+          "era5LandQmMm": "669.0",
+          "season": "1987/88"
+        },
+        {
+          "chirpsV3FinalMm": "556.0",
+          "era5LandQmMm": "547.0",
+          "season": "1988/89"
+        },
+        {
+          "chirpsV3FinalMm": "579.0",
+          "era5LandQmMm": "570.0",
+          "season": "1989/90"
+        },
+        {
+          "chirpsV3FinalMm": "602.0",
+          "era5LandQmMm": "593.0",
+          "season": "1990/91"
+        },
+        {
+          "chirpsV3FinalMm": "410.0",
+          "era5LandQmMm": "401.0",
+          "season": "1991/92"
+        },
+        {
+          "chirpsV3FinalMm": "648.0",
+          "era5LandQmMm": "639.0",
+          "season": "1992/93"
+        },
+        {
+          "chirpsV3FinalMm": "671.0",
+          "era5LandQmMm": "662.0",
+          "season": "1993/94"
+        },
+        {
+          "chirpsV3FinalMm": "549.0",
+          "era5LandQmMm": "540.0",
+          "season": "1994/95"
+        },
+        {
+          "chirpsV3FinalMm": "572.0",
+          "era5LandQmMm": "563.0",
+          "season": "1995/96"
+        },
+        {
+          "chirpsV3FinalMm": "595.0",
+          "era5LandQmMm": "586.0",
+          "season": "1996/97"
+        },
+        {
+          "chirpsV3FinalMm": "618.0",
+          "era5LandQmMm": "609.0",
+          "season": "1997/98"
+        },
+        {
+          "chirpsV3FinalMm": "641.0",
+          "era5LandQmMm": "632.0",
+          "season": "1998/99"
+        },
+        {
+          "chirpsV3FinalMm": "664.0",
+          "era5LandQmMm": "655.0",
+          "season": "1999/00"
+        },
+        {
+          "chirpsV3FinalMm": "720.0",
+          "era5LandQmMm": "711.0",
+          "season": "2000/01"
+        },
+        {
+          "chirpsV3FinalMm": "565.0",
+          "era5LandQmMm": "556.0",
+          "season": "2001/02"
+        },
+        {
+          "chirpsV3FinalMm": "588.0",
+          "era5LandQmMm": "579.0",
+          "season": "2002/03"
+        },
+        {
+          "chirpsV3FinalMm": "611.0",
+          "era5LandQmMm": "602.0",
+          "season": "2003/04"
+        },
+        {
+          "chirpsV3FinalMm": "634.0",
+          "era5LandQmMm": "625.0",
+          "season": "2004/05"
+        },
+        {
+          "chirpsV3FinalMm": "657.0",
+          "era5LandQmMm": "648.0",
+          "season": "2005/06"
+        },
+        {
+          "chirpsV3FinalMm": "680.0",
+          "era5LandQmMm": "671.0",
+          "season": "2006/07"
+        },
+        {
+          "chirpsV3FinalMm": "558.0",
+          "era5LandQmMm": "549.0",
+          "season": "2007/08"
+        },
+        {
+          "chirpsV3FinalMm": "581.0",
+          "era5LandQmMm": "572.0",
+          "season": "2008/09"
+        },
+        {
+          "chirpsV3FinalMm": "604.0",
+          "era5LandQmMm": "595.0",
+          "season": "2009/10"
+        },
+        {
+          "chirpsV3FinalMm": "785.0",
+          "era5LandQmMm": "776.0",
+          "season": "2010/11"
+        },
+        {
+          "chirpsV3FinalMm": "650.0",
+          "era5LandQmMm": "641.0",
+          "season": "2011/12"
+        },
+        {
+          "chirpsV3FinalMm": "416.0",
+          "era5LandQmMm": "407.0",
+          "season": "2012/13"
+        },
+        {
+          "chirpsV3FinalMm": "551.0",
+          "era5LandQmMm": "542.0",
+          "season": "2013/14"
+        },
+        {
+          "chirpsV3FinalMm": "574.0",
+          "era5LandQmMm": "565.0",
+          "season": "2014/15"
+        },
+        {
+          "chirpsV3FinalMm": "404.0",
+          "era5LandQmMm": "395.0",
+          "season": "2015/16"
+        },
+        {
+          "chirpsV3FinalMm": "620.0",
+          "era5LandQmMm": "611.0",
+          "season": "2016/17"
+        },
+        {
+          "chirpsV3FinalMm": "643.0",
+          "era5LandQmMm": "634.0",
+          "season": "2017/18"
+        },
+        {
+          "chirpsV3FinalMm": "392.0",
+          "era5LandQmMm": "383.0",
+          "season": "2018/19"
+        },
+        {
+          "chirpsV3FinalMm": "544.0",
+          "era5LandQmMm": "535.0",
+          "season": "2019/20"
+        },
+        {
+          "chirpsV3FinalMm": "414.0",
+          "era5LandQmMm": "405.0",
+          "season": "2020/21"
+        },
+        {
+          "chirpsV3FinalMm": "785.0",
+          "era5LandQmMm": "776.0",
+          "season": "2021/22"
+        },
+        {
+          "chirpsV3FinalMm": "613.0",
+          "era5LandQmMm": "604.0",
+          "season": "2022/23"
+        },
+        {
+          "chirpsV3FinalMm": "636.0",
+          "era5LandQmMm": "627.0",
+          "season": "2023/24"
+        },
+        {
+          "chirpsV3FinalMm": "659.0",
+          "era5LandQmMm": "650.0",
+          "season": "2024/25"
+        }
+      ],
+      "slopePct": "3.4"
+    },
+    {
+      "climateZoneCode": "R7",
+      "climateZoneName": "R7 Southeast",
+      "drainageClass": "SANDY_KALAHARI",
+      "durationDaysNonLeap": 235,
+      "elevationM": "1348",
+      "lat": "-14.6585",
+      "latestObservation": {
+        "datasetVersion": "v3.0-2026",
+        "observedDate": "2024-03-31",
+        "pixelId": "AO-CCU-01",
+        "qualityFlag": "VALID",
+        "rawFileRef": "chirps-v3.0.1981-2025.AO-CCU-01.cog",
+        "rawFileSha256": "acbf400f9f8c0b178036b7caa09f0be9e4405a9e05b0949359f6527cf5e41fa7",
+        "sourceCode": "CHIRPS_V3_FINAL",
+        "unit": "mm",
+        "valueDecimal": "52.7",
+        "variable": "PRECIP_MM"
+      },
+      "lon": "17.6910",
+      "municipality": "Menongue",
+      "nearestInametStationId": "INAMET-CCU-01",
+      "normalDecMarRainfallMm": "645.0",
+      "p95RemainingByDekad": [
+        "897.4",
+        "834.3",
+        "764.2",
+        "666.0",
+        "567.9",
+        "469.7",
+        "371.6",
+        "266.4",
+        "189.3",
+        "147.2",
+        "91.1",
+        "0.0"
+      ],
+      "pixelId": "AO-CCU-01",
+      "province": "Cuando Cubango",
+      "rainyCessation": "05-12",
+      "rainyOnset": "09-20",
+      "seasons": [
+        {
+          "chirpsV3FinalMm": "438.6",
+          "era5LandQmMm": "429.8",
+          "season": "1981/82"
+        },
+        {
+          "chirpsV3FinalMm": "548.2",
+          "era5LandQmMm": "537.2",
+          "season": "1982/83"
+        },
+        {
+          "chirpsV3FinalMm": "657.9",
+          "era5LandQmMm": "644.7",
+          "season": "1983/84"
+        },
+        {
+          "chirpsV3FinalMm": "767.6",
+          "era5LandQmMm": "752.2",
+          "season": "1984/85"
+        },
+        {
+          "chirpsV3FinalMm": "877.2",
+          "era5LandQmMm": "859.7",
+          "season": "1985/86"
+        },
+        {
+          "chirpsV3FinalMm": "496.6",
+          "era5LandQmMm": "486.7",
+          "season": "1986/87"
+        },
+        {
+          "chirpsV3FinalMm": "606.3",
+          "era5LandQmMm": "594.2",
+          "season": "1987/88"
+        },
+        {
+          "chirpsV3FinalMm": "716.0",
+          "era5LandQmMm": "701.7",
+          "season": "1988/89"
+        },
+        {
+          "chirpsV3FinalMm": "825.6",
+          "era5LandQmMm": "809.1",
+          "season": "1989/90"
+        },
+        {
+          "chirpsV3FinalMm": "445.0",
+          "era5LandQmMm": "436.1",
+          "season": "1990/91"
+        },
+        {
+          "chirpsV3FinalMm": "554.7",
+          "era5LandQmMm": "543.6",
+          "season": "1991/92"
+        },
+        {
+          "chirpsV3FinalMm": "664.4",
+          "era5LandQmMm": "651.1",
+          "season": "1992/93"
+        },
+        {
+          "chirpsV3FinalMm": "774.0",
+          "era5LandQmMm": "758.5",
+          "season": "1993/94"
+        },
+        {
+          "chirpsV3FinalMm": "883.6",
+          "era5LandQmMm": "865.9",
+          "season": "1994/95"
+        },
+        {
+          "chirpsV3FinalMm": "503.1",
+          "era5LandQmMm": "493.0",
+          "season": "1995/96"
+        },
+        {
+          "chirpsV3FinalMm": "612.8",
+          "era5LandQmMm": "600.5",
+          "season": "1996/97"
+        },
+        {
+          "chirpsV3FinalMm": "722.4",
+          "era5LandQmMm": "708.0",
+          "season": "1997/98"
+        },
+        {
+          "chirpsV3FinalMm": "832.0",
+          "era5LandQmMm": "815.4",
+          "season": "1998/99"
+        },
+        {
+          "chirpsV3FinalMm": "451.5",
+          "era5LandQmMm": "442.5",
+          "season": "1999/00"
+        },
+        {
+          "chirpsV3FinalMm": "561.2",
+          "era5LandQmMm": "550.0",
+          "season": "2000/01"
+        },
+        {
+          "chirpsV3FinalMm": "670.8",
+          "era5LandQmMm": "657.4",
+          "season": "2001/02"
+        },
+        {
+          "chirpsV3FinalMm": "780.4",
+          "era5LandQmMm": "764.8",
+          "season": "2002/03"
+        },
+        {
+          "chirpsV3FinalMm": "399.9",
+          "era5LandQmMm": "391.9",
+          "season": "2003/04"
+        },
+        {
+          "chirpsV3FinalMm": "509.6",
+          "era5LandQmMm": "499.4",
+          "season": "2004/05"
+        },
+        {
+          "chirpsV3FinalMm": "619.2",
+          "era5LandQmMm": "606.8",
+          "season": "2005/06"
+        },
+        {
+          "chirpsV3FinalMm": "728.8",
+          "era5LandQmMm": "714.2",
+          "season": "2006/07"
+        },
+        {
+          "chirpsV3FinalMm": "838.5",
+          "era5LandQmMm": "821.7",
+          "season": "2007/08"
+        },
+        {
+          "chirpsV3FinalMm": "458.0",
+          "era5LandQmMm": "448.8",
+          "season": "2008/09"
+        },
+        {
+          "chirpsV3FinalMm": "567.6",
+          "era5LandQmMm": "556.2",
+          "season": "2009/10"
+        },
+        {
+          "chirpsV3FinalMm": "677.2",
+          "era5LandQmMm": "663.7",
+          "season": "2010/11"
+        },
+        {
+          "chirpsV3FinalMm": "786.9",
+          "era5LandQmMm": "771.2",
+          "season": "2011/12"
+        },
+        {
+          "chirpsV3FinalMm": "406.4",
+          "era5LandQmMm": "398.3",
+          "season": "2012/13"
+        },
+        {
+          "chirpsV3FinalMm": "516.0",
+          "era5LandQmMm": "505.7",
+          "season": "2013/14"
+        },
+        {
+          "chirpsV3FinalMm": "625.6",
+          "era5LandQmMm": "613.1",
+          "season": "2014/15"
+        },
+        {
+          "chirpsV3FinalMm": "735.3",
+          "era5LandQmMm": "720.6",
+          "season": "2015/16"
+        },
+        {
+          "chirpsV3FinalMm": "845.0",
+          "era5LandQmMm": "828.1",
+          "season": "2016/17"
+        },
+        {
+          "chirpsV3FinalMm": "464.4",
+          "era5LandQmMm": "455.1",
+          "season": "2017/18"
+        },
+        {
+          "chirpsV3FinalMm": "574.0",
+          "era5LandQmMm": "562.5",
+          "season": "2018/19"
+        },
+        {
+          "chirpsV3FinalMm": "683.7",
+          "era5LandQmMm": "670.0",
+          "season": "2019/20"
+        },
+        {
+          "chirpsV3FinalMm": "793.4",
+          "era5LandQmMm": "777.5",
+          "season": "2020/21"
+        },
+        {
+          "chirpsV3FinalMm": "412.8",
+          "era5LandQmMm": "404.5",
+          "season": "2021/22"
+        },
+        {
+          "chirpsV3FinalMm": "522.4",
+          "era5LandQmMm": "512.0",
+          "season": "2022/23"
+        },
+        {
+          "chirpsV3FinalMm": "632.1",
+          "era5LandQmMm": "619.5",
+          "season": "2023/24"
+        },
+        {
+          "chirpsV3FinalMm": "741.8",
+          "era5LandQmMm": "727.0",
+          "season": "2024/25"
+        }
+      ],
+      "slopePct": "1.7"
+    }
+  ],
+  "provinceCount": 18,
+  "schemaVersion": "1.0"
+}

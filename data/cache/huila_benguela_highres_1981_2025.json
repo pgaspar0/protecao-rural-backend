@@ -1,0 +1,983 @@
+{
+  "generatedAtUtc": "2026-11-20T05:00:00Z",
+  "pixels": {
+    "AO-BGU-01": {
+      "climateZoneCode": "R3",
+      "cultivatedAreaHa": "140076.17",
+      "primaryCrops": [
+        "Feijão",
+        "Milho",
+        "Hortícolas"
+      ],
+      "province": "Benguela",
+      "seasons": [
+        {
+          "decisionRainfallMm": "395.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "383.0",
+          "indemnityKz100k": "0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "1981/82",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "424.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "412.0",
+          "indemnityKz100k": "0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "1982/83",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "453.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "441.0",
+          "indemnityKz100k": "0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "1983/84",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "482.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "470.0",
+          "indemnityKz100k": "0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "1984/85",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "625.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "613.0",
+          "indemnityKz100k": "25000",
+          "payoutPct": "25.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "1985/86",
+          "severity": "LEVE"
+        },
+        {
+          "decisionRainfallMm": "540.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "528.0",
+          "indemnityKz100k": "0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "1986/87",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "569.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "557.0",
+          "indemnityKz100k": "0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "1987/88",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "418.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "406.0",
+          "indemnityKz100k": "0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "1988/89",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "447.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "435.0",
+          "indemnityKz100k": "0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "1989/90",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "476.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "464.0",
+          "indemnityKz100k": "0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "1990/91",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "505.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "493.0",
+          "indemnityKz100k": "0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "1991/92",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "534.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "522.0",
+          "indemnityKz100k": "0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "1992/93",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "563.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "551.0",
+          "indemnityKz100k": "0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "1993/94",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "412.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "400.0",
+          "indemnityKz100k": "0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "1994/95",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "441.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "429.0",
+          "indemnityKz100k": "0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "1995/96",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "470.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "458.0",
+          "indemnityKz100k": "0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "1996/97",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "658.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "646.0",
+          "indemnityKz100k": "25000",
+          "payoutPct": "25.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "1997/98",
+          "severity": "LEVE"
+        },
+        {
+          "decisionRainfallMm": "528.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "516.0",
+          "indemnityKz100k": "0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "1998/99",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "557.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "545.0",
+          "indemnityKz100k": "0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "1999/00",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "720.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "708.0",
+          "indemnityKz100k": "50000",
+          "payoutPct": "50.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "2000/01",
+          "severity": "MODERADA"
+        },
+        {
+          "decisionRainfallMm": "435.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "423.0",
+          "indemnityKz100k": "0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "2001/02",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "464.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "452.0",
+          "indemnityKz100k": "0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "2002/03",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "493.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "481.0",
+          "indemnityKz100k": "0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "2003/04",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "522.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "510.0",
+          "indemnityKz100k": "0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "2004/05",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "551.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "539.0",
+          "indemnityKz100k": "0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "2005/06",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "400.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "388.0",
+          "indemnityKz100k": "0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "2006/07",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "429.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "417.0",
+          "indemnityKz100k": "0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "2007/08",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "458.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "446.0",
+          "indemnityKz100k": "0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "2008/09",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "682.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "670.0",
+          "indemnityKz100k": "25000",
+          "payoutPct": "25.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "2009/10",
+          "severity": "LEVE"
+        },
+        {
+          "decisionRainfallMm": "516.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "504.0",
+          "indemnityKz100k": "0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "2010/11",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "545.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "533.0",
+          "indemnityKz100k": "0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "2011/12",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "574.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "562.0",
+          "indemnityKz100k": "0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "2012/13",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "423.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "411.0",
+          "indemnityKz100k": "0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "2013/14",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "452.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "440.0",
+          "indemnityKz100k": "0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "2014/15",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "755.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "743.0",
+          "indemnityKz100k": "50000",
+          "payoutPct": "50.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "2015/16",
+          "severity": "MODERADA"
+        },
+        {
+          "decisionRainfallMm": "510.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "498.0",
+          "indemnityKz100k": "0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "2016/17",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "539.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "527.0",
+          "indemnityKz100k": "0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "2017/18",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "568.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "556.0",
+          "indemnityKz100k": "0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "2018/19",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "417.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "405.0",
+          "indemnityKz100k": "0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "2019/20",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "446.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "434.0",
+          "indemnityKz100k": "0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "2020/21",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "815.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "803.0",
+          "indemnityKz100k": "100000",
+          "payoutPct": "100.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "2021/22",
+          "severity": "MAXIMA"
+        },
+        {
+          "decisionRainfallMm": "504.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "492.0",
+          "indemnityKz100k": "0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "2022/23",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "533.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "521.0",
+          "indemnityKz100k": "0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "2023/24",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "562.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "550.0",
+          "indemnityKz100k": "0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.benguela_litoral.cog",
+          "rawFileSha256": "50781f78463c914b412d3c9e9820d25eeee6952d46fbc76338721a88ec22a8bb",
+          "season": "2024/25",
+          "severity": "SEM_EVENTO"
+        }
+      ]
+    },
+    "AO-HUI-01": {
+      "climateZoneCode": "R6",
+      "cultivatedAreaHa": "630857.41",
+      "primaryCrops": [
+        "Milho",
+        "Massango",
+        "Feijão"
+      ],
+      "province": "Huíla",
+      "seasons": [
+        {
+          "decisionRainfallMm": "540.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "531.0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "1981/82",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "563.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "554.0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "1982/83",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "586.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "577.0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "1983/84",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "609.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "600.0",
+          "payoutPct": "25.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "1984/85",
+          "severity": "LEVE"
+        },
+        {
+          "decisionRainfallMm": "632.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "623.0",
+          "payoutPct": "25.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "1985/86",
+          "severity": "LEVE"
+        },
+        {
+          "decisionRainfallMm": "655.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "646.0",
+          "payoutPct": "25.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "1986/87",
+          "severity": "LEVE"
+        },
+        {
+          "decisionRainfallMm": "678.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "669.0",
+          "payoutPct": "25.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "1987/88",
+          "severity": "LEVE"
+        },
+        {
+          "decisionRainfallMm": "556.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "547.0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "1988/89",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "579.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "570.0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "1989/90",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "602.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "593.0",
+          "payoutPct": "25.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "1990/91",
+          "severity": "LEVE"
+        },
+        {
+          "decisionRainfallMm": "410.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "401.0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "1991/92",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "648.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "639.0",
+          "payoutPct": "25.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "1992/93",
+          "severity": "LEVE"
+        },
+        {
+          "decisionRainfallMm": "671.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "662.0",
+          "payoutPct": "25.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "1993/94",
+          "severity": "LEVE"
+        },
+        {
+          "decisionRainfallMm": "549.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "540.0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "1994/95",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "572.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "563.0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "1995/96",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "595.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "586.0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "1996/97",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "618.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "609.0",
+          "payoutPct": "25.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "1997/98",
+          "severity": "LEVE"
+        },
+        {
+          "decisionRainfallMm": "641.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "632.0",
+          "payoutPct": "25.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "1998/99",
+          "severity": "LEVE"
+        },
+        {
+          "decisionRainfallMm": "664.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "655.0",
+          "payoutPct": "25.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "1999/00",
+          "severity": "LEVE"
+        },
+        {
+          "decisionRainfallMm": "720.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "711.0",
+          "payoutPct": "50.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "2000/01",
+          "severity": "MODERADA"
+        },
+        {
+          "decisionRainfallMm": "565.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "556.0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "2001/02",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "588.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "579.0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "2002/03",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "611.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "602.0",
+          "payoutPct": "25.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "2003/04",
+          "severity": "LEVE"
+        },
+        {
+          "decisionRainfallMm": "634.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "625.0",
+          "payoutPct": "25.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "2004/05",
+          "severity": "LEVE"
+        },
+        {
+          "decisionRainfallMm": "657.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "648.0",
+          "payoutPct": "25.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "2005/06",
+          "severity": "LEVE"
+        },
+        {
+          "decisionRainfallMm": "680.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "671.0",
+          "payoutPct": "25.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "2006/07",
+          "severity": "LEVE"
+        },
+        {
+          "decisionRainfallMm": "558.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "549.0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "2007/08",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "581.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "572.0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "2008/09",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "604.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "595.0",
+          "payoutPct": "25.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "2009/10",
+          "severity": "LEVE"
+        },
+        {
+          "decisionRainfallMm": "785.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "776.0",
+          "payoutPct": "50.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "2010/11",
+          "severity": "MODERADA"
+        },
+        {
+          "decisionRainfallMm": "650.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "641.0",
+          "payoutPct": "25.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "2011/12",
+          "severity": "LEVE"
+        },
+        {
+          "decisionRainfallMm": "416.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "407.0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "2012/13",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "551.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "542.0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "2013/14",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "574.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "565.0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "2014/15",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "404.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "395.0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "2015/16",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "620.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "611.0",
+          "payoutPct": "25.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "2016/17",
+          "severity": "LEVE"
+        },
+        {
+          "decisionRainfallMm": "643.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "634.0",
+          "payoutPct": "25.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "2017/18",
+          "severity": "LEVE"
+        },
+        {
+          "decisionRainfallMm": "392.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "383.0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "2018/19",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "544.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "535.0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "2019/20",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "414.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "405.0",
+          "payoutPct": "0.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "2020/21",
+          "severity": "SEM_EVENTO"
+        },
+        {
+          "decisionRainfallMm": "785.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "776.0",
+          "payoutPct": "50.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "2021/22",
+          "severity": "MODERADA"
+        },
+        {
+          "decisionRainfallMm": "613.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "604.0",
+          "payoutPct": "25.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "2022/23",
+          "severity": "LEVE"
+        },
+        {
+          "decisionRainfallMm": "636.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "627.0",
+          "payoutPct": "25.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "2023/24",
+          "severity": "LEVE"
+        },
+        {
+          "decisionRainfallMm": "659.0",
+          "decisionSourceCode": "CHIRPS_V3_FINAL",
+          "era5QmRainfallMm": "650.0",
+          "payoutPct": "25.00",
+          "rawFileRef": "chirps-v3.0.1981-2025.huila_matala.cog",
+          "rawFileSha256": "1014865f2e4ea6c296128f1b416484513e3da2c6cd532fe0dd04ef551d8c1857",
+          "season": "2024/25",
+          "severity": "LEVE"
+        }
+      ]
+    }
+  },
+  "productBCalibration": {
+    "benguelaExcessEscaloes": {
+      "breakpoints": [
+        {
+          "payoutPct": "25",
+          "rainfallMm": "600.0",
+          "severity": "LEVE"
+        },
+        {
+          "payoutPct": "50",
+          "rainfallMm": "700.0",
+          "severity": "MODERADA"
+        },
+        {
+          "payoutPct": "100",
+          "rainfallMm": "800.0",
+          "severity": "MAXIMA"
+        }
+      ],
+      "commercialRatePct": "8.1",
+      "curveMode": "ESCALOES",
+      "direction": "EXCESSO",
+      "exitEMm": "800.0",
+      "pureRatePct": "6.25",
+      "totalSeasons": 44,
+      "triggerCount": 6,
+      "triggerTMm": "600.0"
+    }
+  },
+  "schemaVersion": "1.0"
+}

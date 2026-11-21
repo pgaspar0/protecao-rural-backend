@@ -1,0 +1,49 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: nossa-rural-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-nossa}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nossa_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-nossa_rural}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-nossa} -d ${POSTGRES_DB:-nossa_rural}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    container_name: nossa-rural-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: 3000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-nossa}:${POSTGRES_PASSWORD:-nossa_dev_password}@db:5432/${POSTGRES_DB:-nossa_rural}?schema=public
+      JWT_SECRET: ${JWT_SECRET:-dev-only-jwt-secret-change-before-prod}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1d}
+      DEMO_MODE: ${DEMO_MODE:-true}
+      DATA_DIR: /app/data
+      SHARED_DIR: /app/shared
+      INTEGRATION_MODE: ${INTEGRATION_MODE:-LOCAL_SIMULATED}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://localhost:3001}
+    volumes:
+      - ./data:/app/data:ro
+      - ./shared:/app/shared
+      - /app/shared/node_modules
+
+volumes:
+  pgdata:
