@@ -1,0 +1,2776 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/v1/admin/audit": {
+      "get": {
+        "operationId": "AuditController_list",
+        "summary": "Listar registos da trilha de auditoria (RN-52)",
+        "parameters": [
+          {
+            "name": "entity",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entityId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ruleCode",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "audit"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/audit/verify": {
+      "get": {
+        "operationId": "AuditController_verify",
+        "summary": "Verificar integridade da cadeia criptográfica SHA-256 do AuditLog (RN-52)",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "audit"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/auth/register": {
+      "post": {
+        "operationId": "AuthController_register",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/otp/request": {
+      "post": {
+        "operationId": "AuthController_requestOtp",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OtpRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/otp/verify": {
+      "post": {
+        "operationId": "AuthController_verifyOtp",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OtpVerifyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "operationId": "AuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "operationId": "AuthController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/farms": {
+      "post": {
+        "operationId": "FarmsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFarmDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "farms"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "get": {
+        "operationId": "FarmsController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "farms"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/farms/{id}": {
+      "get": {
+        "operationId": "FarmsController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "farms"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/land-use": {
+      "get": {
+        "operationId": "FarmsController_getLandUse",
+        "parameters": [
+          {
+            "name": "farm_id",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "farms"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/farm-profile": {
+      "get": {
+        "operationId": "FarmsController_getFarmProfile",
+        "parameters": [
+          {
+            "name": "farm_id",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "farms"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/catalog/products": {
+      "get": {
+        "operationId": "ProductsController_getCatalog",
+        "parameters": [
+          {
+            "name": "direction",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "province",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "crop",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "products"
+        ]
+      }
+    },
+    "/api/v1/products/active": {
+      "get": {
+        "operationId": "ProductsController_getActive",
+        "parameters": [
+          {
+            "name": "farm_id",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "products"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/terms/current": {
+      "get": {
+        "operationId": "ProductsController_getCurrentTerms",
+        "parameters": [
+          {
+            "name": "productVersionId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "products"
+        ]
+      }
+    },
+    "/api/v1/admin/products": {
+      "get": {
+        "operationId": "ProductsController_adminListAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "products"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "ProductsController_adminCreate",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProductDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "products"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/products/{id}": {
+      "get": {
+        "operationId": "ProductsController_adminGetById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "products"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/products/{id}/versions": {
+      "post": {
+        "operationId": "ProductsController_adminCreateVersion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProductVersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "products"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/products/{id}/versions/{v}/publish": {
+      "post": {
+        "operationId": "ProductsController_adminPublishVersion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "v",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "products"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/quotes": {
+      "post": {
+        "operationId": "QuotesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateQuoteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "quotes"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/quotes/{id}": {
+      "get": {
+        "operationId": "QuotesController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "quotes"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/quotes/{id}/accept": {
+      "post": {
+        "operationId": "PoliciesController_acceptQuote",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptQuoteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "policies"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/policies/{id}/premium-payment": {
+      "post": {
+        "operationId": "PoliciesController_payPremium",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayPremiumDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "policies"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/policies/cooperative-enroll": {
+      "post": {
+        "operationId": "PoliciesController_cooperativeEnroll",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CooperativeEnrollDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "policies"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/policies": {
+      "get": {
+        "operationId": "PoliciesController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "policies"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/policies/{id}": {
+      "get": {
+        "operationId": "PoliciesController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "policies"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/policies/{id}/pdf": {
+      "get": {
+        "operationId": "PoliciesController_getPdf",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "policies"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/policies/{id}/index": {
+      "get": {
+        "operationId": "PoliciesController_getIndex",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "policies"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/policies/{id}/explanation": {
+      "get": {
+        "operationId": "PoliciesController_getExplanation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "policies"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/policies/{id}/claims": {
+      "get": {
+        "operationId": "PoliciesController_getClaims",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "policies"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/complaints": {
+      "post": {
+        "operationId": "PoliciesController_createComplaint",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateComplaintDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "policies"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/sources": {
+      "get": {
+        "operationId": "SourcesController_findAll",
+        "summary": "Estado e metadados de todas as fontes de dados (RN-30, RN-35)",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "sources"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/sources/hierarchy": {
+      "get": {
+        "operationId": "SourcesController_getHierarchy",
+        "summary": "Hierarquia oficial das fontes de decisão, confirmação e evidência (RN-35)",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "sources"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/sources/comparison": {
+      "get": {
+        "operationId": "SourcesController_getComparison",
+        "summary": "Comparação fonte principal vs confirmação (viés, correlação e conflitos, RN-36)",
+        "parameters": [
+          {
+            "name": "pixel",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "season",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "sources"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/observations/ingest": {
+      "post": {
+        "operationId": "ObservationsController_ingest",
+        "summary": "Ingerir observações climáticas canónicas (ou carregar da cache verificada) com RN-31 e RN-32",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IngestObservationsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "observations"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/observations": {
+      "get": {
+        "operationId": "ObservationsController_findAll",
+        "summary": "Consultar observações gravadas por fonte, píxel e período",
+        "parameters": [
+          {
+            "name": "source",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pixel",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "variable",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "PRECIP_MM",
+                "NDVI",
+                "SOIL_MOISTURE",
+                "TMAX_C",
+                "SPI_3"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "qualityFlag",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "VALID",
+                "INVALID",
+                "SIMULATED"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "observations"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/observations/combined": {
+      "get": {
+        "operationId": "ObservationsController_getCombined",
+        "summary": "Série da fonte combinada (CHIRPS corrigido com âncora INAMET)",
+        "parameters": [
+          {
+            "name": "pixel",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "observations"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/notifications": {
+      "get": {
+        "operationId": "NotificationsController_findMine",
+        "summary": "Consultar notificações do utilizador autenticado (RN-89)",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "notifications"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/payments": {
+      "get": {
+        "operationId": "PaymentsController_findAll",
+        "summary": "Listar ordens de pagamento com filtros por estado ou apólice",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "PENDENTE",
+                "ENVIADO",
+                "CONFIRMADO",
+                "FALHADO"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "policyId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "claimId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "payments"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/payments/{id}/retry": {
+      "post": {
+        "operationId": "PaymentsController_retry",
+        "summary": "Repetir ordem de pagamento falhada (máximo 3 tentativas, RN-71)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "payments"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/claims": {
+      "get": {
+        "operationId": "ClaimsController_findAll",
+        "summary": "Listar avaliações e indemnizações com filtros por estado, época ou campanha",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "APROVADO",
+                "EM_ANALISE",
+                "REJEITADO",
+                "PAGO"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "campaignMode",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "PRODUCTION",
+                "REPLAY"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "season",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2018/19",
+              "type": "string"
+            }
+          },
+          {
+            "name": "policyId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "settlementPhase",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "ADVANCE",
+                "FINAL_SETTLEMENT",
+                "MANUAL_CLAIM"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "claims"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/claims/{id}": {
+      "get": {
+        "operationId": "ClaimsController_findOne",
+        "summary": "Detalhe auditável de indemnização com fontes, regra, recibo SHA-256 e leituras",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "claims"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/evaluations/run": {
+      "post": {
+        "operationId": "EvaluationController_runEvaluation",
+        "summary": "Executa avaliação paramétrica e verificação de Segunda Opinião para apólices activas",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunEvaluationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Evaluation & Receipts"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/public/verify-receipt": {
+      "post": {
+        "operationId": "EvaluationController_verifyReceipt",
+        "summary": "Verifica criptográfica e matematicamente um recibo de cálculo (RN-96)",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyReceiptDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Evaluation & Receipts"
+        ]
+      }
+    },
+    "/api/v1/ops/exceptions": {
+      "get": {
+        "operationId": "OpsController_findAll",
+        "summary": "Lista fila de excepções para análise do Operador",
+        "parameters": [
+          {
+            "name": "reason",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "DADOS_INSUFICIENTES",
+                "FONTE_INDISPONIVEL",
+                "CONFLITO_FONTES",
+                "LIMITE_CARTEIRA",
+                "RECLAMACAO",
+                "SEGUNDA_OPINIAO"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "ABERTA",
+                "AGUARDANDO_DADOS",
+                "APROVADA",
+                "RECUSADA"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "policyId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Ops Exceptions"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ops/exceptions/{id}": {
+      "get": {
+        "operationId": "OpsController_findOne",
+        "summary": "Consulta detalhe e evidências de uma excepção",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Ops Exceptions"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ops/exceptions/{id}/decision": {
+      "post": {
+        "operationId": "OpsController_decide",
+        "summary": "Regista decisão auditável de excepção com justificação obrigatória (RN-81, RN-82)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OperatorDecisionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Ops Exceptions"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ussd": {
+      "post": {
+        "operationId": "UssdController_handleUssd",
+        "summary": "Gateway USSD *123# compatível com Africa's Talking (ASCII <= 160 chars, RN-89)",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UssdRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "USSD Gateway"
+        ]
+      }
+    },
+    "/api/v1/admin/dashboard": {
+      "get": {
+        "operationId": "PortfolioController_getDashboard",
+        "summary": "KPIs de carteira isolados por campaignMode (PRODUCTION vs REPLAY, RN-92)",
+        "parameters": [
+          {
+            "name": "campaignMode",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "PRODUCTION",
+              "enum": [
+                "PRODUCTION",
+                "REPLAY"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Portfolio & Analytics"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/policies": {
+      "get": {
+        "operationId": "PortfolioController_listPolicies",
+        "summary": "Lista apólices da carteira filtradas por estado, município, época e modo",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "PENDENTE_PAGAMENTO",
+                "ACTIVA",
+                "ENCERRADA",
+                "CANCELADA"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "municipio",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "Ombadja",
+              "type": "string"
+            }
+          },
+          {
+            "name": "campaignMode",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "PRODUCTION",
+              "enum": [
+                "PRODUCTION",
+                "REPLAY"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "season",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026/27",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Portfolio & Analytics"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/policies/{id}": {
+      "get": {
+        "operationId": "PortfolioController_getPolicy",
+        "summary": "Detalhe administrativo de uma apólice",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Portfolio & Analytics"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/portfolio/stress": {
+      "get": {
+        "operationId": "PortfolioController_getStress",
+        "summary": "Teste de stress da carteira PRODUCTION (pior ano, com e sem subsídio)",
+        "parameters": [
+          {
+            "name": "product_id",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "scenario",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "worst_year",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Portfolio & Analytics"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/quadrants": {
+      "get": {
+        "operationId": "PortfolioController_getQuadrants",
+        "summary": "Matriz dos 4 quadrantes (acerto, falso positivo, falso negativo, rejeição correcta)",
+        "parameters": [
+          {
+            "name": "product_id",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "season",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2018/19",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Portfolio & Analytics"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/indicators": {
+      "get": {
+        "operationId": "PortfolioController_getIndicators",
+        "summary": "Indicadores complementares de evidência (NDVI, SPI-3, CDD, P30, solo, relevo)",
+        "parameters": [
+          {
+            "name": "policy_id",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "season",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026/27",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Portfolio & Analytics"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/second-opinion/flags": {
+      "get": {
+        "operationId": "PortfolioController_getSecondOpinionFlags",
+        "summary": "Sinalizações da Segunda Opinião explicável (k >= 3 de 6 indicadores, RN-85)",
+        "parameters": [
+          {
+            "name": "claim_id",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Portfolio & Analytics"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/demo/clock": {
+      "get": {
+        "operationId": "DemoController_getClock",
+        "summary": "Consulta o estado actual do relógio (REAL vs SIMULADO)",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Demo & Historical Replay"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "DemoController_setClock",
+        "summary": "Define ou avança o relógio simulado do sistema (RN-90)",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetClockDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Demo & Historical Replay"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/demo/replay": {
+      "post": {
+        "operationId": "DemoController_runReplay",
+        "summary": "Executa replay histórico por época/década em modo isolado REPLAY (RN-91, RN-92)",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunReplayDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Demo & Historical Replay"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/demo/replay/status": {
+      "get": {
+        "operationId": "DemoController_getReplayStatus",
+        "summary": "Consulta estado do replay histórico e sinistros gerados",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Demo & Historical Replay"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/demo/failures": {
+      "post": {
+        "operationId": "DemoController_injectFailure",
+        "summary": "Injecta ou limpa falhas sintéticas acumuláveis (fonte indisponível, pagamento, conflito)",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InjectFailureDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Demo & Historical Replay"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/demo/reset": {
+      "post": {
+        "operationId": "DemoController_resetDemo",
+        "summary": "Limpa registos REPLAY/SIMULATED preservando apólices PRODUCTION e cadeia AuditLog (RN-93)",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Demo & Historical Replay"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/demo/sms-outbox": {
+      "get": {
+        "operationId": "DemoController_getSmsOutbox",
+        "summary": "Lista caixa de SMS simulados (OTP, apólices, pagamentos, USSD)",
+        "parameters": [
+          {
+            "name": "phone",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "+244900000003",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Demo & Historical Replay"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "NOSSA Seguros — Protecção Rural API",
+    "description": "API modular para seguro paramétrico agrícola (cotação, subscrição, monitorização climática, liquidação automática, auditoria SHA-256 e simulador histórico).",
+    "version": "1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "RegisterDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Dona Ndapandula"
+          },
+          "phone": {
+            "type": "string",
+            "example": "+244923456789"
+          },
+          "documentId": {
+            "type": "string",
+            "example": "004512345CN041"
+          },
+          "email": {
+            "type": "string",
+            "example": "ndapandula@rural.ao"
+          },
+          "password": {
+            "type": "string"
+          },
+          "cooperativeName": {
+            "type": "string",
+            "example": "Cooperativa FRESAN Ombadja"
+          }
+        },
+        "required": [
+          "name",
+          "phone",
+          "documentId"
+        ]
+      },
+      "OtpRequestDto": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "example": "+244923456789"
+          }
+        },
+        "required": [
+          "phone"
+        ]
+      },
+      "OtpVerifyDto": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "example": "+244923456789"
+          },
+          "code": {
+            "type": "string",
+            "example": "123456"
+          }
+        },
+        "required": [
+          "phone",
+          "code"
+        ]
+      },
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "utilizador@nossa.ao"
+          },
+          "password": {
+            "type": "string",
+            "example": "********",
+            "format": "password"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "CreateFarmDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Lavra Ombadja Piloto"
+          },
+          "province": {
+            "type": "string",
+            "example": "Cunene"
+          },
+          "municipality": {
+            "type": "string",
+            "example": "Ombadja"
+          },
+          "lat": {
+            "type": "number",
+            "example": -16.7467
+          },
+          "lon": {
+            "type": "number",
+            "example": 14.98
+          },
+          "declaredAreaHa": {
+            "type": "number",
+            "example": 1.5
+          },
+          "declaredCrop": {
+            "type": "string",
+            "example": "massango"
+          },
+          "climateZone": {
+            "type": "string",
+            "enum": [
+              "R1",
+              "R2",
+              "R3",
+              "R4",
+              "R5",
+              "R6",
+              "R7"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "province",
+          "municipality",
+          "lat",
+          "lon",
+          "declaredAreaHa",
+          "declaredCrop"
+        ]
+      },
+      "CreateProductVersionDto": {
+        "type": "object",
+        "properties": {
+          "settlementModel": {
+            "type": "string",
+            "enum": [
+              "PARAMETRIC_AUTOMATIC",
+              "HYBRID_REMOTE_SENSING",
+              "TRADITIONAL_INDEMNITY"
+            ],
+            "default": "PARAMETRIC_AUTOMATIC"
+          },
+          "configJson": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "termsText": {
+            "type": "string",
+            "example": "Condições Gerais v1.0..."
+          }
+        },
+        "required": [
+          "configJson",
+          "termsText"
+        ]
+      },
+      "CreateProductDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "PROD_B_HUILA"
+          },
+          "name": {
+            "type": "string",
+            "example": "Seguro Milho Excesso Huíla"
+          },
+          "isPilot": {
+            "type": "boolean",
+            "default": false
+          },
+          "active": {
+            "type": "boolean",
+            "default": true
+          },
+          "initialVersion": {
+            "$ref": "#/components/schemas/CreateProductVersionDto"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ]
+      },
+      "CreateQuoteDto": {
+        "type": "object",
+        "properties": {
+          "farmId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "capitalKz": {
+            "type": "number",
+            "example": 100000
+          },
+          "productVersionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "subsidyPct": {
+            "type": "number",
+            "example": 60
+          },
+          "ensoLoading": {
+            "type": "boolean",
+            "example": false
+          }
+        },
+        "required": [
+          "farmId",
+          "capitalKz"
+        ]
+      },
+      "AcceptQuoteDto": {
+        "type": "object",
+        "properties": {
+          "acceptedTermsVersion": {
+            "type": "string",
+            "example": "v1.0"
+          },
+          "acceptBasisRisk": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "acceptedTermsVersion"
+        ]
+      },
+      "PayPremiumDto": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": [
+              "UNITEL_MONEY",
+              "BANK_TRANSFER",
+              "SIMULATED_PAY"
+            ],
+            "default": "SIMULATED_PAY"
+          }
+        }
+      },
+      "CooperativeMemberDto": {
+        "type": "object",
+        "properties": {
+          "farmId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "capitalKz": {
+            "type": "number",
+            "example": 50000
+          }
+        },
+        "required": [
+          "farmId",
+          "capitalKz"
+        ]
+      },
+      "CooperativeEnrollDto": {
+        "type": "object",
+        "properties": {
+          "cooperativeName": {
+            "type": "string",
+            "example": "COOP_OMBADJA_UNIDA"
+          },
+          "productVersionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CooperativeMemberDto"
+            }
+          }
+        },
+        "required": [
+          "cooperativeName",
+          "members"
+        ]
+      },
+      "CreateComplaintDto": {
+        "type": "object",
+        "properties": {
+          "policyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": {
+            "type": "string",
+            "example": "Perdi a colheita na minha lavra e não recebi."
+          }
+        },
+        "required": [
+          "policyId",
+          "description"
+        ]
+      },
+      "ObservationItemDto": {
+        "type": "object",
+        "properties": {
+          "pixelId": {
+            "type": "string",
+            "example": "AO-CUN-OMBADJA-01"
+          },
+          "stationId": {
+            "type": "string",
+            "example": "INAMET-ONDJIVA-01"
+          },
+          "observedDate": {
+            "type": "string",
+            "example": "2026-12-01"
+          },
+          "variable": {
+            "type": "string",
+            "enum": [
+              "PRECIP_MM",
+              "NDVI",
+              "SOIL_MOISTURE",
+              "TMAX_C",
+              "SPI_3"
+            ],
+            "example": "PRECIP_MM"
+          },
+          "valueDecimal": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "example": "12.5"
+          },
+          "unit": {
+            "type": "string",
+            "example": "mm",
+            "default": "mm"
+          },
+          "rawFileRef": {
+            "type": "string",
+            "example": "chirps-v3.0.2026-12.cog"
+          },
+          "rawFileSha256": {
+            "type": "string",
+            "example": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "required": [
+          "pixelId",
+          "observedDate",
+          "variable",
+          "valueDecimal"
+        ]
+      },
+      "IngestObservationsDto": {
+        "type": "object",
+        "properties": {
+          "sourceCode": {
+            "type": "string",
+            "example": "CHIRPS_V3_FINAL"
+          },
+          "datasetVersion": {
+            "type": "string",
+            "example": "v3.0-2026"
+          },
+          "pixelId": {
+            "type": "string",
+            "example": "AO-CUN-OMBADJA-01"
+          },
+          "isSimulated": {
+            "type": "boolean",
+            "default": false
+          },
+          "observations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ObservationItemDto"
+            }
+          }
+        },
+        "required": [
+          "sourceCode"
+        ]
+      },
+      "RuleErrorDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "INVALID_RECEIPT_PAYLOAD"
+          },
+          "message": {
+            "type": "string",
+            "example": "Payload do recibo de verificação inválido ou vazio (RN-96)."
+          },
+          "rule": {
+            "type": "string",
+            "example": "RN-96"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "rule"
+        ]
+      },
+      "VerifyReceiptDto": {
+        "type": "object",
+        "properties": {
+          "receiptVersion": {
+            "type": "string",
+            "example": "1.0"
+          },
+          "policyNumber": {
+            "type": "string",
+            "example": "NS-PAR-2026-000001"
+          },
+          "productCode": {
+            "type": "string",
+            "example": "PROD_A_CUNENE"
+          },
+          "productVersion": {
+            "type": "number",
+            "example": 1
+          },
+          "capitalKz": {
+            "type": "string",
+            "example": "100000"
+          },
+          "windowConfig": {
+            "type": "object"
+          },
+          "settlementPhase": {
+            "type": "string",
+            "example": "FINAL_SETTLEMENT"
+          },
+          "alreadyPaidKz": {
+            "type": "string",
+            "example": "0"
+          },
+          "observations": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "expectedDays": {
+            "type": "number",
+            "example": 121
+          },
+          "dekadKey": {
+            "type": "string",
+            "example": "2027-02-D2"
+          },
+          "accumulatedMm": {
+            "type": "string",
+            "example": "120.0"
+          },
+          "p95RemainingMm": {
+            "type": "string",
+            "example": "130.0"
+          },
+          "evaluatedLossKz": {
+            "type": "string",
+            "example": "45000"
+          },
+          "settlementModel": {
+            "type": "string",
+            "example": "PARAMETRIC_AUTOMATIC"
+          },
+          "deductiblePct": {
+            "type": "string",
+            "example": "10"
+          },
+          "observationsSummary": {
+            "type": "object"
+          },
+          "ruleCodesApplied": {
+            "example": [
+              "RN-50",
+              "RN-56",
+              "RN-57",
+              "RN-96"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "indemnityPct": {
+            "type": "string",
+            "example": "91.76"
+          },
+          "indemnityKz": {
+            "type": "string",
+            "example": "91760"
+          },
+          "netPayableKz": {
+            "type": "string",
+            "example": "91760"
+          },
+          "receiptHash": {
+            "type": "string",
+            "example": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        }
+      },
+      "RunEvaluationDto": {
+        "type": "object",
+        "properties": {
+          "season": {
+            "type": "string",
+            "example": "2026/27"
+          },
+          "campaignMode": {
+            "type": "string",
+            "enum": [
+              "PRODUCTION",
+              "REPLAY"
+            ]
+          },
+          "windowId": {
+            "type": "string",
+            "example": "JANELA_UNICA"
+          },
+          "policyId": {
+            "type": "string"
+          },
+          "settlementPhase": {
+            "type": "string",
+            "enum": [
+              "ADVANCE",
+              "FINAL_SETTLEMENT",
+              "MANUAL_CLAIM"
+            ]
+          },
+          "dekadKey": {
+            "type": "string",
+            "example": "2027-02-D2"
+          }
+        }
+      },
+      "OperatorDecisionDto": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "APROVAR",
+              "RECUSAR",
+              "AGUARDAR"
+            ]
+          },
+          "chosenSourceCode": {
+            "type": "string",
+            "example": "ERA5_LAND"
+          },
+          "justification": {
+            "type": "string",
+            "description": "Justificação obrigatória validada em OpsService (RN-81)",
+            "example": "Confirmação física ERA5-Land consistente com stress vegetativo."
+          },
+          "deadlineAt": {
+            "type": "string",
+            "example": "2027-04-20T10:00:00Z"
+          },
+          "overrideIndemnityKz": {
+            "type": "object",
+            "description": "Proibido por RN-82; rejeitado no serviço"
+          },
+          "overrideRainfallMm": {
+            "type": "object",
+            "description": "Proibido por RN-82; rejeitado no serviço"
+          },
+          "overrideFormula": {
+            "type": "object",
+            "description": "Proibido por RN-82; rejeitado no serviço"
+          }
+        },
+        "required": [
+          "decision"
+        ]
+      },
+      "UssdRequestDto": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "example": "ussd-session-001"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "example": "+244900000003"
+          },
+          "text": {
+            "type": "string",
+            "example": "1*2"
+          }
+        },
+        "required": [
+          "sessionId",
+          "phoneNumber"
+        ]
+      },
+      "SetClockDto": {
+        "type": "object",
+        "properties": {
+          "isoDate": {
+            "type": "string",
+            "example": "2026-10-15T10:00:00Z"
+          },
+          "advanceDays": {
+            "type": "number",
+            "example": 10
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "REAL",
+              "SIMULATED"
+            ]
+          }
+        }
+      },
+      "RunReplayDto": {
+        "type": "object",
+        "properties": {
+          "season": {
+            "type": "string",
+            "enum": [
+              "2010/11",
+              "2012/13",
+              "2018/19",
+              "2023/24"
+            ],
+            "example": "2018/19"
+          },
+          "speed": {
+            "type": "string",
+            "enum": [
+              "decada",
+              "full"
+            ],
+            "default": "full"
+          },
+          "step": {
+            "type": "boolean",
+            "example": false
+          },
+          "dekadKey": {
+            "type": "string",
+            "example": "2019-02-D2"
+          }
+        },
+        "required": [
+          "season"
+        ]
+      },
+      "InjectFailureDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "FONTE_INDISPONIVEL",
+              "DIAS_EM_FALTA",
+              "MISSING_DAYS",
+              "VALOR_INVALIDO",
+              "INVALID_VALUE",
+              "CONFLITO_FONTES",
+              "PAYMENT_FAIL",
+              "CLEAR"
+            ],
+            "example": "FONTE_INDISPONIVEL"
+          },
+          "sourceCode": {
+            "type": "string",
+            "example": "FONTE_COMBINADA_NACIONAL"
+          },
+          "value": {
+            "type": "number",
+            "example": 350
+          },
+          "missingDays": {
+            "type": "number",
+            "example": 20
+          },
+          "clear": {
+            "type": "boolean",
+            "example": false
+          }
+        },
+        "required": [
+          "type"
+        ]
+      }
+    }
+  }
+}
