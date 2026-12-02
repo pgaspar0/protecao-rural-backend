@@ -1809,7 +1809,18 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
         .get('/api/v1/admin/sources/comparison')
         .set('Authorization', `Bearer ${managerToken}`)
         .expect(200);
-      expect(res.body).toBeDefined();
+      const cmpBody = res.body as {
+        pixelId: string;
+        primarySourceCode: string;
+        confirmationSourceCode: string;
+        seasonsCompared: number;
+        cacheSha256: string;
+      };
+      expect(cmpBody.pixelId).toBe('AO-CUN-CUANHAMA-01');
+      expect(cmpBody.primarySourceCode).toBe('FONTE_COMBINADA_NACIONAL');
+      expect(cmpBody.confirmationSourceCode).toBe('ERA5_LAND');
+      expect(cmpBody.seasonsCompared).toBe(44);
+      expect(cmpBody.cacheSha256).toMatch(/^[a-f0-9]{64}$/);
     });
 
     it('23.3 ingests valid daily rainfall values [0, 300] and marks qualityFlag=VALID', async () => {
@@ -2318,13 +2329,18 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
         .query({ policy_id: policy.id, season: '2026/27' })
         .set('Authorization', `Bearer ${managerToken}`)
         .expect(200);
-      const body = res.body as Record<string, unknown> | unknown[];
-      expect(body).toBeDefined();
-      if (Array.isArray(body)) {
-        expect(body.length).toBeGreaterThanOrEqual(0);
-      } else {
-        expect(Object.keys(body).length).toBeGreaterThan(0);
-      }
+      const body = res.body as {
+        policyId: string;
+        evidenceOnly: boolean;
+        neverAltersPayout: boolean;
+        ruleCode: string;
+        indicators: unknown[];
+      };
+      expect(body.policyId).toBe(policy.id);
+      expect(body.evidenceOnly).toBe(true);
+      expect(body.neverAltersPayout).toBe(true);
+      expect(body.ruleCode).toBe('RN-85');
+      expect(Array.isArray(body.indicators)).toBe(true);
     });
 
     it('28.5 GET /admin/policies filters portfolio by status and municipality', async () => {
@@ -2356,9 +2372,15 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
 
     it('29.3 POST /demo/failures injects and clears synthetic failures', async () => {
       const inj = await harness.injectFailure(managerToken, { type: 'CONFLITO_FONTES' });
-      expect(inj).toBeDefined();
+      expect(inj).toMatchObject({
+        injected: true,
+        type: 'CONFLITO_FONTES',
+      });
       const clr = await harness.injectFailure(managerToken, { type: 'CLEAR' });
-      expect(clr).toBeDefined();
+      expect(clr).toMatchObject({
+        cleared: true,
+        injectedFailures: {},
+      });
     });
 
     it('29.4 POST /demo/reset restores seed baseline and clears REPLAY state', async () => {

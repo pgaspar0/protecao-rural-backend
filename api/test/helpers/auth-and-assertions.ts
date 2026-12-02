@@ -612,10 +612,14 @@ export async function ingestDailyObservations(
     startDate: string;
     dailyValuesMm: number[];
     rawFileSha256?: string;
+    isSimulated?: boolean;
   },
 ): Promise<{ ingestedCount: number; validCount: number; invalidCount: number }> {
   const dates = generateDailyDates(params.startDate, params.dailyValuesMm.length);
   const sha = params.rawFileSha256 ?? 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
+  const datasetVersion =
+    params.datasetVersion ??
+    `e2e-v1-${process.hrtime.bigint().toString().padStart(20, '0')}-${nextSeq()}`;
 
   const observations: ObservationIngestItem[] = dates.map((observedDate, idx) => ({
     pixelId: params.pixelId,
@@ -633,8 +637,9 @@ export async function ingestDailyObservations(
     .set('Authorization', `Bearer ${managerToken}`)
     .send({
       sourceCode: params.sourceCode,
-      datasetVersion: params.datasetVersion ?? `e2e-v1-${nextSeq()}`,
+      datasetVersion,
       pixelId: params.pixelId,
+      isSimulated: params.isSimulated ?? true,
       observations,
     });
 
@@ -872,6 +877,7 @@ export async function setupSecondOpinionStressScenario(
   policy: PolicyResponse;
   evalRes: Record<string, unknown>;
 }> {
+  await harness.resetDemo(managerToken);
   await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
   const client = await registerClient(harness, {}, managerToken);
   const farm = await createFarm(harness, client.accessToken, COORDS.OMBADJA);
@@ -905,6 +911,7 @@ export async function setupSecondOpinionStressScenario(
       sourceCode: 'GGPEN_TECH_AGRO',
       datasetVersion: `so-ndvi-${nextSeq()}`,
       pixelId: farm.pixelId,
+      isSimulated: true,
       observations: [
         { pixelId: farm.pixelId, observedDate: '2027-02-15', variable: 'NDVI', valueDecimal: '0.25', unit: 'index', rawFileSha256: sha },
         { pixelId: farm.pixelId, observedDate: '2027-03-15', variable: 'NDVI', valueDecimal: '0.24', unit: 'index', rawFileSha256: sha },
@@ -920,6 +927,7 @@ export async function setupSecondOpinionStressScenario(
       sourceCode: 'CHIRPS_V3_FINAL',
       datasetVersion: `so-spi-${nextSeq()}`,
       pixelId: farm.pixelId,
+      isSimulated: true,
       observations: [
         { pixelId: farm.pixelId, observedDate: '2027-02-15', variable: 'SPI_3', valueDecimal: '-1.50', unit: 'z-score', rawFileSha256: sha },
         { pixelId: farm.pixelId, observedDate: '2027-03-15', variable: 'SPI_3', valueDecimal: '-1.60', unit: 'z-score', rawFileSha256: sha },
@@ -935,6 +943,7 @@ export async function setupSecondOpinionStressScenario(
       sourceCode: 'ERA5_LAND',
       datasetVersion: `so-soil-${nextSeq()}`,
       pixelId: farm.pixelId,
+      isSimulated: true,
       observations: [
         { pixelId: farm.pixelId, observedDate: '2027-02-15', variable: 'SOIL_MOISTURE', valueDecimal: '-1.40', unit: 'z-score', rawFileSha256: sha },
         { pixelId: farm.pixelId, observedDate: '2027-03-15', variable: 'SOIL_MOISTURE', valueDecimal: '-1.45', unit: 'z-score', rawFileSha256: sha },

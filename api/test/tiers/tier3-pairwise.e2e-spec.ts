@@ -10,6 +10,7 @@ import {
   createQuote,
   ingestDailyObservations,
   loginRole,
+  nextSeq,
   registerClient,
   setupSecondOpinionStressScenario,
 } from '../helpers/auth-and-assertions';
@@ -435,34 +436,50 @@ describe('Tier 3 — Pairwise Combinatorial E2E Testing (>= 30 combinations)', (
         const q = await createQuote(harness, c.accessToken, { farmId: f.id, capitalKz: 100000 });
         const p = await acceptAndPayPolicy(harness, c.accessToken, q.id);
 
-        if (validDays > 0 || invalidDays > 0) {
-          const series = [
-            ...buildUniformDailySeries(250.0, validDays),
-            ...new Array<number>(invalidDays).fill(350.0),
-          ];
-          await ingestDailyObservations(harness, managerToken, {
-            sourceCode: 'FONTE_COMBINADA_NACIONAL',
-            pixelId: f.pixelId,
-            startDate: '2026-12-01',
-            dailyValuesMm: series,
-          });
-          await ingestDailyObservations(harness, managerToken, {
-            sourceCode: 'ERA5_LAND',
-            pixelId: f.pixelId,
-            startDate: '2026-12-01',
-            dailyValuesMm: buildUniformDailySeries(250.0, 121),
-          });
-        }
+        const invalidVersion = invalidDays > 0 ? `tier3-p5-${nextSeq()}` : undefined;
+        try {
+          if (validDays > 0 || invalidDays > 0) {
+            const series = [
+              ...buildUniformDailySeries(250.0, validDays),
+              ...new Array<number>(invalidDays).fill(350.0),
+            ];
+            await ingestDailyObservations(harness, managerToken, {
+              sourceCode: 'FONTE_COMBINADA_NACIONAL',
+              ...(invalidVersion ? { datasetVersion: invalidVersion } : {}),
+              pixelId: f.pixelId,
+              startDate: '2026-12-01',
+              dailyValuesMm: series,
+            });
+            await ingestDailyObservations(harness, managerToken, {
+              sourceCode: 'ERA5_LAND',
+              pixelId: f.pixelId,
+              startDate: '2026-12-01',
+              dailyValuesMm: buildUniformDailySeries(250.0, 121),
+            });
+          }
 
-        await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
-        const evalRes = await harness.runEvaluation(managerToken, { policyId: p.id });
-        const exceptions = (evalRes.exceptions ?? []) as unknown[];
-        if (expectException) {
-          expect(exceptions.length).toBeGreaterThan(0);
-        } else {
-          const claims = (evalRes.claims ?? []) as Array<Record<string, unknown>>;
-          expect(claims.length).toBe(1);
-          expect(Number(claims[0].indemnityKz)).toBe(48000);
+          await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+          const evalRes = await harness.runEvaluation(managerToken, { policyId: p.id });
+          const exceptions = (evalRes.exceptions ?? []) as unknown[];
+          if (expectException) {
+            expect(exceptions.length).toBeGreaterThan(0);
+          } else {
+            const claims = (evalRes.claims ?? []) as Array<Record<string, unknown>>;
+            expect(claims.length).toBe(1);
+            expect(Number(claims[0].indemnityKz)).toBe(48000);
+          }
+        } finally {
+          if (invalidVersion) {
+            await ingestDailyObservations(harness, managerToken, {
+              sourceCode: 'FONTE_COMBINADA_NACIONAL',
+              datasetVersion: invalidVersion,
+              pixelId: f.pixelId,
+              startDate: '2026-12-01',
+              dailyValuesMm: new Array<number>(validDays + invalidDays).fill(0.0),
+              isSimulated: true,
+            });
+            await harness.resetDemo(managerToken);
+          }
         }
       },
     );
