@@ -274,4 +274,50 @@ describe('ObservationsService', () => {
     expect(snapshot.ndvi).toBe('0.2800');
     expect(snapshot.precipObservations).toHaveLength(0);
   });
+
+  it('deduplicates getWindowObservations across datasetVersions retaining latest ingestedAt per observedDate', async () => {
+    const { service, prisma } = makeDeps();
+    prisma.observation.findMany.mockResolvedValueOnce([
+      {
+        id: 'obs-old',
+        sourceCode: 'FONTE_COMBINADA_NACIONAL',
+        datasetVersion: 'v1',
+        pixelId: 'AO-CUN-OMBADJA-01',
+        stationId: null,
+        observedDate: new Date('2026-12-01T00:00:00.000Z'),
+        variable: ObservationVariable.PRECIP_MM,
+        valueDecimal: '10.0000',
+        unit: 'mm',
+        qualityFlag: QualityFlag.VALID,
+        rawFileRef: null,
+        rawFileSha256: 'a'.repeat(64),
+        ingestedAt: new Date('2026-12-02T10:00:00.000Z'),
+      },
+      {
+        id: 'obs-new',
+        sourceCode: 'FONTE_COMBINADA_NACIONAL',
+        datasetVersion: 'v2',
+        pixelId: 'AO-CUN-OMBADJA-01',
+        stationId: null,
+        observedDate: new Date('2026-12-01T00:00:00.000Z'),
+        variable: ObservationVariable.PRECIP_MM,
+        valueDecimal: '14.5000',
+        unit: 'mm',
+        qualityFlag: QualityFlag.VALID,
+        rawFileRef: null,
+        rawFileSha256: 'b'.repeat(64),
+        ingestedAt: new Date('2026-12-03T10:00:00.000Z'),
+      },
+    ]);
+
+    const res = await service.getWindowObservations(
+      'AO-CUN-OMBADJA-01',
+      'FONTE_COMBINADA_NACIONAL',
+      '2026-12-01',
+      '2026-12-31',
+    );
+    expect(res).toHaveLength(1);
+    expect(res[0].datasetVersion).toBe('v2');
+    expect(res[0].valueDecimal).toBe('14.5000');
+  });
 });

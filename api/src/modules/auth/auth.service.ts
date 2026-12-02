@@ -112,37 +112,66 @@ export class AuthService {
         ? await argon2.hash(dto.password)
         : null;
 
-    const created = await this.prisma.$transaction(async (tx) => {
-      const user = await tx.user.create({
-        data: {
-          role: UserRole.CLIENT,
-          name: dto.name.trim(),
-          phone: dto.phone.trim(),
-          email: dto.email ? dto.email.trim().toLowerCase() : null,
-          documentId: idCheck.documentId,
-          passwordHash,
-          cooperativeName: dto.cooperativeName?.trim() || null,
-          isActive: true,
-        },
-      });
+    let created: User;
+    try {
+      created = await this.prisma.$transaction(async (tx) => {
+        const user = await tx.user.create({
+          data: {
+            role: UserRole.CLIENT,
+            name: dto.name.trim(),
+            phone: dto.phone.trim(),
+            email: dto.email ? dto.email.trim().toLowerCase() : null,
+            documentId: idCheck.documentId,
+            passwordHash,
+            cooperativeName: dto.cooperativeName?.trim() || null,
+            isActive: true,
+          },
+        });
 
-      await this.auditService.record(tx, {
-        actorId: user.id,
-        actorRole: user.role,
-        action: 'AUTH_REGISTER',
-        entityType: 'User',
-        entityId: user.id,
-        ruleCode: 'RN-01',
-        payloadJson: {
-          phone: user.phone,
-          documentId: user.documentId,
-          cooperativeName: user.cooperativeName,
-          identitySource: idCheck.source,
-        },
-      });
+        await this.auditService.record(tx, {
+          actorId: user.id,
+          actorRole: user.role,
+          action: 'AUTH_REGISTER',
+          entityType: 'User',
+          entityId: user.id,
+          ruleCode: 'RN-01',
+          payloadJson: {
+            phone: user.phone,
+            documentId: user.documentId,
+            cooperativeName: user.cooperativeName,
+            identitySource: idCheck.source,
+          },
+        });
 
-      return user;
-    });
+        return user;
+      });
+    } catch (error: unknown) {
+      const errorCode =
+        typeof error === 'object' && error !== null && 'code' in error
+          ? (error as { code?: unknown }).code
+          : undefined;
+      if (errorCode === 'P2002') {
+        const target =
+          typeof error === 'object' && error !== null && 'meta' in error
+            ? String((error as { meta?: { target?: unknown } }).meta?.target ?? '')
+            : '';
+        if (target.toLowerCase().includes('email')) {
+          throw new RuleException(
+            'EMAIL_ALREADY_REGISTERED',
+            'Já existe uma conta registada com este email.',
+            'RN-01',
+            HttpStatus.CONFLICT,
+          );
+        }
+        throw new RuleException(
+          'PHONE_ALREADY_REGISTERED',
+          'Já existe uma conta registada com este número de telefone.',
+          'RN-01',
+          HttpStatus.CONFLICT,
+        );
+      }
+      throw error;
+    }
 
     return { user: this.sanitizeUser(created) };
   }
@@ -324,6 +353,14 @@ export class AuthService {
         'Utilizador não encontrado.',
         'RN-01',
         HttpStatus.NOT_FOUND,
+      );
+    }
+    if (!user.isActive) {
+      throw new RuleException(
+        'USER_INACTIVE',
+        'Conta desactivada. Contacte o apoio ao cliente.',
+        'RN-01',
+        HttpStatus.FORBIDDEN,
       );
     }
     return this.sanitizeUser(user);

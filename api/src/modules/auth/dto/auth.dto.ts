@@ -21,12 +21,12 @@ export class OtpVerifyDto {
 }
 
 export class LoginDto {
-  @ApiProperty({ example: 'gestor@nossa.ao' })
+  @ApiProperty({ example: 'utilizador@nossa.ao' })
   @IsString()
   @IsNotEmpty()
   email!: string;
 
-  @ApiProperty({ example: 'GestorNossa2026!' })
+  @ApiProperty({ example: '********', format: 'password' })
   @IsString()
   @IsNotEmpty()
   password!: string;

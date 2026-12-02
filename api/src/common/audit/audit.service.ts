@@ -68,6 +68,62 @@ function serializeRow(row: AuditLog): SerializedAuditEntry {
   };
 }
 
+function isLeapYear(year: number): boolean {
+  return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+}
+
+function daysInCalendarMonth(year: number, month: number): number {
+  if (month === 2) {
+    return isLeapYear(year) ? 29 : 28;
+  }
+  return [4, 6, 9, 11].includes(month) ? 30 : 31;
+}
+
+function parseAuditIsoBound(raw: string, bound: 'from' | 'to'): string {
+  const trimmed = raw.trim();
+  const match =
+    /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,6}))?)?(Z|[+-]\d{2}:\d{2})?)?$/.exec(
+      trimmed,
+    );
+  const code = bound === 'from' ? 'AUDIT_INVALID_FROM_DATE' : 'AUDIT_INVALID_TO_DATE';
+  const msg =
+    bound === 'from'
+      ? 'Parâmetro "from" inválido para consulta de auditoria.'
+      : 'Parâmetro "to" inválido para consulta de auditoria.';
+
+  if (!match) {
+    throw new RuleException(code, msg, 'RN-52', HttpStatus.BAD_REQUEST);
+  }
+  const year = Number.parseInt(match[1], 10);
+  const month = Number.parseInt(match[2], 10);
+  const day = Number.parseInt(match[3], 10);
+
+  if (month < 1 || month > 12 || day < 1 || day > daysInCalendarMonth(year, month)) {
+    throw new RuleException(code, msg, 'RN-52', HttpStatus.BAD_REQUEST);
+  }
+
+  if (match[4] !== undefined) {
+    const hour = Number.parseInt(match[4], 10);
+    const min = Number.parseInt(match[5], 10);
+    const sec = match[6] !== undefined ? Number.parseInt(match[6], 10) : 0;
+    if (hour < 0 || hour > 23 || min < 0 || min > 59 || sec < 0 || sec > 59) {
+      throw new RuleException(code, msg, 'RN-52', HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  const normalized =
+    match[4] === undefined
+      ? `${match[1]}-${match[2]}-${match[3]}${bound === 'from' ? 'T00:00:00.000Z' : 'T23:59:59.999Z'}`
+      : match[8] === undefined
+        ? `${trimmed}Z`
+        : trimmed;
+
+  if (Number.isNaN(Date.parse(normalized))) {
+    throw new RuleException(code, msg, 'RN-52', HttpStatus.BAD_REQUEST);
+  }
+  return normalized;
+}
+
 @Injectable()
 export class AuditService {
   constructor(private readonly prisma: PrismaService) {}
@@ -130,30 +186,10 @@ export class AuditService {
   async findAll(query: AuditQueryFilter = {}): Promise<SerializedAuditEntry[]> {
     const createdAtFilter: Prisma.DateTimeFilter = {};
     if (query.from) {
-      if (Number.isNaN(Date.parse(query.from))) {
-        throw new RuleException(
-          'AUDIT_INVALID_FROM_DATE',
-          'Parâmetro "from" inválido para consulta de auditoria.',
-          'RN-52',
-          HttpStatus.BAD_REQUEST,
-        );
-      }
-      createdAtFilter.gte = /^\d{4}-\d{2}-\d{2}$/.test(query.from.trim())
-        ? `${query.from.trim()}T00:00:00.000Z`
-        : query.from;
+      createdAtFilter.gte = parseAuditIsoBound(query.from, 'from');
     }
     if (query.to) {
-      if (Number.isNaN(Date.parse(query.to))) {
-        throw new RuleException(
-          'AUDIT_INVALID_TO_DATE',
-          'Parâmetro "to" inválido para consulta de auditoria.',
-          'RN-52',
-          HttpStatus.BAD_REQUEST,
-        );
-      }
-      createdAtFilter.lte = /^\d{4}-\d{2}-\d{2}$/.test(query.to.trim())
-        ? `${query.to.trim()}T23:59:59.999Z`
-        : query.to;
+      createdAtFilter.lte = parseAuditIsoBound(query.to, 'to');
     }
 
     const where: Prisma.AuditLogWhereInput = {};

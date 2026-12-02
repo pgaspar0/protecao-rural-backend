@@ -749,7 +749,7 @@ export class PoliciesService {
         farm: true,
         productVersion: true,
         indexReadings: {
-          orderBy: { asOfDate: 'asc' },
+          orderBy: [{ dekadIndex: 'asc' }, { asOfDate: 'asc' }, { createdAt: 'asc' }],
         },
       },
     });
@@ -1045,6 +1045,8 @@ export class PoliciesService {
     currentUser: AuthenticatedUser,
     dto: CooperativeEnrollDto,
   ) {
+    assertPlainLanguage(dto.cooperativeName);
+
     const seenFarmIds = new Set<string>();
     for (const member of dto.members) {
       if (seenFarmIds.has(member.farmId)) {
@@ -1094,6 +1096,7 @@ export class PoliciesService {
           rule: 'RN-25',
         });
       }
+      assertPlainLanguage(farm.name);
 
       let productVersion = null;
       if (dto.productVersionId) {
@@ -1410,36 +1413,76 @@ export class PoliciesService {
 
     const results = [];
     for (const { policy, prepared } of createdBatch) {
-      const issuance = await this.issuanceExternalPort.registerPolicyIssuance({
-        policyId: policy.id,
-        policyNumber: policy.policyNumber,
-        productCode: prepared.productVersion.product.code,
-        productVersion: prepared.productVersion.version,
-        capitalKz: Number(prepared.pricing.capitalKz),
-        season,
-      });
+      let finalizedPolicy = policy;
+      let externalIssuanceRef: string | null = policy.externalIssuanceRef ?? null;
 
-      const finalizedPolicy = await this.prisma.policy.update({
-        where: { id: policy.id },
-        data: { externalIssuanceRef: issuance.externalIssuanceRef },
-      });
+      try {
+        const issuance = await this.issuanceExternalPort.registerPolicyIssuance({
+          policyId: policy.id,
+          policyNumber: policy.policyNumber,
+          productCode: prepared.productVersion.product.code,
+          productVersion: prepared.productVersion.version,
+          capitalKz: Number(prepared.pricing.capitalKz),
+          season,
+        });
+
+        finalizedPolicy = await this.prisma.policy.update({
+          where: { id: policy.id },
+          data: { externalIssuanceRef: issuance.externalIssuanceRef },
+        });
+        externalIssuanceRef = issuance.externalIssuanceRef;
+      } catch (err: unknown) {
+        const errMsg = err instanceof Error ? err.message : String(err);
+        await this.auditService.record(this.prisma, {
+          actorId: currentUser.id,
+          actorRole: currentUser.role,
+          action: 'POLICY_ISSUANCE_FAILED',
+          entityType: 'Policy',
+          entityId: policy.id,
+          ruleCode: 'RN-25',
+          payloadJson: {
+            policyNumber: policy.policyNumber,
+            cooperativeName: dto.cooperativeName,
+            error: errMsg,
+          },
+        });
+        results.push(this.serializePolicy(policy, clockMeta.label));
+        continue;
+      }
 
       const summaryText = `Apólice individual ${finalizedPolicy.policyNumber} emitida via cooperativa ${dto.cooperativeName}. Capital protegido de ${finalizedPolicy.capitalKz} Kz para ${prepared.farm.name}.`;
       assertPlainLanguage(summaryText);
 
-      await this.notificationExternalPort.dispatchNotification({
-        userId: prepared.farm.ownerId,
-        policyId: finalizedPolicy.id,
-        channel: NotificationChannel.SMS,
-        phoneNumber: prepared.farm.owner.phone,
-        messageType: 'POLICY_ISSUED',
-        summaryText,
-        payloadJson: {
-          cooperativeName: dto.cooperativeName,
-          policyNumber: finalizedPolicy.policyNumber,
-          externalIssuanceRef: issuance.externalIssuanceRef,
-        },
-      });
+      try {
+        await this.notificationExternalPort.dispatchNotification({
+          userId: prepared.farm.ownerId,
+          policyId: finalizedPolicy.id,
+          channel: NotificationChannel.SMS,
+          phoneNumber: prepared.farm.owner.phone,
+          messageType: 'POLICY_ISSUED',
+          summaryText,
+          payloadJson: {
+            cooperativeName: dto.cooperativeName,
+            policyNumber: finalizedPolicy.policyNumber,
+            externalIssuanceRef,
+          },
+        });
+      } catch (err: unknown) {
+        const errMsg = err instanceof Error ? err.message : String(err);
+        await this.auditService.record(this.prisma, {
+          actorId: currentUser.id,
+          actorRole: currentUser.role,
+          action: 'NOTIFICATION_DISPATCH_FAILED',
+          entityType: 'Policy',
+          entityId: finalizedPolicy.id,
+          ruleCode: 'RN-73',
+          payloadJson: {
+            policyNumber: finalizedPolicy.policyNumber,
+            userId: prepared.farm.ownerId,
+            error: errMsg,
+          },
+        });
+      }
 
       results.push(this.serializePolicy(finalizedPolicy, clockMeta.label));
     }

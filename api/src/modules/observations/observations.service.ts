@@ -361,7 +361,10 @@ export class ObservationsService {
     if (tx) {
       await persist(tx);
     } else {
-      await this.prisma.$transaction((trx) => persist(trx));
+      await this.prisma.$transaction((trx) => persist(trx), {
+        maxWait: 15000,
+        timeout: 60000,
+      });
     }
 
     return {
@@ -402,7 +405,12 @@ export class ObservationsService {
 
     const rows = await this.prisma.observation.findMany({
       where,
-      orderBy: [{ observedDate: 'asc' }, { sourceCode: 'asc' }],
+      orderBy: [
+        { observedDate: 'asc' },
+        { sourceCode: 'asc' },
+        { ingestedAt: 'asc' },
+        { datasetVersion: 'asc' },
+      ],
     });
 
     return rows.map((r) => this.serializeObservation(r));
@@ -450,13 +458,32 @@ export class ObservationsService {
     fromDate: string,
     toDate: string,
   ): Promise<SerializedObservation[]> {
-    return this.findAll({
+    const rows = await this.findAll({
       pixel: pixelId,
       source: sourceCode,
       from: fromDate,
       to: toDate,
       variable: ObservationVariable.PRECIP_MM,
     });
+
+    const byDate = new Map<string, SerializedObservation>();
+    for (const row of rows) {
+      const existing = byDate.get(row.observedDate);
+      const isNewer =
+        !existing ||
+        row.ingestedAt > existing.ingestedAt ||
+        (row.ingestedAt === existing.ingestedAt &&
+          row.datasetVersion.localeCompare(existing.datasetVersion, undefined, {
+            numeric: true,
+          }) >= 0);
+      if (isNewer) {
+        byDate.set(row.observedDate, row);
+      }
+    }
+
+    return Array.from(byDate.values()).sort((a, b) =>
+      a.observedDate.localeCompare(b.observedDate),
+    );
   }
 
   async getEvidenceSnapshot(

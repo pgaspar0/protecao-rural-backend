@@ -10,7 +10,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { AuthenticatedUser } from '../../common/auth/auth.types';
 import { CurrentUser } from '../../common/auth/current-user.decorator';
 import { Public } from '../../common/auth/public.decorator';
@@ -28,6 +28,9 @@ export class ProductsController {
 
   @Get('catalog/products')
   @Public()
+  @ApiQuery({ name: 'direction', required: false, type: String })
+  @ApiQuery({ name: 'province', required: false, type: String })
+  @ApiQuery({ name: 'crop', required: false, type: String })
   getCatalog(
     @Query('direction') direction?: string,
     @Query('province') province?: string,
@@ -38,6 +41,7 @@ export class ProductsController {
 
   @Get('products/active')
   @ApiBearerAuth()
+  @ApiQuery({ name: 'farm_id', required: false, type: String })
   getActive(
     @CurrentUser() user: AuthenticatedUser,
     @Query('farm_id', new ParseUUIDPipe({ optional: true })) farmId?: string,
@@ -47,6 +51,7 @@ export class ProductsController {
 
   @Get('terms/current')
   @Public()
+  @ApiQuery({ name: 'productVersionId', required: false, type: String })
   getCurrentTerms(
     @Query('productVersionId', new ParseUUIDPipe({ optional: true }))
     productVersionId?: string,

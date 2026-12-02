@@ -280,7 +280,11 @@ export class SourcesService {
     let isCuneneCalibration = false;
     let seasons: NormalizedComparisonSeason[] | null = null;
 
-    const cunenePixel = cuneneCache.data.pixels?.[pixel];
+    const cunenePixels = cuneneCache.data.pixels;
+    const cunenePixel =
+      cunenePixels && Object.prototype.hasOwnProperty.call(cunenePixels, pixel)
+        ? cunenePixels[pixel]
+        : undefined;
     if (cunenePixel) {
       isCuneneCalibration = true;
       primarySourceCode =
@@ -304,7 +308,11 @@ export class SourcesService {
           this.cacheAdapter.readCacheJsonWithManifestCheck<CuneneComparisonCache>(
             'huila_benguela_highres_1981_2025.json',
           );
-        const huilaPixel = huilaCache.data.pixels?.[pixel];
+        const huilaPixels = huilaCache.data.pixels;
+        const huilaPixel =
+          huilaPixels && Object.prototype.hasOwnProperty.call(huilaPixels, pixel)
+            ? huilaPixels[pixel]
+            : undefined;
         if (huilaPixel) {
           sha256 = huilaCache.sha256;
           primarySourceCode =
