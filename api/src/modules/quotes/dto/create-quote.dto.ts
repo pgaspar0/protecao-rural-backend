@@ -1,9 +1,12 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsBoolean,
+  IsInt,
   IsNumber,
   IsOptional,
   IsUUID,
+  Max,
+  Min,
 } from 'class-validator';
 
 export class CreateQuoteDto {
@@ -12,7 +15,7 @@ export class CreateQuoteDto {
   farmId!: string;
 
   @ApiProperty({ example: 100000 })
-  @IsNumber({ allowNaN: false, allowInfinity: false })
+  @IsInt()
   capitalKz!: number;
 
   @ApiPropertyOptional({ format: 'uuid' })
@@ -28,6 +31,8 @@ export class CreateQuoteDto {
   @ApiPropertyOptional({ example: 60 })
   @IsOptional()
   @IsNumber({ allowNaN: false, allowInfinity: false })
+  @Min(0)
+  @Max(100)
   subsidyPct?: number;
 
   @ApiPropertyOptional({ example: false })

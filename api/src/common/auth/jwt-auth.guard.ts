@@ -6,7 +6,9 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
+import { UserRole } from '@prisma/client';
 import { Request } from 'express';
+import { PrismaService } from '../prisma/prisma.service';
 import { AuthenticatedUser, JwtPayload } from './auth.types';
 import { IS_PUBLIC_KEY } from './public.decorator';
 
@@ -15,6 +17,7 @@ export class JwtAuthGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
     private readonly jwtService: JwtService,
+    private readonly prisma: PrismaService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -40,19 +43,44 @@ export class JwtAuthGuard implements CanActivate {
 
     try {
       const payload = await this.jwtService.verifyAsync<JwtPayload>(token);
-      if (!payload || !payload.sub || !payload.role) {
+      if (
+        !payload ||
+        typeof payload.sub !== 'string' ||
+        payload.sub.trim().length === 0 ||
+        !Object.values(UserRole).includes(payload.role as UserRole)
+      ) {
         throw new UnauthorizedException({
           code: 'INVALID_AUTH_TOKEN',
           message: 'Token de autenticação inválido.',
           rule: 'RN-AUTH',
         });
       }
+
+      const user = await this.prisma.user.findUnique({
+        where: { id: payload.sub },
+        select: {
+          id: true,
+          role: true,
+          name: true,
+          email: true,
+          phone: true,
+          isActive: true,
+        },
+      });
+      if (!user || !user.isActive || user.role !== payload.role) {
+        throw new UnauthorizedException({
+          code: 'INVALID_AUTH_TOKEN',
+          message: 'Token de autenticação inválido, revogado ou utilizador inactivo.',
+          rule: 'RN-AUTH',
+        });
+      }
+
       request.user = {
-        id: payload.sub,
-        role: payload.role,
-        name: payload.name,
-        email: payload.email,
-        phone: payload.phone,
+        id: user.id,
+        role: user.role,
+        name: user.name,
+        email: user.email ?? undefined,
+        phone: user.phone ?? undefined,
       };
       return true;
     } catch {

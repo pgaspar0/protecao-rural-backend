@@ -287,6 +287,17 @@ describe('SourcesService & GenericCacheAdapter', () => {
     expect(twoSeasons.correlation).not.toBeNull();
   });
 
+  it('rejects prototype-chain keys in getComparison with 404 PIXEL_NOT_FOUND (RN-36)', async () => {
+    const { service } = makeDeps();
+    for (const key of ['constructor', 'toString', '__proto__', 'valueOf']) {
+      await expect(service.getComparison({ pixel: key })).rejects.toMatchObject({
+        code: 'PIXEL_NOT_FOUND',
+        rule: 'RN-36',
+        status: 404,
+      });
+    }
+  });
+
   it('restricts SourcesController strictly to MANAGER role (E2E Tier 2/3 RBAC)', () => {
     const roles = Reflect.getMetadata(ROLES_KEY, SourcesController);
     expect(roles).toEqual(['MANAGER']);

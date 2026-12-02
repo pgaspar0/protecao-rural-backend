@@ -85,19 +85,16 @@ export function normalizeToken(value: string): string {
 
 export function classifyNdviTier(ndviStr: string): string {
   const ndvi = new Decimal(ndviStr);
-  if (ndvi.lt(0)) {
-    return 'SEM_ACTIVIDADE_NAO_VEGETAL';
+  if (ndvi.gte(new Decimal('0.66'))) {
+    return 'MUITO_SAUDAVEL';
   }
-  if (ndvi.lte(new Decimal('0.33'))) {
-    return 'SOLO_EXPOSTO_STRESS_SEVERO';
+  if (ndvi.gt(new Decimal('0.33'))) {
+    return 'MODERADAMENTE_SAUDAVEL';
   }
-  if (ndvi.lt(new Decimal('0.45'))) {
-    return 'VEGETACAO_SPARSA_VULNERAVEL';
+  if (ndvi.gt(new Decimal('0.00'))) {
+    return 'ALGUM_TIPO_DE_DEFICIENCIA';
   }
-  if (ndvi.lt(new Decimal('0.60'))) {
-    return 'VEGETACAO_SAUDAVEL_MODERADA';
-  }
-  return 'VEGETACAO_DENSA_SAUDAVEL';
+  return 'SEM_ACTIVIDADE_NAO_VEGETAL';
 }
 
 const PROVINCES_18: ProvinceMetadata[] = [
@@ -554,7 +551,9 @@ export class AngolaClimateDataService {
 
   private getProvinceMeta(province: string): ProvinceMetadata | null {
     const norm = normalizeToken(province);
-    const canonical = PROVINCE_ALIASES[norm] ?? norm;
+    const canonical = Object.prototype.hasOwnProperty.call(PROVINCE_ALIASES, norm)
+      ? PROVINCE_ALIASES[norm]
+      : norm;
     return this.provinceByNorm.get(canonical) ?? null;
   }
 
@@ -614,7 +613,12 @@ export class AngolaClimateDataService {
 
     const normProv = normalizeToken(provMeta.name);
     const normMuniRaw = normalizeToken(input.municipality);
-    const normMuni = MUNICIPALITY_ALIASES[normMuniRaw] ?? normMuniRaw;
+    const normMuni = Object.prototype.hasOwnProperty.call(
+      MUNICIPALITY_ALIASES,
+      normMuniRaw,
+    )
+      ? MUNICIPALITY_ALIASES[normMuniRaw]
+      : normMuniRaw;
 
     let climateZone = provMeta.defaultZoneCode;
     let pixelId = provMeta.pixelId;
@@ -701,7 +705,12 @@ export class AngolaClimateDataService {
 
     if (provNorm === 'cunene') {
       const muniRaw = normalizeToken(municipality);
-      const muniNorm = MUNICIPALITY_ALIASES[muniRaw] ?? muniRaw;
+      const muniNorm = Object.prototype.hasOwnProperty.call(
+        MUNICIPALITY_ALIASES,
+        muniRaw,
+      )
+        ? MUNICIPALITY_ALIASES[muniRaw]
+        : muniRaw;
       const mentionsOmbadja = regionNorm.includes('ombadja');
       const mentionsCuanhama = regionNorm.includes('cuanhama') || regionNorm.includes('ondjiva');
 
@@ -752,7 +761,12 @@ export class AngolaClimateDataService {
         >;
       }>('cunene_highres_1981_2025.json');
 
-      const cuanhamaSeasons = cuneneCache?.data.pixels?.['AO-CUN-CUANHAMA-01']?.seasons;
+      const cunenePixels = cuneneCache?.data.pixels;
+      const cuanhamaSeasons =
+        cunenePixels &&
+        Object.prototype.hasOwnProperty.call(cunenePixels, 'AO-CUN-CUANHAMA-01')
+          ? cunenePixels['AO-CUN-CUANHAMA-01']?.seasons
+          : undefined;
       if (cuneneCache && cuanhamaSeasons && cuanhamaSeasons.length === 44) {
         return {
           seasons: cuanhamaSeasons.map((s) => ({
@@ -809,7 +823,11 @@ export class AngolaClimateDataService {
         >;
       }>('huila_benguela_highres_1981_2025.json');
 
-      const cachedSeasons = hbCache?.data.pixels?.[pixelId]?.seasons;
+      const hbPixels = hbCache?.data.pixels;
+      const cachedSeasons =
+        hbPixels && Object.prototype.hasOwnProperty.call(hbPixels, pixelId)
+          ? hbPixels[pixelId]?.seasons
+          : undefined;
       if (hbCache && cachedSeasons && cachedSeasons.length === 44) {
         return {
           seasons: cachedSeasons.map((s) => ({

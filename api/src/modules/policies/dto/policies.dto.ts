@@ -6,8 +6,8 @@ import {
   IsArray,
   IsBoolean,
   IsEnum,
+  IsInt,
   IsNotEmpty,
-  IsNumber,
   IsOptional,
   IsString,
   IsUUID,
@@ -50,7 +50,7 @@ export class CooperativeMemberDto {
   farmId!: string;
 
   @ApiProperty({ example: 50000 })
-  @IsNumber({ allowNaN: false, allowInfinity: false })
+  @IsInt()
   capitalKz!: number;
 }
 

@@ -781,4 +781,74 @@ describe('PoliciesService', () => {
     expect(issuanceExternalPort.registerPolicyIssuance).toHaveBeenCalledTimes(0);
     expect(notificationExternalPort.dispatchNotification).toHaveBeenCalledTimes(0);
   });
+
+  it('pre-validates RN-89 before transaction and records POLICY_ISSUANCE_FAILED on external port error in cooperativeEnroll', async () => {
+    const managerUser = { id: 'mgr-1', role: UserRole.MANAGER, name: 'Gestor' };
+    const {
+      service,
+      prisma,
+      auditService,
+      issuanceExternalPort,
+      notificationExternalPort,
+    } = makeDeps('2026-10-15T10:00:00.000Z');
+    const nowDate = new Date('2026-10-15T10:00:00.000Z');
+
+    // 1. cooperativeName containing RN-89 forbidden word rejects BEFORE any DB write
+    await expect(
+      service.cooperativeEnroll(managerUser, {
+        cooperativeName: 'Coop Limiar',
+        productVersionId: 'pv-prod-a',
+        members: [{ farmId: 'farm-ok', capitalKz: 50000 }],
+      }),
+    ).rejects.toMatchObject({ rule: 'RN-89' });
+    expect(prisma.quote.create).not.toHaveBeenCalled();
+    expect(prisma.policy.create).not.toHaveBeenCalled();
+
+    // 2. issuanceExternalPort failure records POLICY_ISSUANCE_FAILED audit cleanly
+    prisma.productVersion.findUnique.mockResolvedValue({
+      id: 'pv-prod-a',
+      version: 1,
+      status: 'PUBLISHED',
+      configJson: productAConfig,
+      product: { id: 'prod-a', code: 'PROD_A_CUNENE', active: true },
+    });
+    prisma.farm.findUnique.mockResolvedValue({
+      id: 'farm-ok',
+      ownerId: 'client-1',
+      name: 'Lavra Ombadja',
+      province: 'Cunene',
+      municipality: 'Ombadja',
+      climateZone: 'R5',
+      pixelId: 'AO-CUN-OMBADJA-01',
+      declaredCrop: 'massango',
+      owner: { id: 'client-1', phone: '+244923000111' },
+    });
+    prisma.policy.findFirst.mockResolvedValue(null);
+    prisma.quote.create.mockResolvedValueOnce({ id: 'quote-coop-fail' });
+    prisma.policy.create.mockImplementationOnce(async ({ data }: any) => ({
+      ...data,
+      createdAt: nowDate,
+      updatedAt: nowDate,
+    }));
+    issuanceExternalPort.registerPolicyIssuance.mockRejectedValueOnce(
+      new Error('External issuance timeout'),
+    );
+
+    const res = await service.cooperativeEnroll(managerUser, {
+      cooperativeName: 'COOP_OMBADJA',
+      productVersionId: 'pv-prod-a',
+      members: [{ farmId: 'farm-ok', capitalKz: 50000 }],
+    });
+
+    expect(res).toHaveLength(1);
+    expect(auditService.record).toHaveBeenCalledWith(
+      prisma,
+      expect.objectContaining({
+        action: 'POLICY_ISSUANCE_FAILED',
+        entityType: 'Policy',
+        ruleCode: 'RN-25',
+      }),
+    );
+    expect(notificationExternalPort.dispatchNotification).not.toHaveBeenCalled();
+  });
 });

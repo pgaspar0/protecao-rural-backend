@@ -32,7 +32,10 @@ export class ObservationItemDto {
   @IsEnum(ObservationVariable)
   variable!: ObservationVariable;
 
-  @ApiProperty({ example: '12.5' })
+  @ApiProperty({
+    oneOf: [{ type: 'string' }, { type: 'number' }],
+    example: '12.5',
+  })
   @IsDefined()
   valueDecimal!: string | number;
 

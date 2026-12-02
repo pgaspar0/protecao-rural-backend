@@ -277,5 +277,89 @@ describe('AuditService (RN-52)', () => {
     await expect(auditService.findAll({ from: 'bad-date' })).rejects.toThrow(
       RuleException,
     );
+    await expect(auditService.findAll({ from: '2026-02-31' })).rejects.toThrow(
+      RuleException,
+    );
+    await expect(auditService.findAll({ to: '2026-02-29' })).rejects.toThrow(
+      RuleException,
+    );
+  });
+
+  it('detects entryHash tampering, middle-row deletion, and first-row deletion', async () => {
+    for (let i = 1; i <= 3; i += 1) {
+      await auditService.record(null, {
+        actorRole: 'SYSTEM',
+        action: `ACT_${i}`,
+        entityType: 'System',
+        entityId: `id-${i}`,
+        payloadJson: { seq: i },
+      });
+    }
+
+    const originalHash = rows[1].entryHash;
+    rows[1].entryHash = 'a'.repeat(64);
+    expect(await auditService.verifyChain()).toEqual({
+      valid: false,
+      totalEntries: 3,
+      brokenAtId: '2',
+    });
+    rows[1].entryHash = originalHash;
+
+    const afterMiddleDelete = [...rows];
+    afterMiddleDelete.splice(1, 1);
+    prismaMock.auditLog.findMany.mockResolvedValueOnce(afterMiddleDelete);
+    expect(await auditService.verifyChain()).toEqual({
+      valid: false,
+      totalEntries: 2,
+      brokenAtId: '3',
+    });
+
+    const afterFirstDelete = [...rows];
+    afterFirstDelete.shift();
+    prismaMock.auditLog.findMany.mockResolvedValueOnce(afterFirstDelete);
+    expect(await auditService.verifyChain()).toEqual({
+      valid: false,
+      totalEntries: 2,
+      brokenAtId: '2',
+    });
+  });
+
+  it('serializes 10 concurrent Promise.all record() calls via advisory lock and keeps chain valid', async () => {
+    let lockQueue = Promise.resolve();
+    prismaMock.$transaction.mockImplementation(async (cb: (tx: any) => Promise<any>) => {
+      const run = lockQueue.then(() =>
+        cb({
+          $executeRaw: prismaMock.$executeRaw,
+          auditLog: {
+            findFirst: prismaMock.auditLog.findFirst,
+            create: prismaMock.auditLog.create,
+          },
+        }),
+      );
+      lockQueue = run.then(
+        () => undefined,
+        () => undefined,
+      );
+      return run;
+    });
+
+    await Promise.all(
+      Array.from({ length: 10 }, (_, idx) =>
+        auditService.record(null, {
+          actorRole: 'MANAGER',
+          action: 'CONCURRENT_ACT',
+          entityType: 'Claim',
+          entityId: `c-${idx}`,
+          ruleCode: 'RN-52',
+          payloadJson: { idx },
+        }),
+      ),
+    );
+
+    expect(prismaMock.$executeRaw).toHaveBeenCalledTimes(10);
+    expect(await auditService.verifyChain()).toEqual({
+      valid: true,
+      totalEntries: 10,
+    });
   });
 });
