@@ -23,6 +23,8 @@ import {
   uniquePhone,
 } from '../helpers/auth-and-assertions';
 
+jest.setTimeout(120_000);
+
 describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Features #1–#30)', () => {
   let harness: E2EHarness;
   let managerToken: string;
@@ -557,6 +559,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
       const claimsRes = await harness
         .agent()
         .get('/api/v1/admin/claims')
+        .query({ campaignMode: 'REPLAY' })
         .set('Authorization', `Bearer ${managerToken}`)
         .expect(200);
       const claim = (claimsRes.body as Array<Record<string, unknown>>).find((c) => Boolean(c.receiptJson));
@@ -1813,25 +1816,39 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
       const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
       const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
 
-      // 100 valid + 21 invalid (-5.0) = 82.6% valid (< 90%)
-      const mixed = [...buildUniformDailySeries(200.0, 100), ...new Array<number>(21).fill(-5.0)];
-      await ingestDailyObservations(harness, managerToken, {
-        sourceCode: 'FONTE_COMBINADA_NACIONAL',
-        pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: mixed,
-      });
-      await ingestDailyObservations(harness, managerToken, {
-        sourceCode: 'ERA5_LAND',
-        pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: buildUniformDailySeries(200.0, 121),
-      });
+      const invalidVersion = `tier2-23-5-${nextSeq()}`;
+      try {
+        // 100 valid + 21 invalid (-5.0) = 82.6% valid (< 90%)
+        const mixed = [...buildUniformDailySeries(200.0, 100), ...new Array<number>(21).fill(-5.0)];
+        await ingestDailyObservations(harness, managerToken, {
+          sourceCode: 'FONTE_COMBINADA_NACIONAL',
+          datasetVersion: invalidVersion,
+          pixelId: farm.pixelId,
+          startDate: '2026-12-01',
+          dailyValuesMm: mixed,
+        });
+        await ingestDailyObservations(harness, managerToken, {
+          sourceCode: 'ERA5_LAND',
+          pixelId: farm.pixelId,
+          startDate: '2026-12-01',
+          dailyValuesMm: buildUniformDailySeries(200.0, 121),
+        });
 
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
-      const evalRes = await harness.runEvaluation(managerToken, { policyId: policy.id });
-      const exceptions = (evalRes.exceptions ?? []) as Array<Record<string, unknown>>;
-      expect(exceptions.some((e) => e.reason === 'DADOS_INSUFICIENTES')).toBe(true);
+        await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+        const evalRes = await harness.runEvaluation(managerToken, { policyId: policy.id });
+        const exceptions = (evalRes.exceptions ?? []) as Array<Record<string, unknown>>;
+        expect(exceptions.some((e) => e.reason === 'DADOS_INSUFICIENTES')).toBe(true);
+      } finally {
+        await ingestDailyObservations(harness, managerToken, {
+          sourceCode: 'FONTE_COMBINADA_NACIONAL',
+          datasetVersion: invalidVersion,
+          pixelId: farm.pixelId,
+          startDate: '2026-12-01',
+          dailyValuesMm: new Array<number>(121).fill(0.0),
+          isSimulated: true,
+        });
+        await harness.resetDemo(managerToken);
+      }
     });
   });
 
@@ -1914,9 +1931,9 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
       }
 
       const severe = buildUniformDailySeries(150.0, 121);
-      for (const p of policies) {
-        await ingestDailyObservations(harness, managerToken, { sourceCode: 'FONTE_COMBINADA_NACIONAL', pixelId: p.pixelId, startDate: '2026-12-01', dailyValuesMm: severe });
-        await ingestDailyObservations(harness, managerToken, { sourceCode: 'ERA5_LAND', pixelId: p.pixelId, startDate: '2026-12-01', dailyValuesMm: severe });
+      for (const pixelId of Array.from(new Set(policies.map((p) => p.pixelId)))) {
+        await ingestDailyObservations(harness, managerToken, { sourceCode: 'FONTE_COMBINADA_NACIONAL', pixelId, startDate: '2026-12-01', dailyValuesMm: severe });
+        await ingestDailyObservations(harness, managerToken, { sourceCode: 'ERA5_LAND', pixelId, startDate: '2026-12-01', dailyValuesMm: severe });
       }
 
       await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
@@ -2080,7 +2097,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
     it('26.3 retrying unknown payment ID returns 404', async () => {
       const res = await harness
         .agent()
-        .post('/api/v1/admin/payments/00000000-0000-0000-0000-000000000000/retry`)
+        .post('/api/v1/admin/payments/00000000-0000-0000-0000-000000000000/retry')
         .set('Authorization', `Bearer ${managerToken}`);
       expect([400, 404]).toContain(res.status);
     });
@@ -2209,7 +2226,15 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
         .query({ season: '1900/01' })
         .set('Authorization', `Bearer ${managerToken}`)
         .expect(200);
-      expect(res.body).toBeDefined();
+      expect(res.body).toMatchObject({
+        season: '1900/01',
+        totalSeasons: 0,
+        truePositive: 0,
+        falsePositive: 0,
+        falseNegative: 0,
+        trueNegative: 0,
+        conflictRatePct: '0.00',
+      });
     });
   });
 

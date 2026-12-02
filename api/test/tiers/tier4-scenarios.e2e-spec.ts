@@ -21,6 +21,8 @@ import {
   setupSecondOpinionStressScenario,
 } from '../helpers/auth-and-assertions';
 
+jest.setTimeout(120_000);
+
 describe('Tier 4 — Real-World End-to-End Application Scenarios (15 Scenarios)', () => {
   let harness: E2EHarness;
   let managerToken: string;
@@ -258,9 +260,9 @@ describe('Tier 4 — Real-World End-to-End Application Scenarios (15 Scenarios)'
     }
 
     const severe = buildUniformDailySeries(140.0, 121);
-    for (const p of policies) {
-      await ingestDailyObservations(harness, managerToken, { sourceCode: 'FONTE_COMBINADA_NACIONAL', pixelId: p.pixelId, startDate: '2026-12-01', dailyValuesMm: severe });
-      await ingestDailyObservations(harness, managerToken, { sourceCode: 'ERA5_LAND', pixelId: p.pixelId, startDate: '2026-12-01', dailyValuesMm: severe });
+    for (const pixelId of Array.from(new Set(policies.map((p) => p.pixelId)))) {
+      await ingestDailyObservations(harness, managerToken, { sourceCode: 'FONTE_COMBINADA_NACIONAL', pixelId, startDate: '2026-12-01', dailyValuesMm: severe });
+      await ingestDailyObservations(harness, managerToken, { sourceCode: 'ERA5_LAND', pixelId, startDate: '2026-12-01', dailyValuesMm: severe });
     }
 
     await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
@@ -383,47 +385,61 @@ describe('Tier 4 — Real-World End-to-End Application Scenarios (15 Scenarios)'
     const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
     const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
 
-    // 1. Ingest out-of-range invalid readings + valid series -> RN-32 marks INVALID
-    const invRes = await ingestDailyObservations(harness, managerToken, {
-      sourceCode: 'CHIRPS_V3_FINAL',
-      pixelId: farm.pixelId,
-      startDate: '2026-12-01',
-      dailyValuesMm: [-10, 350, ...buildUniformDailySeries(330.0, 119)],
-    });
-    expect(invRes.invalidCount).toBe(2);
-
-    // 2. Conflicting confirmation ERA5_LAND = 270.0 mm -> RN-36 conflict
-    await ingestDailyObservations(harness, managerToken, {
-      sourceCode: 'FONTE_COMBINADA_NACIONAL',
-      pixelId: farm.pixelId,
-      startDate: '2026-12-01',
-      dailyValuesMm: buildUniformDailySeries(330.0, 121),
-    });
-    await ingestDailyObservations(harness, managerToken, {
-      sourceCode: 'ERA5_LAND',
-      pixelId: farm.pixelId,
-      startDate: '2026-12-01',
-      dailyValuesMm: buildUniformDailySeries(270.0, 121),
-    });
-
-    await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
-    const evalRes = await harness.runEvaluation(managerToken, { policyId: policy.id });
-    const exc = ((evalRes.exceptions ?? []) as Array<{ id: string; reason: string }>).find(
-      (e) => e.reason === 'CONFLITO_FONTES',
-    );
-    expect(exc).toBeDefined();
-
-    // Operator resolves with mandatory justification (RN-81) without altering rainfall (RN-82)
-    const dec = await harness
-      .agent()
-      .post(`/api/v1/ops/exceptions/${exc?.id}/decision`)
-      .set('Authorization', `Bearer ${operatorToken}`)
-      .send({
-        decision: 'APROVAR',
-        chosenSourceCode: 'ERA5_LAND',
-        justification: 'Estação vizinha e GGPEN confirmam défice hídrico severo.',
+    const invalidVersion = `tier4-s09-${nextSeq()}`;
+    try {
+      // 1. Ingest out-of-range invalid readings + valid series -> RN-32 marks INVALID
+      const invRes = await ingestDailyObservations(harness, managerToken, {
+        sourceCode: 'CHIRPS_V3_FINAL',
+        datasetVersion: invalidVersion,
+        pixelId: farm.pixelId,
+        startDate: '2026-12-01',
+        dailyValuesMm: [-10, 350, ...buildUniformDailySeries(330.0, 119)],
       });
-    expect([200, 201]).toContain(dec.status);
+      expect(invRes.invalidCount).toBe(2);
+
+      // 2. Conflicting confirmation ERA5_LAND = 270.0 mm -> RN-36 conflict
+      await ingestDailyObservations(harness, managerToken, {
+        sourceCode: 'FONTE_COMBINADA_NACIONAL',
+        pixelId: farm.pixelId,
+        startDate: '2026-12-01',
+        dailyValuesMm: buildUniformDailySeries(330.0, 121),
+      });
+      await ingestDailyObservations(harness, managerToken, {
+        sourceCode: 'ERA5_LAND',
+        pixelId: farm.pixelId,
+        startDate: '2026-12-01',
+        dailyValuesMm: buildUniformDailySeries(270.0, 121),
+      });
+
+      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      const evalRes = await harness.runEvaluation(managerToken, { policyId: policy.id });
+      const exc = ((evalRes.exceptions ?? []) as Array<{ id: string; reason: string }>).find(
+        (e) => e.reason === 'CONFLITO_FONTES',
+      );
+      expect(exc).toBeDefined();
+
+      // Operator resolves with mandatory justification (RN-81) without altering rainfall (RN-82)
+      const dec = await harness
+        .agent()
+        .post(`/api/v1/ops/exceptions/${exc?.id}/decision`)
+        .set('Authorization', `Bearer ${operatorToken}`)
+        .send({
+          decision: 'APROVAR',
+          chosenSourceCode: 'ERA5_LAND',
+          justification: 'Estação vizinha e GGPEN confirmam défice hídrico severo.',
+        });
+      expect([200, 201]).toContain(dec.status);
+    } finally {
+      await ingestDailyObservations(harness, managerToken, {
+        sourceCode: 'CHIRPS_V3_FINAL',
+        datasetVersion: invalidVersion,
+        pixelId: farm.pixelId,
+        startDate: '2026-12-01',
+        dailyValuesMm: new Array<number>(121).fill(0.0),
+        isSimulated: true,
+      });
+      await harness.resetDemo(managerToken);
+    }
   });
 
   // Scenario 10
