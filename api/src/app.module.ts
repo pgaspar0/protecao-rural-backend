@@ -11,11 +11,21 @@ import { RuleExceptionFilter } from './common/filters/rule-exception.filter';
 import { PrismaModule } from './common/prisma/prisma.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { ClaimsModule } from './modules/claims/claims.module';
+import { DemoModule } from './modules/demo/demo.module';
+import { EvaluationModule } from './modules/evaluation/evaluation.module';
 import { FarmsModule } from './modules/farms/farms.module';
 import { IntegrationModule } from './modules/integration/integration.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
+import { ObservationsModule } from './modules/observations/observations.module';
+import { OpsModule } from './modules/ops/ops.module';
+import { PaymentsModule } from './modules/payments/payments.module';
 import { PoliciesModule } from './modules/policies/policies.module';
+import { PortfolioModule } from './modules/portfolio/portfolio.module';
 import { ProductsModule } from './modules/products/products.module';
 import { QuotesModule } from './modules/quotes/quotes.module';
+import { SourcesModule } from './modules/sources/sources.module';
+import { UssdModule } from './modules/ussd/ussd.module';
 
 @Module({
   imports: [
@@ -23,12 +33,23 @@ import { QuotesModule } from './modules/quotes/quotes.module';
       isGlobal: true,
     }),
     ScheduleModule.forRoot(),
-    ThrottlerModule.forRoot([
-      {
-        ttl: Number(process.env.THROTTLE_TTL_MS || 60000),
-        limit: Number(process.env.THROTTLE_LIMIT || 120),
-      },
-    ]),
+    ThrottlerModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => [
+        {
+          ttl: Number(
+            config.get<string>('THROTTLE_TTL_MS') ??
+              process.env.THROTTLE_TTL_MS ??
+              60000,
+          ),
+          limit: Number(
+            config.get<string>('THROTTLE_LIMIT') ??
+              process.env.THROTTLE_LIMIT ??
+              120,
+          ),
+        },
+      ],
+    }),
     JwtModule.registerAsync({
       global: true,
       inject: [ConfigService],
@@ -55,6 +76,16 @@ import { QuotesModule } from './modules/quotes/quotes.module';
     ProductsModule,
     QuotesModule,
     PoliciesModule,
+    SourcesModule,
+    ObservationsModule,
+    NotificationsModule,
+    PaymentsModule,
+    ClaimsModule,
+    EvaluationModule,
+    OpsModule,
+    UssdModule,
+    PortfolioModule,
+    DemoModule,
   ],
   providers: [
     {
