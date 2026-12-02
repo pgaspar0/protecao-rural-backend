@@ -158,7 +158,9 @@ function evaluateDirectionalSide(
       return { payoutPct: HUNDRED, severityLabel: 'MAXIMA' };
     }
 
-    const points: ParsedBreakpoint[] = [...sortedDesc];
+    const points: ParsedBreakpoint[] = sortedDesc.filter(
+      (bp) => bp.rainfallMm.lte(triggerT) && bp.rainfallMm.gte(exitE),
+    );
     if (points.length === 0 || points[0].rainfallMm.lt(triggerT)) {
       points.unshift({ rainfallMm: triggerT, payoutPct: ZERO, severity: 'SEM_EVENTO' });
     }
@@ -229,7 +231,9 @@ function evaluateDirectionalSide(
     return { payoutPct: HUNDRED, severityLabel: 'MAXIMA' };
   }
 
-  const points: ParsedBreakpoint[] = [...sortedAsc];
+  const points: ParsedBreakpoint[] = sortedAsc.filter(
+    (bp) => bp.rainfallMm.gte(triggerT) && bp.rainfallMm.lte(exitE),
+  );
   if (points.length === 0 || points[0].rainfallMm.gt(triggerT)) {
     points.unshift({ rainfallMm: triggerT, payoutPct: ZERO, severity: 'SEM_EVENTO' });
   }

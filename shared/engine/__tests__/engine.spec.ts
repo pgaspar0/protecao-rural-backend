@@ -256,6 +256,30 @@ describe('Pure Actuarial Engine (T01-T09: RN-07, RN-14, RN-32, RN-33, RN-56, RN-
       );
       expect(zeroFloor.indemnityKz).toBe('0');
     });
+
+    it('clamps out-of-range LINEAR breakpoints to [exitE, triggerT] for SECA and [triggerT, exitE] for EXCESSO', () => {
+      const secaOutOfRange: ProductWindowConfig = {
+        ...prodAWindow,
+        breakpoints: [
+          { rainfallMm: '350.0', payoutPct: '0', severity: 'SEM_EVENTO' },
+          { rainfallMm: '150.0', payoutPct: '100', severity: 'MAXIMA' },
+        ],
+      };
+      // At r = 310.0 -> 0%; at r = 247.5 (midpoint of [185, 310]) -> 50% (50000 Kz)
+      expect(evaluateWindow(secaOutOfRange, [{ valueMm: '310.0', valid: true }], '100000').indemnityKz).toBe('0');
+      expect(evaluateWindow(secaOutOfRange, [{ valueMm: '247.5', valid: true }], '100000').indemnityKz).toBe('50000');
+
+      const excessOutOfRange: ProductWindowConfig = {
+        ...excessStepWindow,
+        curveMode: 'LINEAR',
+        breakpoints: [
+          { rainfallMm: '500.0', payoutPct: '0', severity: 'SEM_EVENTO' },
+          { rainfallMm: '900.0', payoutPct: '100', severity: 'MAXIMA' },
+        ],
+      };
+      expect(evaluateWindow(excessOutOfRange, [{ valueMm: '600.0', valid: true }], '100000').indemnityKz).toBe('0');
+      expect(evaluateWindow(excessOutOfRange, [{ valueMm: '700.0', valid: true }], '100000').indemnityKz).toBe('50000');
+    });
   });
 
   describe('T07: Early Guaranteed Payout (RN-95)', () => {
@@ -389,6 +413,58 @@ describe('Pure Actuarial Engine (T01-T09: RN-07, RN-14, RN-32, RN-33, RN-56, RN-
       expect(malformed.hashValid).toBe(false);
       expect(malformed.mathValid).toBe(false);
     });
+
+    it('creates TRADITIONAL_INDEMNITY receipt and detects tampering on deductiblePct, settlementModel, and evaluatedLossKz', () => {
+      const tradReceipt = createVerificationReceipt({
+        policyNumber: 'NS-PAR-2026-000003',
+        productCode: 'PROD_TRAD',
+        productVersion: 1,
+        capitalKz: '100000',
+        windowConfig: prodAWindow,
+        settlementPhase: 'FINAL_SETTLEMENT',
+        alreadyPaidKz: '0',
+        observations: [{ valueMm: '195.3', valid: true }],
+        settlementModel: 'TRADITIONAL_INDEMNITY',
+        deductiblePct: '10',
+        evaluatedLossKz: '45000',
+        sourceCode: 'FONTE_COMBINADA_NACIONAL',
+        datasetVersion: 'v3.0-2026',
+        rawFileSha256: 'abc123',
+        ruleCodesApplied: ['RN-56', 'RN-57'],
+      });
+
+      expect(verifyVerificationReceipt(tradReceipt)).toEqual({
+        hashValid: true,
+        mathValid: true,
+        recomputedIndemnityKz: '35000',
+        discrepancyKz: '0',
+      });
+
+      const tamperedDeductible = verifyVerificationReceipt({
+        ...tradReceipt,
+        deductiblePct: '5',
+      });
+      expect(tamperedDeductible.hashValid).toBe(false);
+      expect(tamperedDeductible.mathValid).toBe(false);
+      expect(tamperedDeductible.recomputedIndemnityKz).toBe('40000');
+      expect(tamperedDeductible.discrepancyKz).toBe('5000');
+
+      const tamperedModel = verifyVerificationReceipt({
+        ...tradReceipt,
+        settlementModel: 'PARAMETRIC_AUTOMATIC',
+      });
+      expect(tamperedModel.hashValid).toBe(false);
+      expect(tamperedModel.mathValid).toBe(false);
+      expect(tamperedModel.recomputedIndemnityKz).toBe('91760');
+
+      const tamperedLoss = verifyVerificationReceipt({
+        ...tradReceipt,
+        evaluatedLossKz: '60000',
+      });
+      expect(tamperedLoss.hashValid).toBe(false);
+      expect(tamperedLoss.mathValid).toBe(false);
+      expect(tamperedLoss.recomputedIndemnityKz).toBe('50000');
+    });
   });
 
   describe('T09: Pricing (RN-07, RN-60..63) & Two-Layer Plain Language (RN-89)', () => {
@@ -446,7 +522,16 @@ describe('Pure Actuarial Engine (T01-T09: RN-07, RN-14, RN-32, RN-33, RN-56, RN-
       }
       expect(exp.calculation.rules).toContain('RN-56');
 
-      for (const term of ['Limiar atingido', 'Indicadores de seca', 'Sinistro aprovado', 'Eventos extremos']) {
+      for (const term of [
+        'Limiar atingido',
+        'Indicadores de seca',
+        'Sinistro aprovado',
+        'Eventos extremos',
+        'LÍMIAR',
+        'Indicadores',
+        'SINISTRO',
+        'Eventos',
+      ]) {
         expect(() => assertPlainLanguage(term)).toThrow(EngineRuleError);
         try {
           assertPlainLanguage(term);
