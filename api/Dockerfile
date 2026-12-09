@@ -23,5 +23,11 @@ COPY api/tsconfig*.json api/nest-cli.json /app/api/
 COPY api/src /app/api/src
 RUN npm run build
 
+# Artefactos canónicos (cache, replay, ml) dentro da imagem, para correr sem montar ./data.
+# Em desenvolvimento o docker-compose.yml monta ./data por cima, como antes.
+COPY data/cache /app/data/cache
+COPY data/ml /app/data/ml
+COPY data/replay /app/data/replay
+
 EXPOSE 3000
 CMD ["sh", "-c", "./node_modules/.bin/prisma migrate deploy && node dist/main"]

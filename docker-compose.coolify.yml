@@ -1,0 +1,53 @@
+# Produção na VPS (Contabo + Coolify). O docker-compose.yml continua a ser o de desenvolvimento.
+# Diferenças: sem montar ./shared nem ./data (vão dentro da imagem), sem portas publicadas no host
+# (o Traefik do Coolify encaminha o domínio para api:3000) e segredos gerados pelo Coolify
+# (variáveis SERVICE_PASSWORD_*), nunca escritos aqui.
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-nossa}
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+      POSTGRES_DB: ${POSTGRES_DB:-nossa_rural}
+    volumes:
+      - pgdata-prod:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-nossa} -d ${POSTGRES_DB:-nossa_rural}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    expose:
+      - "3000"
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: 3000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-nossa}:${SERVICE_PASSWORD_POSTGRES}@db:5432/${POSTGRES_DB:-nossa_rural}?schema=public
+      JWT_SECRET: ${SERVICE_PASSWORD_64_JWT}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1d}
+      THROTTLE_TTL_MS: ${THROTTLE_TTL_MS:-60000}
+      THROTTLE_LIMIT: ${THROTTLE_LIMIT:-120}
+      DEMO_MODE: ${DEMO_MODE:-true}
+      DATA_DIR: /app/data
+      SHARED_DIR: /app/shared
+      INTEGRATION_MODE: ${INTEGRATION_MODE:-LOCAL_SIMULATED}
+      CORS_ORIGINS: ${CORS_ORIGINS}
+      # Contas de demonstração criadas por `npm run seed` (correr uma vez no terminal do Coolify).
+      SEED_MANAGER_EMAIL: ${SEED_MANAGER_EMAIL:-gestor@nossa.ao}
+      SEED_MANAGER_PASSWORD: ${SERVICE_PASSWORD_GESTOR}
+      SEED_OPERATOR_EMAIL: ${SEED_OPERATOR_EMAIL:-operador@nossa.ao}
+      SEED_OPERATOR_PASSWORD: ${SERVICE_PASSWORD_OPERADOR}
+      SEED_CLIENT_PASSWORD: ${SERVICE_PASSWORD_CLIENTE}
+
+volumes:
+  pgdata-prod:
