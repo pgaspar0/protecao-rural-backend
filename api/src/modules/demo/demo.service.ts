@@ -697,6 +697,26 @@ export class DemoService {
     };
   }
 
+  async getSmsInbox(phone: string) {
+    const since = new Date(Date.now() - 15 * 60 * 1000);
+    const rows = await this.prisma.notification.findMany({
+      where: {
+        channel: NotificationChannel.SMS,
+        phoneNumber: phone.trim(),
+        createdAt: { gte: since },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 10,
+    });
+    return rows.map((row) => ({
+      id: row.id,
+      phoneNumber: row.phoneNumber,
+      messageType: row.messageType,
+      summaryText: row.summaryText,
+      createdAt: row.createdAt.toISOString(),
+    }));
+  }
+
   async getSmsOutbox(
     query: SmsOutboxQueryDto = {},
     currentUser?: AuthenticatedUser,

@@ -459,6 +459,8 @@ model Notification {
   payloadJson Json?
   status      NotificationStatus
   createdAt   DateTime            @default(now())
+  /// Quando o cliente o abriu na app ou na web (C8). Null = por ler.
+  readAt      DateTime?
 
   user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   policy Policy? @relation(fields: [policyId], references: [id], onDelete: SetNull)
@@ -494,4 +496,27 @@ model SystemClockState {
   replayActive         Boolean   @default(false)
   injectedFailuresJson Json      @default("{}")
   updatedAt            DateTime  @updatedAt
+}
+
+/// Novidades e campanhas do carrossel do Início (app e web). Geridas pelo Gestor; só conteúdo real e
+/// autorizado. A imagem é uma chave de uma ilustração que já vem na app (sem uploads).
+model Announcement {
+  id          String    @id @default(uuid())
+  title       String
+  body        String
+  /// Etiqueta curta no cartão (ex.: «Novidade», «Campanha»).
+  tag         String    @default("Novidade")
+  /// Chave da imagem incluída na app e na web (ex.: «campo», «chuva»). Null = sem imagem.
+  imageKey    String?
+  linkLabel   String?
+  linkUrl     String?
+  isActive    Boolean   @default(true)
+  startsAt    DateTime?
+  endsAt      DateTime?
+  sortOrder   Int       @default(0)
+  createdById String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([isActive, sortOrder])
 }
