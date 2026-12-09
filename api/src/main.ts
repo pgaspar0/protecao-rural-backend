@@ -1,10 +1,20 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+
+  // Atrás de um proxy (Traefik do Coolify), o IP do socket é o do proxy e o limite de pedidos
+  // (ThrottlerGuard) juntava todos os clientes no mesmo balde. TRUST_PROXY_HOPS=1 faz o Express
+  // usar o IP que o proxy viu (último X-Forwarded-For), que o cliente não consegue falsificar.
+  // Por defeito 0: sem proxy, o cabeçalho não é de confiança.
+  const trustProxyHops = Number(process.env.TRUST_PROXY_HOPS ?? 0);
+  if (Number.isInteger(trustProxyHops) && trustProxyHops > 0) {
+    app.set('trust proxy', trustProxyHops);
+  }
 
   app.enableShutdownHooks();
   app.setGlobalPrefix('api/v1');

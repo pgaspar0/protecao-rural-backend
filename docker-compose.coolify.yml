@@ -37,6 +37,8 @@ services:
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1d}
       THROTTLE_TTL_MS: ${THROTTLE_TTL_MS:-60000}
       THROTTLE_LIMIT: ${THROTTLE_LIMIT:-120}
+      # Um proxy à frente (Traefik do Coolify): o limite de pedidos conta pelo IP real do cliente.
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
       DEMO_MODE: ${DEMO_MODE:-true}
       DATA_DIR: /app/data
       SHARED_DIR: /app/shared
