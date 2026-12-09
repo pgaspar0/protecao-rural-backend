@@ -5,6 +5,7 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  Matches,
 } from 'class-validator';
 
 export const REPLAY_SEASONS = [
@@ -96,4 +97,11 @@ export class SmsOutboxQueryDto {
   @IsOptional()
   @IsString()
   phone?: string;
+}
+
+export class SmsInboxQueryDto {
+  @ApiProperty({ example: '+244900000003' })
+  @IsString()
+  @Matches(/^\+2449\d{8}$/, { message: 'Telefone no formato +2449XXXXXXXX.' })
+  phone!: string;
 }

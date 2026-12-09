@@ -9,6 +9,7 @@ import { RolesGuard } from './common/auth/roles.guard';
 import { ClockModule } from './common/clock/clock.module';
 import { RuleExceptionFilter } from './common/filters/rule-exception.filter';
 import { PrismaModule } from './common/prisma/prisma.module';
+import { AnnouncementsModule } from './modules/announcements/announcements.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { ClaimsModule } from './modules/claims/claims.module';
@@ -70,6 +71,7 @@ import { UssdModule } from './modules/ussd/ussd.module';
     PrismaModule,
     ClockModule,
     AuditModule,
+    AnnouncementsModule,
     IntegrationModule,
     AuthModule,
     FarmsModule,

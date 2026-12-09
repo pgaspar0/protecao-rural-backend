@@ -11,6 +11,7 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AuthenticatedUser } from '../../common/auth/auth.types';
 import { CurrentUser } from '../../common/auth/current-user.decorator';
+import { Public } from '../../common/auth/public.decorator';
 import { Roles } from '../../common/auth/roles.decorator';
 import { DemoModeGuard } from './demo-mode.guard';
 import { DemoService } from './demo.service';
@@ -18,6 +19,7 @@ import {
   InjectFailureDto,
   RunReplayDto,
   SetClockDto,
+  SmsInboxQueryDto,
   SmsOutboxQueryDto,
 } from './dto/demo.dto';
 
@@ -100,5 +102,16 @@ export class DemoController {
     @CurrentUser() user: AuthenticatedUser,
   ) {
     return this.demoService.getSmsOutbox(query, user);
+  }
+
+  /**
+   * Caixa de SMS simulada de um telefone (o agricultor vê aqui o código de acesso, porque não há
+   * envio real de SMS). Pública, mas só em DEMO_MODE (guarda do controlador) e só os últimos 15 min.
+   */
+  @Get('sms-inbox')
+  @Public()
+  @ApiOperation({ summary: 'Caixa de SMS simulada de um telefone (só DEMO_MODE, últimos 15 min)' })
+  getSmsInbox(@Query() query: SmsInboxQueryDto) {
+    return this.demoService.getSmsInbox(query.phone);
   }
 }

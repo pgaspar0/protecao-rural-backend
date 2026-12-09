@@ -4,7 +4,7 @@ import { NotificationChannel, User, UserRole } from '@prisma/client';
 import { assertPlainLanguage } from '@nossa/shared-engine';
 import * as argon2 from 'argon2';
 import { AuditService } from '../../common/audit/audit.service';
-import { JwtPayload } from '../../common/auth/auth.types';
+import { AuthenticatedUser, JwtPayload } from '../../common/auth/auth.types';
 import { RuleException } from '../../common/filters/rule-exception';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import {
@@ -14,6 +14,7 @@ import {
   NotificationExternalPort,
 } from '../integration/ports';
 import { LoginDto, OtpRequestDto, OtpVerifyDto } from './dto/auth.dto';
+import { UpdateProfileDto } from './dto/update-profile.dto';
 import { RegisterDto } from './dto/register.dto';
 
 export interface SanitizedUser {
@@ -341,6 +342,32 @@ export class AuthService {
       accessToken,
       user: this.sanitizeUser(user),
     };
+  }
+
+  /** Corrigir o nome (perfil). Fica na cadeia de auditoria com o nome antigo e o novo. */
+  async updateProfile(
+    current: AuthenticatedUser,
+    dto: UpdateProfileDto,
+  ): Promise<SanitizedUser> {
+    const before = await this.getProfile(current.id);
+    if (before.name === dto.name) return before;
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const user = await tx.user.update({
+        where: { id: current.id },
+        data: { name: dto.name },
+      });
+      await this.auditService.record(tx, {
+        actorId: current.id,
+        actorRole: current.role,
+        action: 'PROFILE_NAME_UPDATED',
+        entityType: 'User',
+        entityId: current.id,
+        ruleCode: 'RN-01',
+        payloadJson: { previousName: before.name, name: dto.name },
+      });
+      return user;
+    });
+    return this.sanitizeUser(updated);
   }
 
   async getProfile(userId: string): Promise<SanitizedUser> {

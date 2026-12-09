@@ -37,7 +37,31 @@ export class NotificationsService {
         row.createdAt instanceof Date
           ? row.createdAt.toISOString()
           : String(row.createdAt),
+      readAt: row.readAt ? row.readAt.toISOString() : null,
     }));
+  }
+
+  /**
+   * Marca avisos do próprio utilizador como lidos (C8). Sem `ids`, marca todos. Ids de outros
+   * utilizadores são ignorados: o filtro por `userId` garante que ninguém mexe nos avisos alheios.
+   */
+  async markRead(
+    userId: string,
+    ids?: string[],
+  ): Promise<{ updated: number; unread: number }> {
+    const where = {
+      userId,
+      readAt: null,
+      ...(ids && ids.length > 0 ? { id: { in: ids } } : {}),
+    };
+    const { count } = await this.prisma.notification.updateMany({
+      where,
+      data: { readAt: new Date() },
+    });
+    const unread = await this.prisma.notification.count({
+      where: { userId, readAt: null },
+    });
+    return { updated: count, unread };
   }
 
   async dispatch(
