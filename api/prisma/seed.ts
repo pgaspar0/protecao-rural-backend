@@ -285,8 +285,8 @@ async function main(): Promise<void> {
     productCode: 'PROD_B_EXCESSO',
     version: 1,
     inametParams: {
-      regionName: 'Benguela e Huíla (Matala)',
-      climateZoneCode: 'R3',
+      regionName: 'Huíla (Matala / Quipungo)',
+      climateZoneCode: 'R6',
       crop: 'Milho e Feijão',
       agriculturalCalendar: 'Set–Mai',
       cycleDurationDays: 120,
@@ -317,13 +317,13 @@ async function main(): Promise<void> {
         endMonthDay: '03-31',
         weightPct: '100',
         direction: 'EXCESSO',
-        triggerT: '600.0',
-        exitE: '800.0',
+        triggerT: '750.0',
+        exitE: '900.0',
         curveMode: 'ESCALOES',
         breakpoints: [
-          { rainfallMm: '600.0', payoutPct: '25', severity: 'LEVE' },
-          { rainfallMm: '700.0', payoutPct: '50', severity: 'MODERADA' },
-          { rainfallMm: '800.0', payoutPct: '100', severity: 'MAXIMA' },
+          { rainfallMm: '750.0', payoutPct: '25', severity: 'LEVE' },
+          { rainfallMm: '825.0', payoutPct: '50', severity: 'MODERADA' },
+          { rainfallMm: '900.0', payoutPct: '100', severity: 'MAXIMA' },
         ],
       },
     ],
@@ -337,13 +337,13 @@ async function main(): Promise<void> {
   const productB = await prisma.product.upsert({
     where: { code: 'PROD_B_EXCESSO' },
     update: {
-      name: 'Seguro Paramétrico de Excesso de Chuva — Benguela / Huíla',
+      name: 'Seguro Paramétrico de Excesso de Chuva — Huíla',
       isPilot: false,
       active: true,
     },
     create: {
       code: 'PROD_B_EXCESSO',
-      name: 'Seguro Paramétrico de Excesso de Chuva — Benguela / Huíla',
+      name: 'Seguro Paramétrico de Excesso de Chuva — Huíla',
       isPilot: false,
       active: true,
     },
@@ -361,7 +361,7 @@ async function main(): Promise<void> {
       settlementModel: SettlementModel.PARAMETRIC_AUTOMATIC,
       configJson: productBConfig as unknown as Prisma.InputJsonValue,
       termsText:
-        'Condições Gerais v1.0 — Seguro Paramétrico de Excesso de Chuva (Benguela e Huíla). Protege culturas de milho e feijão contra chuva excessiva entre 1 de Dezembro e 31 de Março, com pagamentos por degraus a partir de 600 mm até 100% em 800 mm.',
+        'Condições Gerais v1.0 — Seguro Paramétrico de Excesso de Chuva (Huíla · Matala/Quipungo). Protege culturas de milho e feijão contra chuva excessiva entre 1 de Dezembro e 31 de Março, com pagamentos por degraus a partir de 750 mm até 100% em 900 mm.',
       publishedAt: new Date('2026-09-01T00:00:00.000Z'),
     },
     create: {
@@ -371,7 +371,7 @@ async function main(): Promise<void> {
       settlementModel: SettlementModel.PARAMETRIC_AUTOMATIC,
       configJson: productBConfig as unknown as Prisma.InputJsonValue,
       termsText:
-        'Condições Gerais v1.0 — Seguro Paramétrico de Excesso de Chuva (Benguela e Huíla). Protege culturas de milho e feijão contra chuva excessiva entre 1 de Dezembro e 31 de Março, com pagamentos por degraus a partir de 600 mm até 100% em 800 mm.',
+        'Condições Gerais v1.0 — Seguro Paramétrico de Excesso de Chuva (Huíla · Matala/Quipungo). Protege culturas de milho e feijão contra chuva excessiva entre 1 de Dezembro e 31 de Março, com pagamentos por degraus a partir de 750 mm até 100% em 900 mm.',
       publishedAt: new Date('2026-09-01T00:00:00.000Z'),
     },
   });

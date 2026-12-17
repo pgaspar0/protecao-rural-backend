@@ -95,10 +95,10 @@ describe('Tier 4 — Real-World End-to-End Application Scenarios (15 Scenarios)'
   });
 
   // Scenario 2
-  it('Scenario 02: Normal Season 2010/11 Zero-Activation (724.0 mm -> 0 Kz) & Audit Continuity', async () => {
+  it('Scenario 02: Normal Season 2010/11 Zero-Activation (707.4 mm -> 0 Kz) & Audit Continuity', async () => {
     await harness.resetDemo(managerToken);
     const replay = await harness.runReplay(managerToken, { season: '2010/11', speed: 'full' });
-    expect(Number(replay.accumulatedMm)).toBeCloseTo(724.0, 1);
+    expect(Number(replay.accumulatedMm)).toBeCloseTo(707.4, 1);
 
     const status = await harness.getReplayStatus(managerToken);
     const claims = (status.claims ?? []) as Array<Record<string, unknown>>;
@@ -113,7 +113,7 @@ describe('Tier 4 — Real-World End-to-End Application Scenarios (15 Scenarios)'
   });
 
   // Scenario 3
-  it('Scenario 03: Moderate Drought 2012/13 Exact Payout (261.4 mm -> 38 880 Kz) & Public Receipt Verification', async () => {
+  it('Scenario 03: Moderate Drought 2012/13 Exact Payout (226.6 mm -> 66 720 Kz) & Public Receipt Verification', async () => {
     await harness.resetDemo(managerToken);
     await harness.runReplay(managerToken, { season: '2012/13', speed: 'full' });
 
@@ -122,7 +122,9 @@ describe('Tier 4 — Real-World End-to-End Application Scenarios (15 Scenarios)'
     const total = claims.reduce((s, c) => s + Number(c.netPayableKz ?? c.indemnityKz ?? 0), 0);
     expect(total).toBe(PRODUCT_A_REFERENCE.payout2012_13);
 
-    const receiptClaim = claims.find((c) => Boolean(c.receiptJson));
+    const receiptClaim =
+      claims.find((c) => c.settlementPhase === 'FINAL_SETTLEMENT' && Boolean(c.receiptJson)) ??
+      claims.find((c) => Boolean(c.receiptJson));
     expect(receiptClaim).toBeDefined();
     const verify = await harness
       .agent()
@@ -132,7 +134,7 @@ describe('Tier 4 — Real-World End-to-End Application Scenarios (15 Scenarios)'
     expect(verify.body).toMatchObject({
       hashValid: true,
       mathValid: true,
-      recomputedIndemnityKz: '38880',
+      recomputedIndemnityKz: '66720',
       discrepancyKz: '0',
     });
   });
@@ -397,7 +399,7 @@ describe('Tier 4 — Real-World End-to-End Application Scenarios (15 Scenarios)'
       });
       expect(invRes.invalidCount).toBe(2);
 
-      // 2. Conflicting confirmation ERA5_LAND = 270.0 mm -> RN-36 conflict
+      // 2. Conflicting confirmation ERA5_LAND = 220.0 mm (< 310 - 75 = 235) -> RN-36 conflict
       await ingestDailyObservations(harness, managerToken, {
         sourceCode: 'FONTE_COMBINADA_NACIONAL',
         pixelId: farm.pixelId,
@@ -408,7 +410,7 @@ describe('Tier 4 — Real-World End-to-End Application Scenarios (15 Scenarios)'
         sourceCode: 'ERA5_LAND',
         pixelId: farm.pixelId,
         startDate: '2026-12-01',
-        dailyValuesMm: buildUniformDailySeries(270.0, 121),
+        dailyValuesMm: buildUniformDailySeries(220.0, 121),
       });
 
       await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });

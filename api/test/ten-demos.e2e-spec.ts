@@ -208,19 +208,19 @@ describe('NOSSA Seguros Protecção Rural — 10 Mandatory Demos, T10–T24 & D0
       expect(rows[0].rawFileSha256).toBeDefined();
     });
 
-    it('Demo 6 (G9, G5, G3): No-activation (2010/11 = 0 Kz), Activation (2018/19 = 48k + 43.76k = 91 760 Kz) & Product B', async () => {
+    it('Demo 6 (G9, G5, G3): No-activation (2010/11 = 0 Kz), Activation (2018/19 = 34k + 59.6k = 93 600 Kz) & Product B', async () => {
       // 2010/11 -> 0 Kz
       await harness.resetDemo(managerToken);
       const r2010 = await harness.runReplay(managerToken, { season: '2010/11', speed: 'full' });
-      expect(Number(r2010.accumulatedMm)).toBeCloseTo(724.0, 1);
+      expect(Number(r2010.accumulatedMm)).toBeCloseTo(707.4, 1);
       const s2010 = await harness.getReplayStatus(managerToken);
       const c2010 = (s2010.claims ?? []) as Array<Record<string, unknown>>;
       expect(c2010.reduce((sum, c) => sum + Number(c.indemnityKz ?? 0), 0)).toBe(0);
 
-      // 2018/19 -> ADVANCE + FINAL = 91 760 Kz
+      // 2018/19 -> ADVANCE + FINAL = 93 600 Kz
       await harness.resetDemo(managerToken);
       const r2018 = await harness.runReplay(managerToken, { season: '2018/19', speed: 'full' });
-      expect(Number(r2018.accumulatedMm)).toBeCloseTo(195.3, 1);
+      expect(Number(r2018.accumulatedMm)).toBeCloseTo(193.0, 1);
       const s2018 = await harness.getReplayStatus(managerToken);
       const c2018 = (s2018.claims ?? []) as Array<Record<string, unknown>>;
       assert2018_19AdvanceAndFinal(c2018);
@@ -265,7 +265,9 @@ describe('NOSSA Seguros Protecção Rural — 10 Mandatory Demos, T10–T24 & D0
       const claims = (status.claims ?? []) as Array<Record<string, unknown>>;
       expect(claims.length).toBeGreaterThan(0);
 
-      const claimId = String(claims[0].id);
+      const finalClaim =
+        claims.find((c) => c.settlementPhase === 'FINAL_SETTLEMENT') ?? claims[0];
+      const claimId = String(finalClaim.id);
       const detailRes = await harness
         .agent()
         .get(`/api/v1/admin/claims/${claimId}`)
@@ -283,7 +285,7 @@ describe('NOSSA Seguros Protecção Rural — 10 Mandatory Demos, T10–T24 & D0
       expect(validVerify.body).toMatchObject({
         hashValid: true,
         mathValid: true,
-        recomputedIndemnityKz: '38880',
+        recomputedIndemnityKz: '66720',
         discrepancyKz: '0',
       });
 
@@ -380,7 +382,7 @@ describe('NOSSA Seguros Protecção Rural — 10 Mandatory Demos, T10–T24 & D0
         sourceCode: 'ERA5_LAND',
         pixelId: farm.pixelId,
         startDate: '2026-12-01',
-        dailyValuesMm: buildUniformDailySeries(280.0, 121),
+        dailyValuesMm: buildUniformDailySeries(220.0, 121),
       });
 
       await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
@@ -554,18 +556,32 @@ describe('NOSSA Seguros Protecção Rural — 10 Mandatory Demos, T10–T24 & D0
       const q = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
       const p = await acceptAndPayPolicy(harness, client.accessToken, q.id);
 
-      const ingest = await ingestDailyObservations(harness, managerToken, {
-        sourceCode: 'FONTE_COMBINADA_NACIONAL',
-        pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: [-5, 350, ...buildUniformDailySeries(200.0, 100)],
-      });
-      expect(ingest.invalidCount).toBe(2);
+      const invalidVersion = `ten-demos-t15-${nextSeq()}`;
+      try {
+        const ingest = await ingestDailyObservations(harness, managerToken, {
+          sourceCode: 'FONTE_COMBINADA_NACIONAL',
+          datasetVersion: invalidVersion,
+          pixelId: farm.pixelId,
+          startDate: '2026-12-01',
+          dailyValuesMm: [-5, 350, ...buildUniformDailySeries(200.0, 100)],
+        });
+        expect(ingest.invalidCount).toBe(2);
 
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
-      const evalRes = await harness.runEvaluation(managerToken, { policyId: p.id });
-      const exceptions = (evalRes.exceptions ?? []) as Array<{ reason: string }>;
-      expect(exceptions.some((e) => e.reason === 'DADOS_INSUFICIENTES')).toBe(true);
+        await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+        const evalRes = await harness.runEvaluation(managerToken, { policyId: p.id });
+        const exceptions = (evalRes.exceptions ?? []) as Array<{ reason: string }>;
+        expect(exceptions.some((e) => e.reason === 'DADOS_INSUFICIENTES')).toBe(true);
+      } finally {
+        await ingestDailyObservations(harness, managerToken, {
+          sourceCode: 'FONTE_COMBINADA_NACIONAL',
+          datasetVersion: invalidVersion,
+          pixelId: farm.pixelId,
+          startDate: '2026-12-01',
+          dailyValuesMm: [0.0, 0.0],
+          isSimulated: true,
+        });
+        await harness.resetDemo(managerToken);
+      }
     });
 
     it('T17–T18: Idempotent Claim (RN-51 "duplicado rejeitado") & single PaymentOrder per claimId (RN-70)', async () => {
@@ -612,7 +628,7 @@ describe('NOSSA Seguros Protecção Rural — 10 Mandatory Demos, T10–T24 & D0
         sourceCode: 'ERA5_LAND',
         pixelId: fConflict.pixelId,
         startDate: '2026-12-01',
-        dailyValuesMm: buildUniformDailySeries(280.0, 121),
+        dailyValuesMm: buildUniformDailySeries(220.0, 121),
       });
       await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
       const conflictEval = await harness.runEvaluation(managerToken, { policyId: pConflict.id });
@@ -708,39 +724,40 @@ describe('NOSSA Seguros Protecção Rural — 10 Mandatory Demos, T10–T24 & D0
   // PART C: REPLAY & ISOLATION SUITE D01–D05 (docs/06, RN-90–93)
   // =========================================================================
   describe('Part C — Historical Replay & Isolation Suite D01–D05', () => {
-    it('D01: 2010/11 normal season replay -> 724.0 mm -> 0 Kz (SEM_EVENTO)', async () => {
+    it('D01: 2010/11 normal season replay -> 707.4 mm -> 0 Kz (SEM_EVENTO)', async () => {
       await harness.resetDemo(managerToken);
       const res = await harness.runReplay(managerToken, { season: '2010/11', speed: 'full' });
-      expect(Number(res.accumulatedMm)).toBeCloseTo(724.0, 1);
+      expect(Number(res.accumulatedMm)).toBeCloseTo(707.4, 1);
       const status = await harness.getReplayStatus(managerToken);
       const claims = (status.claims ?? []) as Array<Record<string, unknown>>;
       expect(claims.reduce((s, c) => s + Number(c.indemnityKz ?? 0), 0)).toBe(0);
     });
 
-    it('D02: 2018/19 severe drought replay -> ADVANCE + FINAL = 91 760 Kz', async () => {
+    it('D02: 2018/19 severe drought replay -> ADVANCE + FINAL = 93 600 Kz', async () => {
       await harness.resetDemo(managerToken);
       const res = await harness.runReplay(managerToken, { season: '2018/19', speed: 'full' });
-      expect(Number(res.accumulatedMm)).toBeCloseTo(195.3, 1);
+      expect(Number(res.accumulatedMm)).toBeCloseTo(193.0, 1);
       const status = await harness.getReplayStatus(managerToken);
       const claims = (status.claims ?? []) as Array<Record<string, unknown>>;
       assert2018_19AdvanceAndFinal(claims);
     });
 
-    it('D03: 2012/13 moderate drought replay -> 261.4 mm -> 38 880 Kz + RN-96 receipt valid', async () => {
+    it('D03: 2012/13 moderate drought replay -> 226.6 mm -> 66 720 Kz + RN-96 receipt valid', async () => {
       await harness.resetDemo(managerToken);
       const res = await harness.runReplay(managerToken, { season: '2012/13', speed: 'full' });
-      expect(Number(res.accumulatedMm)).toBeCloseTo(261.4, 1);
+      expect(Number(res.accumulatedMm)).toBeCloseTo(226.6, 1);
       const status = await harness.getReplayStatus(managerToken);
       const claims = (status.claims ?? []) as Array<Record<string, unknown>>;
       expect(claims.length).toBeGreaterThan(0);
       const total = claims.reduce((s, c) => s + Number(c.netPayableKz ?? c.indemnityKz ?? 0), 0);
       expect(total).toBe(PRODUCT_A_REFERENCE.payout2012_13);
 
-      let receipt = claims[0].receiptJson as Record<string, unknown> | undefined;
-      if (!receipt && claims[0].id) {
+      const finalClaim = claims.find((c) => c.settlementPhase === 'FINAL_SETTLEMENT') ?? claims[0];
+      let receipt = finalClaim.receiptJson as Record<string, unknown> | undefined;
+      if (!receipt && finalClaim.id) {
         const detailRes = await harness
           .agent()
-          .get(`/api/v1/admin/claims/${String(claims[0].id)}`)
+          .get(`/api/v1/admin/claims/${String(finalClaim.id)}`)
           .set('Authorization', `Bearer ${managerToken}`)
           .expect(200);
         receipt = (detailRes.body as { receiptJson?: Record<string, unknown> }).receiptJson;
@@ -754,7 +771,7 @@ describe('NOSSA Seguros Protecção Rural — 10 Mandatory Demos, T10–T24 & D0
       expect(verify.body).toMatchObject({
         hashValid: true,
         mathValid: true,
-        recomputedIndemnityKz: '38880',
+        recomputedIndemnityKz: '66720',
         discrepancyKz: '0',
       });
     });

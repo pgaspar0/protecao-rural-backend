@@ -21,12 +21,13 @@
 
 ## 2. Lista de Componentes de Software e Licenças
 
-Todos os componentes seleccionados têm licença **MIT, Apache-2.0, BSD ou PostgreSQL** — 100% compatíveis com uso comercial futuro pela NOSSA Seguros (sem dependências GPL/AGPL restritivas).
+Todas as bibliotecas ligadas directamente no código da aplicação (Node.js/NestJS, motor `shared/engine` e pipeline Python) têm licença permissiva (**MIT, Apache-2.0, BSD ou PSF**), 100% compatíveis com uso comercial futuro pela NOSSA Seguros. A extensão espacial **PostGIS 3.4** tem licença **GPL-2.0**, mas executa exclusivamente como serviço/processo de base de dados isolado via SQL em rede (sem *linking* GPL no código-fonte da aplicação), conforme documentado no `README.md`.
 
 | Camada | Componente / Biblioteca | Licença | Finalidade | Custo |
 |---|---|---|---|---|
 | **Runtime & API** | Node.js 20 LTS · NestJS 10 · TypeScript · `@nestjs/swagger` · `@nestjs/jwt` · `@nestjs/throttler` | MIT | Servidor HTTP modular, RBAC, rate-limit, OpenAPI 3.0 | Gratuito (OSS) |
-| **Base de Dados** | PostgreSQL 16 + PostGIS 3.4 · Prisma ORM | PostgreSQL / MIT / Apache-2.0 | Persistência ACID, consultas espaciais, auditoria | Gratuito (OSS) |
+| **Base de Dados** | PostgreSQL 16 · Prisma ORM | PostgreSQL License / Apache-2.0 | Persistência ACID, transacções e auditoria | Gratuito (OSS) |
+| **Extensão Espacial (Serviço BD)** | PostGIS 3.4 (contentor `postgis/postgis:16-3.4`) | **GPL-2.0** *(processo de BD separado via SQL em rede, sem linking GPL na API)* | Consultas e índices espaciais (alternativa sem GPL: `postgres:16` puro + ponto-em-polígono GeoJSON em TypeScript) | Gratuito (OSS) |
 | **Cálculo & Segurança** | `decimal.js` · `argon2` · `pdfmake` · `geotiff` | MIT | Aritmética financeira exacta (`RN-57`), hashes de senha, PDF apólice | Gratuito (OSS) |
 | **Data Engine (Offline)** | Python 3.11+ · `pandas` · `numpy` · `xarray` · `rasterio` | BSD-3 / Apache-2.0 / MIT | Pipeline desacoplado de rasters, calibração, `data/cache/` e `data/ml/` | Gratuito (OSS) |
 | **Frontend & Testes** | Next.js · Tailwind CSS · Recharts · Leaflet · Jest · Supertest | MIT / BSD | PWA cliente, portais gestor/operador, simulador USSD, testes | Gratuito (OSS) |

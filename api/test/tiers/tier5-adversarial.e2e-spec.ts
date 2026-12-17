@@ -386,7 +386,7 @@ describe('Tier 5 — Adversarial Hardening, Concurrency, Auth/IDOR, USSD, OpenAP
       );
       expect(ussdSmsAfter.length).toBe(smsCountBefore);
 
-      // Run REPLAY 2018/19 (195.3 mm) and confirm option 4 does NOT leak 195.3 mm
+      // Run REPLAY 2018/19 (193.0 mm) and confirm option 4 does NOT leak 193.0 mm
       // (both for a normal client and for +244900000003 who owns the REPLAY policy)
       await harness.runReplay(managerToken, { season: '2018/19', speed: 'full' });
       for (const testPhone of [client.phone, '+244900000003']) {
@@ -400,7 +400,7 @@ describe('Tier 5 — Adversarial Hardening, Concurrency, Auth/IDOR, USSD, OpenAP
           })
           .expect(200);
         assertUssdFormat(opt4Res.text);
-        expect(opt4Res.text).not.toContain('195.3');
+        expect(opt4Res.text).not.toContain('193.0');
       }
     });
   });
@@ -529,10 +529,10 @@ describe('Tier 5 — Adversarial Hardening, Concurrency, Auth/IDOR, USSD, OpenAP
       const payStatuses = [pay1.status, pay2.status].sort((a, b) => a - b);
       expect(payStatuses).toEqual([200, 409]);
 
-      // Ingest 2018/19 drought profile (102 mm in first 82 days, 195.3 mm over 121 days)
-      const first82 = buildUniformDailySeries(102.0, 82);
-      const rem39 = buildUniformDailySeries(93.3, 39);
-      const full121 = [...first82, ...rem39];
+      // Ingest severe early drought profile (50.0 mm in first 90 days so 50.0 + 199.1 P95 < 310.0 at 2027-02-D3, 193.0 mm total over 121 days)
+      const first90 = buildUniformDailySeries(50.0, 90);
+      const rem31 = buildUniformDailySeries(143.0, 31);
+      const full121 = [...first90, ...rem31];
       await ingestDailyObservations(harness, managerToken, {
         sourceCode: 'FONTE_COMBINADA_NACIONAL',
         pixelId: farm.pixelId,
@@ -548,7 +548,7 @@ describe('Tier 5 — Adversarial Hardening, Concurrency, Auth/IDOR, USSD, OpenAP
 
       // 6c. Concurrent ADVANCE evaluations -> zero 500s, 1 ADVANCE claim, 1 PaymentOrder
       await harness.setClock(managerToken, {
-        isoDate: '2027-02-21T10:00:00Z',
+        isoDate: '2027-03-01T10:00:00Z',
         mode: 'SIMULATED',
       });
       const [adv1, adv2] = await Promise.all([
@@ -556,12 +556,12 @@ describe('Tier 5 — Adversarial Hardening, Concurrency, Auth/IDOR, USSD, OpenAP
           .agent()
           .post('/api/v1/admin/evaluations/run')
           .set('Authorization', `Bearer ${managerToken}`)
-          .send({ policyId, settlementPhase: 'ADVANCE', dekadKey: '2027-02-D2' }),
+          .send({ policyId, settlementPhase: 'ADVANCE', dekadKey: '2027-02-D3' }),
         harness
           .agent()
           .post('/api/v1/admin/evaluations/run')
           .set('Authorization', `Bearer ${managerToken}`)
-          .send({ policyId, settlementPhase: 'ADVANCE', dekadKey: '2027-02-D2' }),
+          .send({ policyId, settlementPhase: 'ADVANCE', dekadKey: '2027-02-D3' }),
       ]);
       expect([200, 201]).toContain(adv1.status);
       expect([200, 201]).toContain(adv2.status);
@@ -667,7 +667,7 @@ describe('Tier 5 — Adversarial Hardening, Concurrency, Auth/IDOR, USSD, OpenAP
       });
       const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
 
-      // Divergent primary (330 mm >= 310) vs ERA5 (261.4 mm < 310) -> CONFLITO_FONTES
+      // Divergent primary (330 mm >= 310) vs ERA5 (220.0 mm <= 310 - 75 = 235) -> CONFLITO_FONTES
       await ingestDailyObservations(harness, managerToken, {
         sourceCode: 'FONTE_COMBINADA_NACIONAL',
         pixelId: farm.pixelId,
@@ -678,7 +678,7 @@ describe('Tier 5 — Adversarial Hardening, Concurrency, Auth/IDOR, USSD, OpenAP
         sourceCode: 'ERA5_LAND',
         pixelId: farm.pixelId,
         startDate: '2026-12-01',
-        dailyValuesMm: buildUniformDailySeries(261.4, 121),
+        dailyValuesMm: buildUniformDailySeries(220.0, 121),
       });
 
       await harness.setClock(managerToken, {

@@ -389,7 +389,7 @@ def test_inamet_license_guard_and_combined_source() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Group 5: Cunene 44-Season Calibration (8/44, 9.92% -> 12.9%, RN-36 <= 10%)
+# Group 5: Cunene 44-Season Calibration (7/44, 8.17% -> 10.62%, RN-36 <= 10%)
 # ---------------------------------------------------------------------------
 def test_cunene_44_season_calibration_and_conflict_rate() -> None:
     data = json.loads((CACHE_DIR / "cunene_highres_1981_2025.json").read_text(encoding="utf-8"))
@@ -399,15 +399,16 @@ def test_cunene_44_season_calibration_and_conflict_rate() -> None:
     assert seasons[-1]["season"] == "2024/25"
 
     by_season = {s["season"]: s for s in seasons}
-    assert Decimal(by_season["2010/11"]["decisionRainfallMm"]) == Decimal("724.0")
-    assert Decimal(by_season["2012/13"]["decisionRainfallMm"]) == Decimal("261.4")
-    assert Decimal(by_season["2018/19"]["decisionRainfallMm"]) == Decimal("195.3")
-    assert Decimal(by_season["2023/24"]["decisionRainfallMm"]) == Decimal("285.7")
+    assert Decimal(by_season["2010/11"]["decisionRainfallMm"]) == Decimal("707.4")
+    assert Decimal(by_season["2012/13"]["decisionRainfallMm"]) == Decimal("226.6")
+    assert Decimal(by_season["2018/19"]["decisionRainfallMm"]) == Decimal("193.0")
+    assert Decimal(by_season["2023/24"]["decisionRainfallMm"]) == Decimal("445.7")
 
-    # Verify exact Product A curve math on all 44 seasons
+    # Verify exact Product A curve math on all 44 real CHIRPS v3.0 seasons
     t_mm = Decimal("310.0")
     e_mm = Decimal("185.0")
     span = t_mm - e_mm
+    delta_mm = Decimal(data["productACalibration"]["conflictToleranceDeltaMm"])
     era5 = ERA5LandConnector()
 
     trigger_count = 0
@@ -428,20 +429,19 @@ def test_cunene_44_season_calibration_and_conflict_rate() -> None:
         payout_sum += pct
 
         conf_qm = Decimal(s["era5QmRainfallMm"])
-        if era5.detect_conflict(r_mm, conf_qm, t_mm, Decimal("25.0"), direction="SECA"):
+        if era5.detect_conflict(r_mm, conf_qm, t_mm, delta_mm, direction="SECA"):
             conflict_count += 1
 
-    assert trigger_count == 8
-    assert payout_sum == Decimal("436.48")
-    pure_rate = payout_sum / Decimal("44")
-    assert pure_rate == Decimal("9.92")
-    commercial_rate = (pure_rate * Decimal("1.30")).quantize(Decimal("0.1"), rounding=ROUND_HALF_EVEN)
-    assert commercial_rate == Decimal("12.9")
+    assert trigger_count == 7
+    pure_rate = (payout_sum / Decimal("44")).quantize(Decimal("0.01"), rounding=ROUND_HALF_EVEN)
+    assert pure_rate == Decimal("8.17")
+    commercial_rate = (pure_rate * Decimal("1.30")).quantize(Decimal("0.01"), rounding=ROUND_HALF_EVEN)
+    assert commercial_rate == Decimal("10.62")
 
     # Reference Kz payouts (ROUND_DOWN)
     assert (Decimal("100000") * Decimal(by_season["2010/11"]["payoutPct"]) / Decimal("100")).quantize(Decimal("1"), rounding=ROUND_DOWN) == Decimal("0")
-    assert (Decimal("100000") * Decimal(by_season["2012/13"]["payoutPct"]) / Decimal("100")).quantize(Decimal("1"), rounding=ROUND_DOWN) == Decimal("38880")
-    assert (Decimal("100000") * Decimal(by_season["2018/19"]["payoutPct"]) / Decimal("100")).quantize(Decimal("1"), rounding=ROUND_DOWN) == Decimal("91760")
+    assert (Decimal("100000") * Decimal(by_season["2012/13"]["payoutPct"]) / Decimal("100")).quantize(Decimal("1"), rounding=ROUND_DOWN) == Decimal("66720")
+    assert (Decimal("100000") * Decimal(by_season["2018/19"]["payoutPct"]) / Decimal("100")).quantize(Decimal("1"), rounding=ROUND_DOWN) == Decimal("93600")
 
     # RN-36 conflict rate <= 10%
     conflict_rate = Decimal(conflict_count) / Decimal("44")
@@ -459,7 +459,7 @@ def test_era5_detect_conflict_boundary_and_chirps_ombadja_consistency() -> None:
     assert era5.detect_conflict(Decimal("600.0"), Decimal("570.0"), Decimal("600.0"), Decimal("25.0"), "EXCESSO", curve_mode="LINEAR") is False
     assert era5.detect_conflict(Decimal("600.0"), Decimal("630.0"), Decimal("600.0"), Decimal("25.0"), "EXCESSO", curve_mode="LINEAR") is True
 
-    # CHIRPSConnector Ombadja consistency with build_all.py
+    # CHIRPSConnector Ombadja consistency with build_all.py (real CHIRPS v3.0)
     chirps = CHIRPSConnector()
     omb_2018, _, _ = chirps.compute_window_total(
         chirps.generate_calibrated_records(pixel_id="AO-CUN-OMBADJA-01", season="2018/19")
@@ -467,12 +467,12 @@ def test_era5_detect_conflict_boundary_and_chirps_ombadja_consistency() -> None:
     omb_2023, _, _ = chirps.compute_window_total(
         chirps.generate_calibrated_records(pixel_id="AO-CUN-OMBADJA-01", season="2023/24")
     )
-    assert omb_2018 == Decimal("195.3")
-    assert omb_2023 == Decimal("271.4")
+    assert omb_2018 == Decimal("215.5")
+    assert omb_2023 == Decimal("433.0")
 
 
 # ---------------------------------------------------------------------------
-# Group 6: Huíla & Benguela Product B (EXCESSO / ESCALOES)
+# Group 6: Huíla & Benguela Product B (EXCESSO / ESCALOES on real Huíla)
 # ---------------------------------------------------------------------------
 def test_huila_benguela_product_b_calibration() -> None:
     data = json.loads((CACHE_DIR / "huila_benguela_highres_1981_2025.json").read_text(encoding="utf-8"))
@@ -481,14 +481,16 @@ def test_huila_benguela_product_b_calibration() -> None:
     assert len(benguela) == 44
     assert len(huila) == 44
 
-    # Check Benguela EXCESSO ESCALOES (600->25%, 700->50%, 800->100%)
-    has_720 = [s for s in benguela if Decimal(s["decisionRainfallMm"]) == Decimal("720.0")]
-    assert len(has_720) >= 1
-    assert Decimal(has_720[0]["payoutPct"]) == Decimal("50.00")
+    # Check Huíla EXCESSO ESCALOES (750->25%, 825->50%, 900->100%)
+    cal = data["productBCalibration"]["huilaExcessEscaloes"]
+    assert cal["triggerTMm"] == "750.0"
+    assert cal["exitEMm"] == "900.0"
+    assert cal["pureRatePct"] == "11.36"
+    assert cal["commercialRatePct"] == "14.77"
 
-    triggers = [s for s in benguela if Decimal(s["payoutPct"]) > Decimal("0")]
-    assert len(triggers) == 6
-    assert any(Decimal(s["decisionRainfallMm"]) >= Decimal("800.0") and Decimal(s["payoutPct"]) == Decimal("100.00") for s in triggers)
+    triggers = [s for s in huila if Decimal(s["payoutPct"]) > Decimal("0")]
+    assert len(triggers) == 11
+    assert any(Decimal(s["decisionRainfallMm"]) >= Decimal("900.0") and Decimal(s["payoutPct"]) == Decimal("100.00") for s in triggers)
 
 
 # ---------------------------------------------------------------------------
@@ -496,10 +498,10 @@ def test_huila_benguela_product_b_calibration() -> None:
 # ---------------------------------------------------------------------------
 def test_replay_csvs_leap_year_totals_and_rn95() -> None:
     expected_totals = {
-        "2010_11.csv": Decimal("724.0"),
-        "2012_13.csv": Decimal("261.4"),
-        "2018_19.csv": Decimal("195.3"),
-        "2023_24.csv": Decimal("285.7"),
+        "2010_11.csv": Decimal("707.4"),
+        "2012_13.csv": Decimal("226.6"),
+        "2018_19.csv": Decimal("193.0"),
+        "2023_24.csv": Decimal("445.7"),
     }
     expected_headers = [
         "season",
@@ -526,26 +528,29 @@ def test_replay_csvs_leap_year_totals_and_rn95() -> None:
             rows = list(reader)
 
         assert len(rows) == 12
-        running = Decimal("0.0")
+        running_raw = Decimal("0")
         early_triggers = []
         for idx, row in enumerate(rows):
             rain = Decimal(row["rainfall_mm"])
             accum = Decimal(row["accumulated_mm"])
             p95 = Decimal(row["p95_remaining_mm"])
-            running = quantize_rainfall(running + rain)
+            running_raw = running_raw + rain
+            running = quantize_rainfall(running_raw)
             assert accum == running
             assert p95 == shared_p95[idx]
             if idx >= 2 and (accum + p95) < Decimal("310.0") and idx < 11:
                 early_triggers.append(row["dekad_key"])
 
-        assert running == expected_sum
+        assert quantize_rainfall(running_raw) == expected_sum
 
         if fname == "2023_24.csv":
             feb_d3 = [r for r in rows if r["dekad_key"] == "2024-02-D3"][0]
             assert feb_d3["dekad_end"] == "2024-02-29"
         if fname == "2018_19.csv":
-            assert "2019-02-D2" in early_triggers
-            assert early_triggers[0] == "2019-02-D2"
+            assert "2019-03-D2" in early_triggers
+            assert early_triggers[0] == "2019-03-D2"
+        elif fname == "2012_13.csv":
+            assert early_triggers == ["2013-03-D2"]
         else:
             assert early_triggers == []
 
@@ -578,8 +583,8 @@ def test_ml_second_opinion_and_build_idempotency() -> None:
     with pytest.raises(ValueError):
         classify_ndvi_tier(Decimal("NaN"))
 
-    assert so["leaveOneSeasonOutValidation"]["precision"] == "0.88"
-    assert so["leaveOneSeasonOutValidation"]["recall"] == "0.78"
+    assert so["leaveOneSeasonOutValidation"]["precision"] == "0.73"
+    assert so["leaveOneSeasonOutValidation"]["recall"] == "0.73"
 
     ggpen = GGPENTechAgroConnector()
     assert len(ggpen.generate_calibrated_records()) == 18
@@ -600,8 +605,8 @@ def test_ml_second_opinion_and_build_idempotency() -> None:
     cuanhama_nat = {s["season"]: s["chirpsV3FinalMm"] for s in angola_by_px["AO-CUN-CUANHAMA-01"]["seasons"]}
     cuanhama_hr = {s["season"]: s["decisionRainfallMm"] for s in cunene_hr["pixels"]["AO-CUN-CUANHAMA-01"]["seasons"]}
     assert cuanhama_nat == cuanhama_hr
-    assert cuanhama_nat["2018/19"] == "195.3"
-    assert cuanhama_nat["2023/24"] == "285.7"
+    assert cuanhama_nat["2018/19"] == "193.0"
+    assert cuanhama_nat["2023/24"] == "445.7"
 
     ombadja_nat = {s["season"]: s["chirpsV3FinalMm"] for s in angola_by_px["AO-CUN-OMBADJA-01"]["seasons"]}
     ombadja_hr = {s["season"]: s["decisionRainfallMm"] for s in cunene_hr["pixels"]["AO-CUN-OMBADJA-01"]["seasons"]}

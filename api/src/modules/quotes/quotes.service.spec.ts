@@ -125,32 +125,32 @@ describe('QuotesService', () => {
     return { service, prisma, auditService };
   }
 
-  it('computes exact Product A reference pricing for C = 100 000 Kz (12900 / 7740 / 5160, 8/44)', async () => {
+  it('computes exact Product A reference pricing for C = 100 000 Kz (10620 / 6372 / 4248, 7/44)', async () => {
     const { service } = makeService('2026-10-15T10:00:00.000Z');
     const quote = await service.create(clientUser, {
       farmId: 'farm-1',
       capitalKz: 100000,
     });
 
-    expect(quote.totalPremiumKz).toBe(12900);
-    expect(quote.sponsorShareKz).toBe(7740);
-    expect(quote.farmerShareKz).toBe(5160);
-    expect(quote.historicalTriggerCount).toBe(8);
+    expect(quote.totalPremiumKz).toBe(10620);
+    expect(quote.sponsorShareKz).toBe(6372);
+    expect(quote.farmerShareKz).toBe(4248);
+    expect(quote.historicalTriggerCount).toBe(7);
     expect(quote.historicalTotalYears).toBe(44);
     expect(quote.severityTable[0]).toHaveProperty('payoutKz');
     expect(quote.summary.toLowerCase()).not.toMatch(/limiar|indicador|sinistro|evento/);
   });
 
-  it('scales proportionally for C = 50 000 Kz (6450 / 3870 / 2580)', async () => {
+  it('scales proportionally for C = 50 000 Kz (5310 / 3186 / 2124)', async () => {
     const { service } = makeService('2026-10-15T10:00:00.000Z');
     const quote = await service.create(clientUser, {
       farmId: 'farm-1',
       capitalKz: 50000,
     });
 
-    expect(quote.totalPremiumKz).toBe(6450);
-    expect(quote.sponsorShareKz).toBe(3870);
-    expect(quote.farmerShareKz).toBe(2580);
+    expect(quote.totalPremiumKz).toBe(5310);
+    expect(quote.sponsorShareKz).toBe(3186);
+    expect(quote.farmerShareKz).toBe(2124);
   });
 
   it('enforces RN-07 capital bounds and RN-03 crop mismatch', async () => {
