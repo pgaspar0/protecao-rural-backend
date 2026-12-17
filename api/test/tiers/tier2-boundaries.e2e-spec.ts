@@ -362,7 +362,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
 
     it('3.2 repeat ADVANCE evaluation on same dekadKey is idempotent (RN-51)', async () => {
       await harness.resetDemo(managerToken);
-      await harness.runReplay(managerToken, { season: '2018/19', speed: 'decada', dekadKey: '2019-02-D2' });
+      await harness.runReplay(managerToken, { season: '2018/19', speed: 'decada', dekadKey: '2019-03-D2' });
       const firstStatus = await harness.getReplayStatus(managerToken);
       const firstCount = ((firstStatus.claims ?? []) as unknown[]).length;
 
@@ -370,7 +370,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
         campaignMode: 'REPLAY',
         season: '2018/19',
         settlementPhase: 'ADVANCE',
-        dekadKey: '2019-02-D2',
+        dekadKey: '2019-03-D2',
       });
       const secondStatus = await harness.getReplayStatus(managerToken);
       const secondCount = ((secondStatus.claims ?? []) as unknown[]).length;
@@ -403,7 +403,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
       const claims = (status.claims ?? []) as Array<Record<string, unknown>>;
       const total = claims.reduce((sum, c) => sum + Number(c.netPayableKz ?? c.indemnityKz ?? 0), 0);
       expect(total).toBeLessThanOrEqual(100000);
-      expect(total).toBe(91760);
+      expect(total).toBe(93600);
     });
   });
 
@@ -440,7 +440,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
       const client = await registerClient(harness, {}, managerToken);
       const farm = await createFarm(harness, client.accessToken);
       const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 50000 });
-      expect(Number(quote.totalPremiumKz)).toBe(6450);
+      expect(Number(quote.totalPremiumKz)).toBe(5310);
     });
 
     it('4.4 capitalKz = 100 000 (exact upper bound) succeeds', async () => {
@@ -448,7 +448,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
       const client = await registerClient(harness, {}, managerToken);
       const farm = await createFarm(harness, client.accessToken);
       const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
-      expect(Number(quote.totalPremiumKz)).toBe(12900);
+      expect(Number(quote.totalPremiumKz)).toBe(10620);
     });
 
     it('4.5 negative or >100% subsidyPct rejected with 400/422', async () => {
@@ -861,7 +861,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
       await harness.runReplay(managerToken, { season: '2018/19', speed: 'full' });
       await harness.resetDemo(managerToken);
       const res = await harness.runReplay(managerToken, { season: '2010/11', speed: 'full' });
-      expect(Number(res.accumulatedMm)).toBeCloseTo(724.0, 1);
+      expect(Number(res.accumulatedMm)).toBeCloseTo(707.4, 1);
     });
 
     it('10.5 CLIENT role rejected from POST /demo/replay with 403', async () => {
@@ -1856,7 +1856,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
   // Feature #24: Conflict, Idempotency & Portfolio Cap (RN-36, RN-51, RN-54)
   // =========================================================================
   describe('Tier 2 — Feature #24 Boundaries: Conflicts, Idempotency & Caps', () => {
-    it('24.1 conflict boundary R_dec=330 vs R_conf=285 (delta=25) opens CONFLITO_FONTES (RN-36)', async () => {
+    it('24.1 conflict boundary R_dec=330 vs R_conf=235 (delta=75) opens CONFLITO_FONTES (RN-36)', async () => {
       await harness.resetDemo(managerToken);
       await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
       const client = await registerClient(harness, {}, managerToken);
@@ -1865,7 +1865,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
       const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
 
       await ingestDailyObservations(harness, managerToken, { sourceCode: 'FONTE_COMBINADA_NACIONAL', pixelId: farm.pixelId, startDate: '2026-12-01', dailyValuesMm: buildUniformDailySeries(330.0, 121) });
-      await ingestDailyObservations(harness, managerToken, { sourceCode: 'ERA5_LAND', pixelId: farm.pixelId, startDate: '2026-12-01', dailyValuesMm: buildUniformDailySeries(285.0, 121) });
+      await ingestDailyObservations(harness, managerToken, { sourceCode: 'ERA5_LAND', pixelId: farm.pixelId, startDate: '2026-12-01', dailyValuesMm: buildUniformDailySeries(235.0, 121) });
 
       await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
       const evalRes = await harness.runEvaluation(managerToken, { policyId: policy.id });
@@ -1873,7 +1873,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
       expect(exceptions.some((e) => e.reason === 'CONFLITO_FONTES')).toBe(true);
     });
 
-    it('24.2 non-conflict boundary R_dec=330 vs R_conf=286 (> 285) evaluates 0 Kz without conflict', async () => {
+    it('24.2 non-conflict boundary R_dec=330 vs R_conf=236 (> 235) evaluates 0 Kz without conflict', async () => {
       await harness.resetDemo(managerToken);
       await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
       const client = await registerClient(harness, {}, managerToken);
@@ -1882,7 +1882,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
       const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
 
       await ingestDailyObservations(harness, managerToken, { sourceCode: 'FONTE_COMBINADA_NACIONAL', pixelId: farm.pixelId, startDate: '2026-12-01', dailyValuesMm: buildUniformDailySeries(330.0, 121) });
-      await ingestDailyObservations(harness, managerToken, { sourceCode: 'ERA5_LAND', pixelId: farm.pixelId, startDate: '2026-12-01', dailyValuesMm: buildUniformDailySeries(286.0, 121) });
+      await ingestDailyObservations(harness, managerToken, { sourceCode: 'ERA5_LAND', pixelId: farm.pixelId, startDate: '2026-12-01', dailyValuesMm: buildUniformDailySeries(236.0, 121) });
 
       await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
       const evalRes = await harness.runEvaluation(managerToken, { policyId: policy.id });
@@ -1978,7 +1978,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
       const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
 
       await ingestDailyObservations(harness, managerToken, { sourceCode: 'FONTE_COMBINADA_NACIONAL', pixelId: farm.pixelId, startDate: '2026-12-01', dailyValuesMm: buildUniformDailySeries(330.0, 121) });
-      await ingestDailyObservations(harness, managerToken, { sourceCode: 'ERA5_LAND', pixelId: farm.pixelId, startDate: '2026-12-01', dailyValuesMm: buildUniformDailySeries(280.0, 121) });
+      await ingestDailyObservations(harness, managerToken, { sourceCode: 'ERA5_LAND', pixelId: farm.pixelId, startDate: '2026-12-01', dailyValuesMm: buildUniformDailySeries(220.0, 121) });
       await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
       const evalRes = await harness.runEvaluation(managerToken, { policyId: policy.id });
       const exceptions = (evalRes.exceptions ?? []) as Array<{ id: string }>;

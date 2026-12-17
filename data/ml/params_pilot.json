@@ -1,24 +1,33 @@
 {
-  "generatedAtUtc": "2026-11-20T05:00:00Z",
+  "dataSourcesProvenance": {
+    "chirpsV3Csv": "chirps_v3_pilot_dekads_1981_2025.csv",
+    "chirpsV3CsvSha256": "66d29e817dcc74283ff794be7ccb09a8642e3f8e57f1afb6c1edd75066947821",
+    "era5LandCsv": "era5_land_pilot_monthly_1981_2025.csv",
+    "era5LandCsvSha256": "975b986781d3e4afb4404b2aeb76f7226de6bae4e8e90923ce110133cea350be",
+    "inametNote": "Validação regional INAMET/CHIRPS calculada localmente na zona R6 (Huíla); séries diárias brutas do INAMET omitidas desta cache pública."
+  },
+  "generatedAtUtc": "2026-12-17T07:00:00Z",
   "productA": {
     "bootstrap95Ci": {
       "pureRatePct": [
-        "4.10",
-        "16.85"
+        "2.45",
+        "15.11"
       ],
       "resamples": 10000,
+      "seed": 20261120,
       "triggerFrequencyPct": [
-        "9.09",
-        "29.55"
+        "6.82",
+        "27.27"
       ]
     },
     "climateZones": [
       "R5",
       "R6"
     ],
-    "commercialRatePct": "12.9",
-    "conflictRatePct": "4.55",
-    "conflictToleranceDeltaMm": "25.0",
+    "commercialRatePct": "10.62",
+    "conflictCount": 4,
+    "conflictRatePct": "9.09",
+    "conflictToleranceDeltaMm": "75.0",
     "crop": "Massango",
     "curveMode": "LINEAR",
     "defaultSubsidyPct": "60.0",
@@ -30,31 +39,31 @@
       "Cuanhama"
     ],
     "p95RemainingByDekad": [
-      "640.0",
-      "595.0",
-      "545.0",
-      "475.0",
-      "405.0",
-      "335.0",
-      "265.0",
-      "190.0",
-      "135.0",
-      "105.0",
-      "65.0",
+      "637.0",
+      "624.3",
+      "537.1",
+      "512.6",
+      "461.4",
+      "372.0",
+      "324.6",
+      "261.1",
+      "200.6",
+      "132.0",
+      "75.4",
       "0.0"
     ],
     "productCode": "PROD_A_CUNENE",
     "province": "Cunene",
-    "pureRatePct": "9.92",
+    "pureRatePct": "8.17",
     "quadrants": {
-      "Q1": 7,
-      "Q2": 1,
-      "Q3": 2,
-      "Q4": 34
+      "Q1": 4,
+      "Q2": 3,
+      "Q3": 7,
+      "Q4": 30
     },
     "totalSeasons": 44,
-    "triggerCount": 8,
-    "triggerFrequencyPct": "18.18",
+    "triggerCount": 7,
+    "triggerFrequencyPct": "15.91",
     "triggerTMm": "310.0",
     "uncertaintyBandMaxMm": "341.0",
     "uncertaintyBandMinMm": "279.0",
@@ -65,23 +74,28 @@
     }
   },
   "productB": {
-    "climateZone": "R3",
-    "commercialRatePct": "8.1",
-    "crop": "Feijão / Milho",
+    "climateZone": "R6",
+    "commercialRatePct": "14.77",
+    "crop": "Milho / Feijão",
+    "cultivatedAreaHa": "630857.41",
     "curveMode": "ESCALOES",
     "direction": "EXCESSO",
-    "exitEMm": "800.0",
+    "exitEMm": "900.0",
+    "hub": "Matala / Quipungo",
+    "pixelId": "AO-HUI-01",
     "productCode": "PROD_B_EXCESSO",
-    "province": "Benguela",
-    "pureRatePct": "6.25",
-    "secondaryCandidate": {
-      "climateZone": "R6",
-      "crop": "Milho",
-      "cultivatedAreaHa": "630857.41",
-      "hub": "Matala / Quipungo",
-      "province": "Huíla"
+    "province": "Huíla",
+    "pureRatePct": "11.36",
+    "secondaryCoastalPixel": {
+      "climateZone": "R3",
+      "cultivatedAreaHa": "140076.17",
+      "note": "Real CHIRPS v3.0 littoral Benguela (64-303 mm Dec-Mar) monitored for dry spells; Huíla hosts EXCESSO.",
+      "pixelId": "AO-BGU-01",
+      "province": "Benguela"
     },
-    "triggerTMm": "600.0"
+    "totalSeasons": 44,
+    "triggerCount": 11,
+    "triggerTMm": "750.0"
   },
-  "schemaVersion": "1.0"
+  "schemaVersion": "1.1"
 }

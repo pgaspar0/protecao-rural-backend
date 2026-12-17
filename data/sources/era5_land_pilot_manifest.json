@@ -1,0 +1,21 @@
+{
+  "sourceCode": "ERA5_LAND",
+  "datasetId": "reanalysis-era5-land-monthly-means",
+  "datasetVersion": "era5-land-cds-2026.1",
+  "license": "Copernicus CDS License (ECMWF) — attribution required",
+  "extractedAtUtc": "2026-12-17T06:00:36Z",
+  "zipFile": "67106e3d419719a69d285ceba5aa6fb9.zip",
+  "zipSha256": "8e6bb109cfe3391d7e09cb29491d601ff2ff23639162ce67b8e931bde4b161ab",
+  "ncFile": "data_stream-moda.nc",
+  "ncSha256": "f0cc81c8f1d491856e7d06f5e1ca4184c7f6eebb44d174c37875b81f6ec39145",
+  "csvFile": "era5_land_pilot_monthly_1981_2025.csv",
+  "csvSha256": "975b986781d3e4afb4404b2aeb76f7226de6bae4e8e90923ce110133cea350be",
+  "seasonsRange": "1981/82-2024/25",
+  "seasonsCount": 44,
+  "pixelsCount": 4,
+  "variables": [
+    "PRECIP_MM",
+    "SOIL_MOISTURE"
+  ],
+  "observationsCount": 1408
+}

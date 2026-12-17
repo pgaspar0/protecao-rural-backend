@@ -58,7 +58,7 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
       expect(Number.isInteger(Number(quote.totalPremiumKz))).toBe(true);
     });
 
-    it('1.2 computes exact 2012/13 payout (261.4 mm -> 38 880 Kz) via replay evaluation', async () => {
+    it('1.2 computes exact 2012/13 payout (226.6 mm -> 66 720 Kz) via replay evaluation', async () => {
       await harness.resetDemo(managerToken);
       await harness.setClock(managerToken, { isoDate: '2012-10-15T10:00:00Z', mode: 'SIMULATED' });
       const replayRes = await harness.runReplay(managerToken, { season: '2012/13', speed: 'full' });
@@ -75,7 +75,7 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
       }
     });
 
-    it('1.3 computes exact 2018/19 total payout (195.3 mm -> 91 760 Kz)', async () => {
+    it('1.3 computes exact 2018/19 total payout (193.0 mm -> 93 600 Kz)', async () => {
       await harness.resetDemo(managerToken);
       await harness.runReplay(managerToken, { season: '2018/19', speed: 'full' });
       const status = await harness.getReplayStatus(managerToken);
@@ -156,7 +156,7 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
   // Feature #2: Configurable Curve Engine (evaluateWindow)
   // =========================================================================
   describe('Tier 1 — Feature #02: Configurable Curve Engine (evaluateWindow)', () => {
-    it('2.1 evaluates 2010/11 normal rainfall (724.0 mm) as 0 Kz (SEM_EVENTO)', async () => {
+    it('2.1 evaluates 2010/11 normal rainfall (707.4 mm) as 0 Kz (SEM_EVENTO)', async () => {
       await harness.resetDemo(managerToken);
       await harness.runReplay(managerToken, { season: '2010/11', speed: 'full' });
       const status = await harness.getReplayStatus(managerToken);
@@ -373,7 +373,7 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
       const replayRes = await harness.runReplay(managerToken, {
         season: '2018/19',
         speed: 'decada',
-        dekadKey: '2019-02-D2',
+        dekadKey: '2019-03-D2',
       });
       expect(replayRes.campaignMode).toBe('REPLAY');
       const status = await harness.getReplayStatus(managerToken);
@@ -394,7 +394,7 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
       expect(payments.length).toBeGreaterThan(0);
     });
 
-    it('3.3 deducts paid ADVANCE from FINAL_SETTLEMENT at 31/03 (total 91 760 Kz)', async () => {
+    it('3.3 deducts paid ADVANCE from FINAL_SETTLEMENT at 31/03 (total 93 600 Kz)', async () => {
       await harness.resetDemo(managerToken);
       await harness.runReplay(managerToken, { season: '2018/19', speed: 'full' });
       const status = await harness.getReplayStatus(managerToken);
@@ -467,17 +467,17 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
       expect(Number(quote.commercialRatePct)).toBeGreaterThanOrEqual(Number(quote.pureRatePct));
       expect(Number(quote.finalRatePct)).toBeGreaterThanOrEqual(5);
       expect(Number(quote.finalRatePct)).toBeLessThanOrEqual(20);
-      expect(Number(quote.totalPremiumKz)).toBe(12900);
-      expect(Number(quote.sponsorShareKz)).toBe(7740);
-      expect(Number(quote.farmerShareKz)).toBe(5160);
+      expect(Number(quote.totalPremiumKz)).toBe(10620);
+      expect(Number(quote.sponsorShareKz)).toBe(6372);
+      expect(Number(quote.farmerShareKz)).toBe(4248);
     });
 
-    it('4.2 returns 44-year historical trigger count (8 in 44)', async () => {
+    it('4.2 returns 44-year historical trigger count (7 in 44)', async () => {
       await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
       const client = await registerClient(harness, {}, managerToken);
       const farm = await createFarm(harness, client.accessToken);
       const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
-      expect(quote.historicalTriggerCount).toBe(8);
+      expect(quote.historicalTriggerCount).toBe(7);
       expect(quote.historicalTotalYears).toBe(44);
     });
 
@@ -510,9 +510,9 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
       const client = await registerClient(harness, {}, managerToken);
       const farm = await createFarm(harness, client.accessToken);
       const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 50000 });
-      expect(Number(quote.totalPremiumKz)).toBe(6450);
-      expect(Number(quote.farmerShareKz)).toBe(2580);
-      expect(Number(quote.sponsorShareKz)).toBe(3870);
+      expect(Number(quote.totalPremiumKz)).toBe(5310);
+      expect(Number(quote.farmerShareKz)).toBe(2124);
+      expect(Number(quote.sponsorShareKz)).toBe(3186);
     });
   });
 
@@ -984,22 +984,22 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
   // Feature #10: 44-Year High-Res Series & Dekadal Replay CSVs
   // =========================================================================
   describe('Tier 1 — Feature #10: 44-Year Series & Dekadal Replay CSVs', () => {
-    it('10.1 executes 2010/11 replay yielding ~724.0 mm total and 0 Kz', async () => {
+    it('10.1 executes 2010/11 replay yielding 707.4 mm total and 0 Kz', async () => {
       await harness.resetDemo(managerToken);
       const res = await harness.runReplay(managerToken, { season: '2010/11', speed: 'full' });
-      expect(Number(res.accumulatedMm)).toBeCloseTo(724.0, 1);
+      expect(Number(res.accumulatedMm)).toBeCloseTo(707.4, 1);
     });
 
-    it('10.2 executes 2012/13 replay yielding 261.4 mm total and 38 880 Kz', async () => {
+    it('10.2 executes 2012/13 replay yielding 226.6 mm total and 66 720 Kz', async () => {
       await harness.resetDemo(managerToken);
       const res = await harness.runReplay(managerToken, { season: '2012/13', speed: 'full' });
-      expect(Number(res.accumulatedMm)).toBeCloseTo(261.4, 1);
+      expect(Number(res.accumulatedMm)).toBeCloseTo(226.6, 1);
     });
 
-    it('10.3 executes 2018/19 replay yielding 195.3 mm total and 91 760 Kz', async () => {
+    it('10.3 executes 2018/19 replay yielding 193.0 mm total and 93 600 Kz', async () => {
       await harness.resetDemo(managerToken);
       const res = await harness.runReplay(managerToken, { season: '2018/19', speed: 'full' });
-      expect(Number(res.accumulatedMm)).toBeCloseTo(195.3, 1);
+      expect(Number(res.accumulatedMm)).toBeCloseTo(193.0, 1);
     });
 
     it('10.4 executes 2023/24 El Niño replay cleanly', async () => {
@@ -1645,9 +1645,9 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
       const client = await registerClient(harness, {}, managerToken);
       const farm = await createFarm(harness, client.accessToken);
       const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
-      expect(Number(quote.totalPremiumKz)).toBe(12900);
-      expect(Number(quote.farmerShareKz)).toBe(5160);
-      expect(Number(quote.sponsorShareKz)).toBe(7740);
+      expect(Number(quote.totalPremiumKz)).toBe(10620);
+      expect(Number(quote.farmerShareKz)).toBe(4248);
+      expect(Number(quote.sponsorShareKz)).toBe(6372);
     });
 
     it('21.2 includes trigger T = 310 and exit E = 185 in quote response', async () => {
@@ -1817,7 +1817,7 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
         cacheSha256: string;
       };
       expect(cmpBody.pixelId).toBe('AO-CUN-CUANHAMA-01');
-      expect(cmpBody.primarySourceCode).toBe('FONTE_COMBINADA_NACIONAL');
+      expect(cmpBody.primarySourceCode).toBe('CHIRPS_V3_FINAL');
       expect(cmpBody.confirmationSourceCode).toBe('ERA5_LAND');
       expect(cmpBody.seasonsCompared).toBe(44);
       expect(cmpBody.cacheSha256).toMatch(/^[a-f0-9]{64}$/);
@@ -2013,7 +2013,7 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
       const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
       const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
 
-      // Decision 330 mm (above T=310) vs Confirmation 280 mm (below T - delta=285) -> RN-36 conflict
+      // Decision 330 mm (above T=310) vs Confirmation 220 mm (below T - delta=235) -> RN-36 conflict
       await ingestDailyObservations(harness, managerToken, {
         sourceCode: 'FONTE_COMBINADA_NACIONAL',
         pixelId: farm.pixelId,
@@ -2024,7 +2024,7 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
         sourceCode: 'ERA5_LAND',
         pixelId: farm.pixelId,
         startDate: '2026-12-01',
-        dailyValuesMm: buildUniformDailySeries(280.0, 121),
+        dailyValuesMm: buildUniformDailySeries(220.0, 121),
       });
 
       await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });

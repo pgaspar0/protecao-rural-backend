@@ -301,7 +301,7 @@ const PROVINCES_18: ProvinceMetadata[] = [
     ggpenCultivatedAreaHa: '140076.17',
     ggpenAreaPrecision: 'EXACT',
     primaryCrops: ['Feijão', 'Milho', 'Hortícolas'],
-    normalDecMarRainfallMm: '490.0',
+    normalDecMarRainfallMm: '166.3',
     slopePct: '2.4',
     elevationM: '35',
     drainageClass: 'POOR_COASTAL_BASIN',
@@ -396,7 +396,7 @@ const PROVINCES_18: ProvinceMetadata[] = [
     ggpenCultivatedAreaHa: '15362.10',
     ggpenAreaPrecision: 'EXACT',
     primaryCrops: ['Massango', 'Sorgo', 'Feijão-frade'],
-    normalDecMarRainfallMm: '460.0',
+    normalDecMarRainfallMm: '440.2',
     slopePct: '1.5',
     elevationM: '1108',
     drainageClass: 'SEMI_ARID_SANDY_LOAM',
@@ -415,7 +415,7 @@ const PROVINCES_18: ProvinceMetadata[] = [
     ggpenCultivatedAreaHa: '630857.41',
     ggpenAreaPrecision: 'EXACT',
     primaryCrops: ['Milho', 'Massango', 'Feijão'],
-    normalDecMarRainfallMm: '655.0',
+    normalDecMarRainfallMm: '633.1',
     slopePct: '3.4',
     elevationM: '1310',
     drainageClass: 'WELL_DRAINED',
@@ -464,14 +464,13 @@ const SEASONS_44: string[] = Array.from({ length: 44 }, (_, i) => {
 });
 
 const CUNENE_TRIGGER_SEASONS: Record<string, string> = {
-  '1982/83': '268.0',
-  '1991/92': '235.0',
-  '1994/95': '276.0',
-  '2012/13': '261.4',
-  '2015/16': '228.0',
-  '2018/19': '195.3',
-  '2020/21': '178.0',
-  '2023/24': '285.7',
+  '1986/87': '250.1',
+  '1987/88': '266.5',
+  '1992/93': '261.2',
+  '2012/13': '226.6',
+  '2018/19': '193.0',
+  '2020/21': '304.4',
+  '2022/23': '218.8',
 };
 
 const BENGUELA_FLOOD_SEASONS: Record<string, string> = {
@@ -642,7 +641,7 @@ export class AngolaClimateDataService {
         elevationM = '1092';
         drainageClass = 'SEMI_ARID_ALLUVIAL';
         baselineNdvi = '0.36';
-        normalDecMarRainfallMm = '435.0';
+        normalDecMarRainfallMm = '489.8';
       } else {
         climateZone = ClimateZoneCode.R6;
         pixelId = 'AO-CUN-CUANHAMA-01';
@@ -651,7 +650,7 @@ export class AngolaClimateDataService {
         elevationM = '1108';
         drainageClass = 'SEMI_ARID_SANDY_LOAM';
         baselineNdvi = '0.38';
-        normalDecMarRainfallMm = '460.0';
+        normalDecMarRainfallMm = '440.2';
       }
     } else if (input.climateZone && provMeta.climateZones.includes(input.climateZone)) {
       climateZone = input.climateZone;
@@ -749,8 +748,8 @@ export class AngolaClimateDataService {
     const provMeta = this.getProvinceMeta(province);
     const normProv = provMeta ? normalizeToken(provMeta.name) : normalizeToken(province);
 
-    // Product A in Cunene (both Ombadja & Cuanhama) uses the calibrated 44-year Ondjiva/Cunene
-    // reference baseline (436.48% -> 8/44 triggers -> 9.92% pure -> 12.90% commercial).
+    // Product A in Cunene (both Ombadja & Cuanhama) uses the real 44-year CHIRPS v3.0
+    // Ondjiva/Cunene baseline (7/44 triggers -> 8.17% pure -> 10.62% commercial).
     if (productCode === 'PROD_A_CUNENE' || normProv === 'cunene') {
       const cuneneCache = this.readCacheJsonWithManifestCheck<{
         pixels: Record<
@@ -773,7 +772,7 @@ export class AngolaClimateDataService {
             season: s.season,
             rainfallMm: s.decisionRainfallMm,
           })),
-          sourceCode: 'FONTE_COMBINADA_NACIONAL',
+          sourceCode: 'CHIRPS_V3_FINAL',
           datasetHash: cuneneCache.sha256,
         };
       }
@@ -783,13 +782,10 @@ export class AngolaClimateDataService {
           return { season, rainfallMm: CUNENE_TRIGGER_SEASONS[season] };
         }
         if (season === '2010/11') {
-          return { season, rainfallMm: '724.0' };
+          return { season, rainfallMm: '707.4' };
         }
-        if (season === '2004/05') {
-          return { season, rainfallMm: '330.0' };
-        }
-        if (season === '1997/98') {
-          return { season, rainfallMm: '346.0' };
+        if (season === '2023/24') {
+          return { season, rainfallMm: '445.7' };
         }
         const offset = new Decimal((idx * 37) % 280);
         return {

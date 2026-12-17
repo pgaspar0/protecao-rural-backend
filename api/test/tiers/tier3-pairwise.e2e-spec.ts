@@ -297,7 +297,7 @@ describe('Tier 3 — Pairwise Combinatorial E2E Testing (>= 30 combinations)', (
       const p = await acceptAndPayPolicy(harness, c.accessToken, q.id);
 
       await ingestDailyObservations(harness, managerToken, { sourceCode: 'FONTE_COMBINADA_NACIONAL', pixelId: f.pixelId, startDate: '2026-12-01', dailyValuesMm: buildUniformDailySeries(330.0, 121) });
-      await ingestDailyObservations(harness, managerToken, { sourceCode: 'ERA5_LAND', pixelId: f.pixelId, startDate: '2026-12-01', dailyValuesMm: buildUniformDailySeries(280.0, 121) });
+      await ingestDailyObservations(harness, managerToken, { sourceCode: 'ERA5_LAND', pixelId: f.pixelId, startDate: '2026-12-01', dailyValuesMm: buildUniformDailySeries(220.0, 121) });
 
       await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
       const evalRes = await harness.runEvaluation(managerToken, { policyId: p.id });
@@ -324,7 +324,7 @@ describe('Tier 3 — Pairwise Combinatorial E2E Testing (>= 30 combinations)', (
       const p = await acceptAndPayPolicy(harness, c.accessToken, q.id);
 
       await ingestDailyObservations(harness, managerToken, { sourceCode: 'FONTE_COMBINADA_NACIONAL', pixelId: f.pixelId, startDate: '2026-12-01', dailyValuesMm: buildUniformDailySeries(330.0, 121) });
-      await ingestDailyObservations(harness, managerToken, { sourceCode: 'ERA5_LAND', pixelId: f.pixelId, startDate: '2026-12-01', dailyValuesMm: buildUniformDailySeries(280.0, 121) });
+      await ingestDailyObservations(harness, managerToken, { sourceCode: 'ERA5_LAND', pixelId: f.pixelId, startDate: '2026-12-01', dailyValuesMm: buildUniformDailySeries(220.0, 121) });
 
       await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
       const evalRes = await harness.runEvaluation(managerToken, { policyId: p.id });

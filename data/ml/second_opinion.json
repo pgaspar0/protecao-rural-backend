@@ -6,7 +6,7 @@
     "totalIndicators": 6
   },
   "exceptionReason": "SEGUNDA_OPINIAO",
-  "generatedAtUtc": "2026-11-20T05:00:00Z",
+  "generatedAtUtc": "2026-12-17T07:00:00Z",
   "indicators": [
     {
       "id": "GGPEN_NDVI",
@@ -20,7 +20,7 @@
       "id": "SPI_3",
       "name": "Standardized Precipitation Index (3-month, WMO-No. 1090)",
       "operator": "<=",
-      "source": "INAMET_CHIRPS",
+      "source": "CHIRPS_V3_FINAL",
       "threshold": "-1.0",
       "unit": "z-score"
     },
@@ -58,13 +58,14 @@
     }
   ],
   "leaveOneSeasonOutValidation": {
-    "falseNegativesCaught": 2,
-    "falsePositivesFlagged": 1,
-    "precision": "0.88",
-    "recall": "0.78",
-    "seasonsEvaluated": 44
+    "falseNegativesMissed": 3,
+    "falsePositivesFlagged": 3,
+    "precision": "0.73",
+    "recall": "0.73",
+    "seasonsEvaluated": 44,
+    "truePositives": 8
   },
-  "modelVersion": "second-opinion-v1.0",
+  "modelVersion": "second-opinion-v1.1-real",
   "ndviScaleSource": "GGPEN TECH-AGRO FINALISSIMO V1 (Slide 15)",
   "ndviTiers": [
     {

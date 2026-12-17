@@ -1,40 +1,72 @@
 # 04 — Dados, Calibração e Comparação de Fontes
 
 **Entregável Oficial:** *"Resultados da comparação entre a fonte principal e pelo menos uma fonte de confirmação"*  
-**Hackathon NOSSA Seguros · Protecção Rural · 3.ª Edição** · Versão 1.0 (20/11/2026)
+**Hackathon NOSSA Seguros · Protecção Rural · 3.ª Edição** · Versão 2.0 (17/12/2026 — Dados Reais CHIRPS v3.0 + ERA5-Land + Validação Regional INAMET)
 
 ---
 
-## 1. Desenho do Índice e Escolha da Janela Única (Dez–Mar)
+## 1. Desenho do Índice, Dados Reais Verificáveis e Calibração (Dez–Mar)
 
-Na transição de `v0.1` para `v0.2`:
-- **Remoção do tecto de 50 mm/década:** Evitou a distorção estatística que inflacionava artificialmente a frequência de pagamento face às normais sem tecto.
-- **Janela única (`01/12 a 31/03`) vs. 3 fases:** Alinhada com o período crítico vegetativo e de floração/enchimento de grão do massango no Cunene, e com a evidência da literatura (*Almeida, Zhu & Coelho, 2025*) de que produtos de satélite em Angola têm maior fiabilidade acumulados na janela sazonal do que em janelas curtas ou diárias.
-- **Parâmetros provisórios do Produto A (Ondjiva, CHIRPS 1981/82–2024/25, 44 épocas):**
-  - Activação `T = 310,0 mm` · Saída `E = 185,0 mm` · Curva `LINEAR` · Pagamento em `8 de 44 épocas (18,2%)`.
-  - **Bootstrap (10 000 reamostragens):** Como 8 eventos em 44 anos é uma amostra reduzida, os relatórios do gestor (`G2`/`G10`) apresentam sempre o intervalo de confiança de 95% da frequência e da taxa pura, evitando falsa precisão actuarial.
+Na transição para dados observacionais reais (`1981/82–2024/25`, 44 épocas):
+- **Remoção do tecto de 50 mm/década e Janela Única (`01/12 a 31/03`):** Alinhada com o período crítico vegetativo e de floração/enchimento de grão do massango no Cunene, e com a evidência da literatura (*Almeida, Zhu & Coelho, 2025*) de que produtos de satélite em Angola têm maior fiabilidade acumulados na janela sazonal.
+- **Origens reais verificáveis por SHA-256 (`data/sources/`):**
+  - **CHIRPS v3.0 (`CHIRPS_V3_FINAL`):** `528` décadas oficiais UCSB (`1981–2025`, `data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/`), extraídas para `data/sources/chirps_v3_pilot_dekads_1981_2025.csv` (`SHA-256: 66d29e817dcc74283ff794be7ccb09a8642e3f8e57f1afb6c1edd75066947821`).
+  - **Copernicus / ECMWF ERA5-Land (`ERA5_LAND`):** `reanalysis-era5-land-monthly-means` (`180` meses `1981–2025`, precipitação `tp` e humidade do solo `swvl1`, `data_stream-moda.nc` `SHA-256: f0cc81c8f1d491856e7d06f5e1ca4184c7f6eebb44d174c37875b81f6ec39145`), extraído para `data/sources/era5_land_pilot_monthly_1981_2025.csv` (`SHA-256: 975b986781d3e4afb4404b2aeb76f7226de6bae4e8e90923ce110133cea350be`).
+- **Parâmetros reais do Produto A (Ondjiva `AO-CUN-CUANHAMA-01`, CHIRPS v3.0 `1981/82–2024/25`, 44 épocas):**
+  - Média sazonal Dez–Mar de 44 anos: **`440,2 mm`** (Ombadja `AO-CUN-OMBADJA-01`: **`489,8 mm`**).
+  - Activação `T = 310,0 mm` · Saída `E = 185,0 mm` · Curva `LINEAR` · Pagamento em **`7 de 44 épocas (15,91%)`**: `1986/87` (`250,1 mm`), `1987/88` (`266,5 mm`), `1992/93` (`261,2 mm`), `2012/13` (`226,6 mm` → `66,72%`), `2018/19` (`193,0 mm` → `93,60%`), `2020/21` (`304,4 mm` → `4,48%`) e `2022/23` (`218,8 mm` → `72,96%`).
+  - **Bootstrap real (`10 000` reamostragens determinísticas, `seed = 20261120`):**
+    - Intervalo de confiança 95% da frequência de pagamento: **`[6,82%, 27,27%]`**.
+    - Intervalo de confiança 95% da taxa pura: **`[2,45%, 15,11%]`**.
 
 ---
 
-## 2. Hierarquia e Comparação de Fontes (`RN-35`, `RN-36`, `DA-17`)
+## 2. Hierarquia, Comparação de Fontes e Mapeamento de Quantis (`RN-35`, `RN-36`)
 
 Seguindo o **Modelo de Fontes Recomendado** pelo INAMET, GGPEN e NOSSA Seguros:
 
 | Camada / Papel | Fonte | Resolução & Série | Função no Sistema |
 |---|---|---|---|
-| **Âncora Terrestre** | Estações INAMET | Pontual · Diária `1990–2025` | Referência nacional prioritária; calibração de viés do satélite e validação oficial. |
-| **Fonte de Decisão (`FONTE_COMBINADA_NACIONAL`)** | Estação INAMET (`≤ 15 km` e `≥ 90%` válidos) ou CHIRPS v3 corrigido por viés regional | `~5,5 km` (`0.05°`) · `1981–presente` | Decisão do gatilho paramétrico `R`. Usa **CHIRPS v3** (visto que o CHIRPS v2 termina após Dez/2026). |
-| **Confirmação Independente** | Copernicus / ECMWF **ERA5-Land** (reanálise) + IMERG | `~9 km` (`0.1°`) · `1950–presente` | Confirmação física **não baseada em infravermelho** (evita erro correlacionado entre CHIRPS, ARC2 e TAMSAT). |
-| **Evidência & Risco de Base** | **GGPEN Tech-Agro** + Sentinel-2 / Landsat / MODIS + SRTM | `10 m – 250 m` | Validação de área cultivada/cultura (`RN-02`/`03`/`06`), perfil de risco do campo (`RN-94`) e Segunda Opinião (`RN-85`). |
+| **Âncora Terrestre** | Estações INAMET | Pontual · Diária `1991–2025` | Referência nacional prioritária; validação regional de viés do satélite (sem exposição de séries brutas). |
+| **Fonte de Decisão** | `FONTE_COMBINADA_NACIONAL` (se estação INAMET `≤ 15 km` e `≥ 90%`) ou **CHIRPS v3.0** | `~5,5 km` (`0.05°`) · `1981–2025` | Decisão do gatilho paramétrico `R`. Usa **CHIRPS v3** (visto que o CHIRPS v2 termina após Dez/2026). |
+| **Confirmação Independente** | Copernicus / ECMWF **ERA5-Land** (reanálise) | `~9 km` (`0.1°`) · `1981–2025` | Confirmação física **não baseada em infravermelho** (`tp` + humidade do solo `swvl1`). |
+| **Evidência & Risco de Base** | **GGPEN Tech-Agro** + Sentinel-2 / SRTM | `10 m – 250 m` | Validação de área/cultura (`RN-02`/`03`/`06`), perfil de risco do campo (`RN-94`) e Segunda Opinião (`RN-85`). |
 
-### Calibração da Tolerância de Conflito `δ` (`RN-36`)
-Antes de verificar conflitos, a série de confirmação (`ERA5-Land`) sofre **mapeamento de quantis (QM)** para a climatologia da fonte de decisão (`CHIRPS v3`/INAMET), removendo o viés sistemático entre ponto/grelha e reanálise. Só ocorre `CONFLITO_FONTES` quando a confirmação corrigida cruza o limiar `T` além da margem `δ`, calibrada nos dados históricos para manter a taxa de escalamento manual ao Operador `≤ 10%` das avaliações.
+### Resultados Reais da Comparação CHIRPS v3.0 vs. ERA5-Land (`44` épocas)
+
+| Píxel | Zona | Média CHIRPS v3 | Média ERA5 bruto | Correlação (`r`) | Observação |
+|---|---|---:|---:|---:|---|
+| **`AO-CUN-CUANHAMA-01` (Ondjiva)** | `R6` | `440,2 mm` | `497,7 mm` | `0,688` | ERA5 apresenta viés húmido (`+57,5 mm`) removido por **QM**. |
+| **`AO-CUN-OMBADJA-01` (Ombadja)** | `R5` | `489,8 mm` | `470,1 mm` | `0,732` | Forte concordância nas secas (`2018/19`: `215,5` vs `257,9 mm`). |
+| **`AO-HUI-01` (Huíla · Matala/Quipungo)** | `R6` | `633,1 mm` | `649,1 mm` | `0,772` | Série ideal para o **Produto B (`EXCESSO`)**, até `925,1 mm`. |
+| **`AO-BGU-01` (Benguela litoral)** | `R3` | `166,3 mm` | `219,2 mm` | `0,440` | Litoral semi-árido (`64,5–303,6 mm` Dez–Mar); impróprio para cheia `≥ 600 mm`. |
+
+### Calibração Empírica de `δ` (`RN-36`) e Caso Real `2023/24`
+- Antes de testar conflitos, o ERA5-Land sofre **mapeamento de quantis empírico (QM)** em `Decimal` para a distribuição do CHIRPS v3.0, removendo o viés sistemático de `+57,5 mm` em Ondjiva.
+- Com a tolerância calibrada em **`δ = 75,0 mm`**, registam-se **`4` conflitos em `44` épocas (`9,09% ≤ 10%`)**.
+- **Estudo de Caso Real (`2023/24`, El Niño):** O CHIRPS v3.0 mediu `445,7 mm` em Ondjiva (não activaria sozinho), enquanto o ERA5-Land registou apenas `180,4 mm` (`193,0 mm` após QM) e humidade do solo `swvl1` em stress (`z = -1,22`). O sistema sinaliza automaticamente **`CONFLITO_FONTES` (`RN-36`)** para revisão humana, protegendo o agricultor contra falso negativo.
+- **4 Quadrantes Reais (Ondjiva, `44` épocas):** `Q1 = 4` (acerto seca), `Q2 = 3` (pagamento sem stress ERA5), `Q3 = 7` (stress sem activação CHIRPS), `Q4 = 30` (acerto normal).
 
 ---
 
-## 3. Cobertura Nacional: 7 Zonas Climáticas do INAMET & 18 Províncias (GGPEN)
+## 3. Validação Regional Real: Estações INAMET vs. CHIRPS v3.0 (Zona `R6` — Huíla, `1991/92–2024/25`)
 
-Para suportar a criação de produtos em qualquer região de Angola no Estúdio de Produto (`G3`) sem limitar ao Cunene:
+Calculada localmente sobre as `6` séries diárias reais da Huíla cedidas pelo INAMET para este desafio (`data/ml/inamet_regional_validation.json` — apenas métricas agregadas, zero séries diárias exportadas):
+
+| Estação INAMET (Huíla · `R6`) | Distância a `AO-HUI-01` | Épocas | Média INAMET | Média CHIRPS (`AO-HUI-01`) | Viés (`CHIRPS−INAMET`) | Correlação (`r`) |
+|---|---|---:|---:|---:|---:|---:|
+| **Quipindo (Estação Virtual)** | `54,0 km` | `34` | `635,4 mm` | `643,0 mm` | `+7,5 mm` | **`0,868`** |
+| **Libongue (Estação Virtual)** | `64,0 km` | `34` | `685,7 mm` | `643,0 mm` | `-42,7 mm` | **`0,873`** |
+| **Dongo (Estação Virtual)** | `77,3 km` | `34` | `697,4 mm` | `643,0 mm` | `-54,5 mm` | **`0,827`** |
+| **Caconda (Estação Virtual)** | `111,8 km` | `34` | `725,7 mm` | `643,0 mm` | `-82,7 mm` | **`0,868`** |
+| **Chipindo (Estação Virtual)** | `130,8 km` | `34` | `734,5 mm` | `643,0 mm` | `-91,5 mm` | **`0,812`** |
+| **MAPUNDA (Estação Física)** | `171,0 km` | `34` | `544,2 mm` | `643,0 mm` | `+98,7 mm` | **`0,804`** |
+
+*(A forte correlação `r = 0,80–0,87` na mesma zona climática `R6` valida a fiabilidade do CHIRPS v3.0 para capturar a variabilidade interanual das secas e cheias no sul-centro de Angola.)*
+
+---
+
+## 4. Cobertura Nacional: 7 Zonas Climáticas do INAMET & 18 Províncias (GGPEN)
 
 | Zona INAMET (`de Sousa Afonso et al., 2025`) | Início / Fim Típico da Época Chuvosa | Províncias Cobertas | Área Média Mapeada GGPEN (2018–2021) |
 |---|---|---|---|
@@ -43,16 +75,21 @@ Para suportar a criação de produtos em qualquer região de Angola no Estúdio 
 | **R3 Central West** | 9/Set – 18/Mai | Cuanza Sul, Benguela, Huambo | Benguela `140 076 ha` · Huambo `204 782 ha` |
 | **R4 Central East** | 29/Ago – 16/May | Bié, Moxico | Bié `65 635 ha` · Moxico `93 556 ha` |
 | **R5 Southwest** | 7/Out – 9/Mai | Namibe, Cunene (Ombadja) | Namibe `6 793 ha` · Cunene `15 362 ha` |
-| **R6 South Central** | 16/Set – 13/Mai | Huíla, Cunene (Cuanhama) | **Huíla `630 857 ha`** (Produto B candidato) |
+| **R6 South Central** | 16/Set – 13/Mai | Huíla, Cunene (Cuanhama) | **Huíla `630 857 ha` (Produto B)** |
 | **R7 Southeast** | 20/Set – 12/Mai | Cuando Cubango | Cuando Cubango `56 123 ha` |
 
 ---
 
-## 4. Decomposição da Tarifa Provisória (`12,9%` — Produto A) e Stress da Carteira
+## 5. Tarifas Reais: Produto A (Cunene) e Produto B (Huíla)
 
-| Componente (`C = 100 000 Kz`) | Sem Subsídio | Com Subsídio (`60%` Patrocinador) | Nota Actuarial |
+### Produto A — Seca · Massango · Cunene (`C = 100 000 Kz`, `T = 310 mm`, `E = 185 mm`)
+| Componente | Sem Subsídio | Com Subsídio (`60%` Patrocinador) | Nota Actuarial |
 |---|---|---|---|
-| Taxa Pura Histórica (`burning cost`, 44 anos) | `~9,92%` (`9 920 Kz`) | `~9,92%` | Inclui secas severas (`2012/13`, `2015/16`, `2018/19`, `2020/21`, `2023/24`) |
-| Carregamento (`+30%` despesas, margem, resseguro) | `+2,98%` (`2 980 Kz`) | `+2,98%` | Explícito em `RN-62` |
-| **Prémio Comercial Final** | **`12 900 Kz` (`12,9%`)** | **Agricultor: `5 160 Kz` · Patrocinador: `7 740 Kz`** | Abaixo da mediana Dalberg (`26 100 Kz/ano`) |
-| Pior Ano Histórico (`1981–2025`) | Sinistralidade > `700%` sem resseguro | Idem | Exige camada de resseguro *Stop-Loss* visível no painel `G10` (`RN-63`) |
+| Taxa Pura Histórica (`burning cost`, 44 anos reais) | **`8,17%`** (`8 170 Kz`) | `8,17%` | `7` activações em `44` anos (`15,91%`) |
+| Carregamento (`+30%` despesas, margem, resseguro) | `+2,45%` (`2 450 Kz`) | `+2,45%` | Explícito em `RN-62` |
+| **Prémio Comercial Final** | **`10 620 Kz` (`10,62%`)** | **Agricultor: `4 248 Kz` · Patrocinador: `6 372 Kz`** | Abaixo da mediana Dalberg (`26 100 Kz/ano`) |
+| Pior Ano Real (`2018/19`, `193,0 mm`) | `93 600 Kz` (`93,60%`, sinistralidade `881%`) | Idem | Exige camada de resseguro *Stop-Loss* em `G10` (`RN-63`) |
+
+### Produto B — Excesso de Chuva · Milho e Feijão · Huíla (`AO-HUI-01`, `R6`, `ESCALOES`)
+- **Porquê Huíla em vez do litoral de Benguela:** nos dados reais do CHIRPS v3.0, o píxel costeiro de Benguela (`AO-BGU-01`) regista apenas `64,5–303,6 mm` em Dez–Mar, enquanto a **Huíla (`AO-HUI-01`, `630 857 ha` cultivados no GGPEN)** atinge `346,1–925,1 mm`.
+- **Escala calibrada nos dados reais (`11/44` activações):** `750 mm` (`25%`) · `825 mm` (`50%`) · `900 mm` (`100%`) → **Taxa pura `11,36%`** → **Tarifa comercial `14,77%`**.

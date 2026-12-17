@@ -1,0 +1,4242 @@
+{
+  "scope": "pilot",
+  "sourceCode": "CHIRPS_V3_FINAL",
+  "datasetVersion": "v3.0-2026",
+  "sourceUrlBase": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs",
+  "license": "Public Domain / CC BY 4.0 — UCSB Climate Hazards Center (CHIRPS v3.0)",
+  "fetchedAtUtc": "2026-12-16T21:50:35Z",
+  "seasonsRange": "1981/82-2024/25",
+  "seasonsCount": 44,
+  "dekadsCount": 528,
+  "pixelsCount": 4,
+  "observationsCount": 2112,
+  "csvFile": "chirps_v3_pilot_dekads_1981_2025.csv",
+  "csvSha256": "66d29e817dcc74283ff794be7ccb09a8642e3f8e57f1afb6c1edd75066947821",
+  "neighborFallbackPixels": {},
+  "remoteFiles": [
+    {
+      "filename": "chirps-v3.0.1981.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1981.12.1.tif",
+      "observedDate": "1981-12-10",
+      "etag": null,
+      "lastModified": null,
+      "contentLength": "178"
+    },
+    {
+      "filename": "chirps-v3.0.1981.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1981.12.2.tif",
+      "observedDate": "1981-12-20",
+      "etag": null,
+      "lastModified": null,
+      "contentLength": "178"
+    },
+    {
+      "filename": "chirps-v3.0.1981.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1981.12.3.tif",
+      "observedDate": "1981-12-31",
+      "etag": "\"678aa8da-415e3c\"",
+      "lastModified": "Fri, 17 Jan 2025 19:00:42 GMT",
+      "contentLength": "4283964"
+    },
+    {
+      "filename": "chirps-v3.0.1982.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1982.01.1.tif",
+      "observedDate": "1982-01-10",
+      "etag": "\"678aa8db-44256c\"",
+      "lastModified": "Fri, 17 Jan 2025 19:00:43 GMT",
+      "contentLength": "4466028"
+    },
+    {
+      "filename": "chirps-v3.0.1982.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1982.01.2.tif",
+      "observedDate": "1982-01-20",
+      "etag": null,
+      "lastModified": null,
+      "contentLength": "178"
+    },
+    {
+      "filename": "chirps-v3.0.1982.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1982.01.3.tif",
+      "observedDate": "1982-01-31",
+      "etag": "\"678aa8dc-48a2d0\"",
+      "lastModified": "Fri, 17 Jan 2025 19:00:44 GMT",
+      "contentLength": "4760272"
+    },
+    {
+      "filename": "chirps-v3.0.1982.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1982.02.1.tif",
+      "observedDate": "1982-02-10",
+      "etag": "\"678aa8dd-448302\"",
+      "lastModified": "Fri, 17 Jan 2025 19:00:45 GMT",
+      "contentLength": "4489986"
+    },
+    {
+      "filename": "chirps-v3.0.1982.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1982.02.2.tif",
+      "observedDate": "1982-02-20",
+      "etag": "\"678aa8de-487c3e\"",
+      "lastModified": "Fri, 17 Jan 2025 19:00:46 GMT",
+      "contentLength": "4750398"
+    },
+    {
+      "filename": "chirps-v3.0.1982.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1982.02.3.tif",
+      "observedDate": "1982-02-28",
+      "etag": "\"678aa8de-4b68de\"",
+      "lastModified": "Fri, 17 Jan 2025 19:00:46 GMT",
+      "contentLength": "4942046"
+    },
+    {
+      "filename": "chirps-v3.0.1982.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1982.03.1.tif",
+      "observedDate": "1982-03-10",
+      "etag": "\"678aa8df-480462\"",
+      "lastModified": "Fri, 17 Jan 2025 19:00:47 GMT",
+      "contentLength": "4719714"
+    },
+    {
+      "filename": "chirps-v3.0.1982.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1982.03.2.tif",
+      "observedDate": "1982-03-20",
+      "etag": "\"678aa8e0-52238e\"",
+      "lastModified": "Fri, 17 Jan 2025 19:00:48 GMT",
+      "contentLength": "5383054"
+    },
+    {
+      "filename": "chirps-v3.0.1982.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1982.03.3.tif",
+      "observedDate": "1982-03-31",
+      "etag": "\"678aa8e1-565abe\"",
+      "lastModified": "Fri, 17 Jan 2025 19:00:49 GMT",
+      "contentLength": "5659326"
+    },
+    {
+      "filename": "chirps-v3.0.1982.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1982.12.1.tif",
+      "observedDate": "1982-12-10",
+      "etag": "\"678aa8f2-38c058\"",
+      "lastModified": "Fri, 17 Jan 2025 19:01:06 GMT",
+      "contentLength": "3719256"
+    },
+    {
+      "filename": "chirps-v3.0.1982.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1982.12.2.tif",
+      "observedDate": "1982-12-20",
+      "etag": "\"678aa8f3-423310\"",
+      "lastModified": "Fri, 17 Jan 2025 19:01:07 GMT",
+      "contentLength": "4338448"
+    },
+    {
+      "filename": "chirps-v3.0.1982.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1982.12.3.tif",
+      "observedDate": "1982-12-31",
+      "etag": null,
+      "lastModified": null,
+      "contentLength": "178"
+    },
+    {
+      "filename": "chirps-v3.0.1983.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1983.01.1.tif",
+      "observedDate": "1983-01-10",
+      "etag": "\"678aa8f4-3f70c0\"",
+      "lastModified": "Fri, 17 Jan 2025 19:01:08 GMT",
+      "contentLength": "4157632"
+    },
+    {
+      "filename": "chirps-v3.0.1983.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1983.01.2.tif",
+      "observedDate": "1983-01-20",
+      "etag": "\"678aa8f5-2fbb94\"",
+      "lastModified": "Fri, 17 Jan 2025 19:01:09 GMT",
+      "contentLength": "3128212"
+    },
+    {
+      "filename": "chirps-v3.0.1983.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1983.01.3.tif",
+      "observedDate": "1983-01-31",
+      "etag": "\"678aa8f6-3ff66e\"",
+      "lastModified": "Fri, 17 Jan 2025 19:01:10 GMT",
+      "contentLength": "4191854"
+    },
+    {
+      "filename": "chirps-v3.0.1983.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1983.02.1.tif",
+      "observedDate": "1983-02-10",
+      "etag": "\"678aa8f6-2eed62\"",
+      "lastModified": "Fri, 17 Jan 2025 19:01:10 GMT",
+      "contentLength": "3075426"
+    },
+    {
+      "filename": "chirps-v3.0.1983.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1983.02.2.tif",
+      "observedDate": "1983-02-20",
+      "etag": "\"678aa8f7-452f5a\"",
+      "lastModified": "Fri, 17 Jan 2025 19:01:11 GMT",
+      "contentLength": "4534106"
+    },
+    {
+      "filename": "chirps-v3.0.1983.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1983.02.3.tif",
+      "observedDate": "1983-02-28",
+      "etag": "\"678aa8f7-2c8e1e\"",
+      "lastModified": "Fri, 17 Jan 2025 19:01:11 GMT",
+      "contentLength": "2919966"
+    },
+    {
+      "filename": "chirps-v3.0.1983.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1983.03.1.tif",
+      "observedDate": "1983-03-10",
+      "etag": "\"678aa8f8-4ad14a\"",
+      "lastModified": "Fri, 17 Jan 2025 19:01:12 GMT",
+      "contentLength": "4903242"
+    },
+    {
+      "filename": "chirps-v3.0.1983.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1983.03.2.tif",
+      "observedDate": "1983-03-20",
+      "etag": "\"678aa8f9-42a436\"",
+      "lastModified": "Fri, 17 Jan 2025 19:01:13 GMT",
+      "contentLength": "4367414"
+    },
+    {
+      "filename": "chirps-v3.0.1983.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1983.03.3.tif",
+      "observedDate": "1983-03-31",
+      "etag": "\"678aa8fa-47a128\"",
+      "lastModified": "Fri, 17 Jan 2025 19:01:14 GMT",
+      "contentLength": "4694312"
+    },
+    {
+      "filename": "chirps-v3.0.1983.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1983.12.1.tif",
+      "observedDate": "1983-12-10",
+      "etag": "\"678aa90c-4079f6\"",
+      "lastModified": "Fri, 17 Jan 2025 19:01:32 GMT",
+      "contentLength": "4225526"
+    },
+    {
+      "filename": "chirps-v3.0.1983.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1983.12.2.tif",
+      "observedDate": "1983-12-20",
+      "etag": "\"678aa90d-359c36\"",
+      "lastModified": "Fri, 17 Jan 2025 19:01:33 GMT",
+      "contentLength": "3513398"
+    },
+    {
+      "filename": "chirps-v3.0.1983.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1983.12.3.tif",
+      "observedDate": "1983-12-31",
+      "etag": "\"678aa90d-3353e8\"",
+      "lastModified": "Fri, 17 Jan 2025 19:01:33 GMT",
+      "contentLength": "3363816"
+    },
+    {
+      "filename": "chirps-v3.0.1984.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1984.01.1.tif",
+      "observedDate": "1984-01-10",
+      "etag": "\"678aa90e-3200e0\"",
+      "lastModified": "Fri, 17 Jan 2025 19:01:34 GMT",
+      "contentLength": "3277024"
+    },
+    {
+      "filename": "chirps-v3.0.1984.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1984.01.2.tif",
+      "observedDate": "1984-01-20",
+      "etag": "\"678aa90f-2c3f44\"",
+      "lastModified": "Fri, 17 Jan 2025 19:01:35 GMT",
+      "contentLength": "2899780"
+    },
+    {
+      "filename": "chirps-v3.0.1984.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1984.01.3.tif",
+      "observedDate": "1984-01-31",
+      "etag": "\"678aa90f-313802\"",
+      "lastModified": "Fri, 17 Jan 2025 19:01:35 GMT",
+      "contentLength": "3225602"
+    },
+    {
+      "filename": "chirps-v3.0.1984.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1984.02.1.tif",
+      "observedDate": "1984-02-10",
+      "etag": "\"678aa910-5985d6\"",
+      "lastModified": "Fri, 17 Jan 2025 19:01:36 GMT",
+      "contentLength": "5866966"
+    },
+    {
+      "filename": "chirps-v3.0.1984.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1984.02.2.tif",
+      "observedDate": "1984-02-20",
+      "etag": "\"678aa911-50eca2\"",
+      "lastModified": "Fri, 17 Jan 2025 19:01:37 GMT",
+      "contentLength": "5303458"
+    },
+    {
+      "filename": "chirps-v3.0.1984.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1984.02.3.tif",
+      "observedDate": "1984-02-29",
+      "etag": "\"678aa911-54a448\"",
+      "lastModified": "Fri, 17 Jan 2025 19:01:37 GMT",
+      "contentLength": "5547080"
+    },
+    {
+      "filename": "chirps-v3.0.1984.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1984.03.1.tif",
+      "observedDate": "1984-03-10",
+      "etag": "\"678aa912-56a868\"",
+      "lastModified": "Fri, 17 Jan 2025 19:01:38 GMT",
+      "contentLength": "5679208"
+    },
+    {
+      "filename": "chirps-v3.0.1984.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1984.03.2.tif",
+      "observedDate": "1984-03-20",
+      "etag": "\"678aa913-54e3b8\"",
+      "lastModified": "Fri, 17 Jan 2025 19:01:39 GMT",
+      "contentLength": "5563320"
+    },
+    {
+      "filename": "chirps-v3.0.1984.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1984.03.3.tif",
+      "observedDate": "1984-03-31",
+      "etag": "\"678aa914-53cd64\"",
+      "lastModified": "Fri, 17 Jan 2025 19:01:40 GMT",
+      "contentLength": "5492068"
+    },
+    {
+      "filename": "chirps-v3.0.1984.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1984.12.1.tif",
+      "observedDate": "1984-12-10",
+      "etag": "\"678aa928-30abd4\"",
+      "lastModified": "Fri, 17 Jan 2025 19:02:00 GMT",
+      "contentLength": "3189716"
+    },
+    {
+      "filename": "chirps-v3.0.1984.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1984.12.2.tif",
+      "observedDate": "1984-12-20",
+      "etag": "\"678aa928-34a4ec\"",
+      "lastModified": "Fri, 17 Jan 2025 19:02:00 GMT",
+      "contentLength": "3450092"
+    },
+    {
+      "filename": "chirps-v3.0.1984.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1984.12.3.tif",
+      "observedDate": "1984-12-31",
+      "etag": "\"678aa929-473e12\"",
+      "lastModified": "Fri, 17 Jan 2025 19:02:01 GMT",
+      "contentLength": "4668946"
+    },
+    {
+      "filename": "chirps-v3.0.1985.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1985.01.1.tif",
+      "observedDate": "1985-01-10",
+      "etag": "\"678aa92a-454d48\"",
+      "lastModified": "Fri, 17 Jan 2025 19:02:02 GMT",
+      "contentLength": "4541768"
+    },
+    {
+      "filename": "chirps-v3.0.1985.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1985.01.2.tif",
+      "observedDate": "1985-01-20",
+      "etag": "\"678aa92b-418c46\"",
+      "lastModified": "Fri, 17 Jan 2025 19:02:03 GMT",
+      "contentLength": "4295750"
+    },
+    {
+      "filename": "chirps-v3.0.1985.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1985.01.3.tif",
+      "observedDate": "1985-01-31",
+      "etag": "\"678aa92b-3b5cc4\"",
+      "lastModified": "Fri, 17 Jan 2025 19:02:03 GMT",
+      "contentLength": "3890372"
+    },
+    {
+      "filename": "chirps-v3.0.1985.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1985.02.1.tif",
+      "observedDate": "1985-02-10",
+      "etag": "\"678aa92c-3348f8\"",
+      "lastModified": "Fri, 17 Jan 2025 19:02:04 GMT",
+      "contentLength": "3361016"
+    },
+    {
+      "filename": "chirps-v3.0.1985.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1985.02.2.tif",
+      "observedDate": "1985-02-20",
+      "etag": "\"678aa92d-326600\"",
+      "lastModified": "Fri, 17 Jan 2025 19:02:05 GMT",
+      "contentLength": "3302912"
+    },
+    {
+      "filename": "chirps-v3.0.1985.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1985.02.3.tif",
+      "observedDate": "1985-02-28",
+      "etag": "\"678aa92d-3fc346\"",
+      "lastModified": "Fri, 17 Jan 2025 19:02:05 GMT",
+      "contentLength": "4178758"
+    },
+    {
+      "filename": "chirps-v3.0.1985.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1985.03.1.tif",
+      "observedDate": "1985-03-10",
+      "etag": "\"678aa92e-4771e4\"",
+      "lastModified": "Fri, 17 Jan 2025 19:02:06 GMT",
+      "contentLength": "4682212"
+    },
+    {
+      "filename": "chirps-v3.0.1985.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1985.03.2.tif",
+      "observedDate": "1985-03-20",
+      "etag": "\"678aa92f-46533a\"",
+      "lastModified": "Fri, 17 Jan 2025 19:02:07 GMT",
+      "contentLength": "4608826"
+    },
+    {
+      "filename": "chirps-v3.0.1985.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1985.03.3.tif",
+      "observedDate": "1985-03-31",
+      "etag": "\"678aa930-4311d6\"",
+      "lastModified": "Fri, 17 Jan 2025 19:02:08 GMT",
+      "contentLength": "4395478"
+    },
+    {
+      "filename": "chirps-v3.0.1985.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1985.12.1.tif",
+      "observedDate": "1985-12-10",
+      "etag": "\"678aa941-42437a\"",
+      "lastModified": "Fri, 17 Jan 2025 19:02:25 GMT",
+      "contentLength": "4342650"
+    },
+    {
+      "filename": "chirps-v3.0.1985.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1985.12.2.tif",
+      "observedDate": "1985-12-20",
+      "etag": "\"678aa942-4d544c\"",
+      "lastModified": "Fri, 17 Jan 2025 19:02:26 GMT",
+      "contentLength": "5067852"
+    },
+    {
+      "filename": "chirps-v3.0.1985.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1985.12.3.tif",
+      "observedDate": "1985-12-31",
+      "etag": "\"678aa943-3d69e0\"",
+      "lastModified": "Fri, 17 Jan 2025 19:02:27 GMT",
+      "contentLength": "4024800"
+    },
+    {
+      "filename": "chirps-v3.0.1986.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1986.01.1.tif",
+      "observedDate": "1986-01-10",
+      "etag": "\"678aa944-342a7c\"",
+      "lastModified": "Fri, 17 Jan 2025 19:02:28 GMT",
+      "contentLength": "3418748"
+    },
+    {
+      "filename": "chirps-v3.0.1986.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1986.01.2.tif",
+      "observedDate": "1986-01-20",
+      "etag": "\"678aa944-2d66a4\"",
+      "lastModified": "Fri, 17 Jan 2025 19:02:28 GMT",
+      "contentLength": "2975396"
+    },
+    {
+      "filename": "chirps-v3.0.1986.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1986.01.3.tif",
+      "observedDate": "1986-01-31",
+      "etag": "\"678aa945-36f498\"",
+      "lastModified": "Fri, 17 Jan 2025 19:02:29 GMT",
+      "contentLength": "3601560"
+    },
+    {
+      "filename": "chirps-v3.0.1986.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1986.02.1.tif",
+      "observedDate": "1986-02-10",
+      "etag": "\"678aa946-5a2a24\"",
+      "lastModified": "Fri, 17 Jan 2025 19:02:30 GMT",
+      "contentLength": "5909028"
+    },
+    {
+      "filename": "chirps-v3.0.1986.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1986.02.2.tif",
+      "observedDate": "1986-02-20",
+      "etag": "\"678aa946-336692\"",
+      "lastModified": "Fri, 17 Jan 2025 19:02:30 GMT",
+      "contentLength": "3368594"
+    },
+    {
+      "filename": "chirps-v3.0.1986.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1986.02.3.tif",
+      "observedDate": "1986-02-28",
+      "etag": "\"678aa947-5ad970\"",
+      "lastModified": "Fri, 17 Jan 2025 19:02:31 GMT",
+      "contentLength": "5953904"
+    },
+    {
+      "filename": "chirps-v3.0.1986.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1986.03.1.tif",
+      "observedDate": "1986-03-10",
+      "etag": "\"678aa948-40ec3a\"",
+      "lastModified": "Fri, 17 Jan 2025 19:02:32 GMT",
+      "contentLength": "4254778"
+    },
+    {
+      "filename": "chirps-v3.0.1986.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1986.03.2.tif",
+      "observedDate": "1986-03-20",
+      "etag": "\"678aa949-5ab124\"",
+      "lastModified": "Fri, 17 Jan 2025 19:02:33 GMT",
+      "contentLength": "5943588"
+    },
+    {
+      "filename": "chirps-v3.0.1986.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1986.03.3.tif",
+      "observedDate": "1986-03-31",
+      "etag": "\"678aa949-376ae6\"",
+      "lastModified": "Fri, 17 Jan 2025 19:02:33 GMT",
+      "contentLength": "3631846"
+    },
+    {
+      "filename": "chirps-v3.0.1986.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1986.12.1.tif",
+      "observedDate": "1986-12-10",
+      "etag": "\"678aa95c-348754\"",
+      "lastModified": "Fri, 17 Jan 2025 19:02:52 GMT",
+      "contentLength": "3442516"
+    },
+    {
+      "filename": "chirps-v3.0.1986.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1986.12.2.tif",
+      "observedDate": "1986-12-20",
+      "etag": "\"678aa95d-5ae562\"",
+      "lastModified": "Fri, 17 Jan 2025 19:02:53 GMT",
+      "contentLength": "5956962"
+    },
+    {
+      "filename": "chirps-v3.0.1986.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1986.12.3.tif",
+      "observedDate": "1986-12-31",
+      "etag": "\"678aa95e-3559fa\"",
+      "lastModified": "Fri, 17 Jan 2025 19:02:54 GMT",
+      "contentLength": "3496442"
+    },
+    {
+      "filename": "chirps-v3.0.1987.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1987.01.1.tif",
+      "observedDate": "1987-01-10",
+      "etag": "\"678aa95e-3281fa\"",
+      "lastModified": "Fri, 17 Jan 2025 19:02:54 GMT",
+      "contentLength": "3310074"
+    },
+    {
+      "filename": "chirps-v3.0.1987.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1987.01.2.tif",
+      "observedDate": "1987-01-20",
+      "etag": "\"678aa95f-308894\"",
+      "lastModified": "Fri, 17 Jan 2025 19:02:55 GMT",
+      "contentLength": "3180692"
+    },
+    {
+      "filename": "chirps-v3.0.1987.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1987.01.3.tif",
+      "observedDate": "1987-01-31",
+      "etag": "\"678aa960-32a7c0\"",
+      "lastModified": "Fri, 17 Jan 2025 19:02:56 GMT",
+      "contentLength": "3319744"
+    },
+    {
+      "filename": "chirps-v3.0.1987.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1987.02.1.tif",
+      "observedDate": "1987-02-10",
+      "etag": "\"678aa960-3912a4\"",
+      "lastModified": "Fri, 17 Jan 2025 19:02:56 GMT",
+      "contentLength": "3740324"
+    },
+    {
+      "filename": "chirps-v3.0.1987.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1987.02.2.tif",
+      "observedDate": "1987-02-20",
+      "etag": "\"678aa961-4750a6\"",
+      "lastModified": "Fri, 17 Jan 2025 19:02:57 GMT",
+      "contentLength": "4673702"
+    },
+    {
+      "filename": "chirps-v3.0.1987.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1987.02.3.tif",
+      "observedDate": "1987-02-28",
+      "etag": "\"678aa962-3994b8\"",
+      "lastModified": "Fri, 17 Jan 2025 19:02:58 GMT",
+      "contentLength": "3773624"
+    },
+    {
+      "filename": "chirps-v3.0.1987.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1987.03.1.tif",
+      "observedDate": "1987-03-10",
+      "etag": "\"678aa962-3ac5e6\"",
+      "lastModified": "Fri, 17 Jan 2025 19:02:58 GMT",
+      "contentLength": "3851750"
+    },
+    {
+      "filename": "chirps-v3.0.1987.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1987.03.2.tif",
+      "observedDate": "1987-03-20",
+      "etag": "\"678aa963-3719b6\"",
+      "lastModified": "Fri, 17 Jan 2025 19:02:59 GMT",
+      "contentLength": "3611062"
+    },
+    {
+      "filename": "chirps-v3.0.1987.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1987.03.3.tif",
+      "observedDate": "1987-03-31",
+      "etag": "\"678aa964-4103ca\"",
+      "lastModified": "Fri, 17 Jan 2025 19:03:00 GMT",
+      "contentLength": "4260810"
+    },
+    {
+      "filename": "chirps-v3.0.1987.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1987.12.1.tif",
+      "observedDate": "1987-12-10",
+      "etag": "\"678aa976-4128c2\"",
+      "lastModified": "Fri, 17 Jan 2025 19:03:18 GMT",
+      "contentLength": "4270274"
+    },
+    {
+      "filename": "chirps-v3.0.1987.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1987.12.2.tif",
+      "observedDate": "1987-12-20",
+      "etag": "\"678aa976-345cd0\"",
+      "lastModified": "Fri, 17 Jan 2025 19:03:18 GMT",
+      "contentLength": "3431632"
+    },
+    {
+      "filename": "chirps-v3.0.1987.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1987.12.3.tif",
+      "observedDate": "1987-12-31",
+      "etag": "\"678aa977-3c5706\"",
+      "lastModified": "Fri, 17 Jan 2025 19:03:19 GMT",
+      "contentLength": "3954438"
+    },
+    {
+      "filename": "chirps-v3.0.1988.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1988.01.1.tif",
+      "observedDate": "1988-01-10",
+      "etag": "\"678aa978-488c2c\"",
+      "lastModified": "Fri, 17 Jan 2025 19:03:20 GMT",
+      "contentLength": "4754476"
+    },
+    {
+      "filename": "chirps-v3.0.1988.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1988.01.2.tif",
+      "observedDate": "1988-01-20",
+      "etag": "\"678aa979-450f86\"",
+      "lastModified": "Fri, 17 Jan 2025 19:03:21 GMT",
+      "contentLength": "4525958"
+    },
+    {
+      "filename": "chirps-v3.0.1988.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1988.01.3.tif",
+      "observedDate": "1988-01-31",
+      "etag": "\"678aa979-3a0816\"",
+      "lastModified": "Fri, 17 Jan 2025 19:03:21 GMT",
+      "contentLength": "3803158"
+    },
+    {
+      "filename": "chirps-v3.0.1988.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1988.02.1.tif",
+      "observedDate": "1988-02-10",
+      "etag": "\"678aa97a-37cd98\"",
+      "lastModified": "Fri, 17 Jan 2025 19:03:22 GMT",
+      "contentLength": "3657112"
+    },
+    {
+      "filename": "chirps-v3.0.1988.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1988.02.2.tif",
+      "observedDate": "1988-02-20",
+      "etag": "\"678aa97b-3d87ee\"",
+      "lastModified": "Fri, 17 Jan 2025 19:03:23 GMT",
+      "contentLength": "4032494"
+    },
+    {
+      "filename": "chirps-v3.0.1988.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1988.02.3.tif",
+      "observedDate": "1988-02-29",
+      "etag": "\"678aa97c-40f9e2\"",
+      "lastModified": "Fri, 17 Jan 2025 19:03:24 GMT",
+      "contentLength": "4258274"
+    },
+    {
+      "filename": "chirps-v3.0.1988.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1988.03.1.tif",
+      "observedDate": "1988-03-10",
+      "etag": "\"678aa97c-406ad4\"",
+      "lastModified": "Fri, 17 Jan 2025 19:03:24 GMT",
+      "contentLength": "4221652"
+    },
+    {
+      "filename": "chirps-v3.0.1988.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1988.03.2.tif",
+      "observedDate": "1988-03-20",
+      "etag": "\"678aa97d-34f90e\"",
+      "lastModified": "Fri, 17 Jan 2025 19:03:25 GMT",
+      "contentLength": "3471630"
+    },
+    {
+      "filename": "chirps-v3.0.1988.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1988.03.3.tif",
+      "observedDate": "1988-03-31",
+      "etag": "\"678aa97e-3b3802\"",
+      "lastModified": "Fri, 17 Jan 2025 19:03:26 GMT",
+      "contentLength": "3880962"
+    },
+    {
+      "filename": "chirps-v3.0.1988.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1988.12.1.tif",
+      "observedDate": "1988-12-10",
+      "etag": "\"678aa990-3d48ac\"",
+      "lastModified": "Fri, 17 Jan 2025 19:03:44 GMT",
+      "contentLength": "4016300"
+    },
+    {
+      "filename": "chirps-v3.0.1988.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1988.12.2.tif",
+      "observedDate": "1988-12-20",
+      "etag": "\"678aa991-42dbe6\"",
+      "lastModified": "Fri, 17 Jan 2025 19:03:45 GMT",
+      "contentLength": "4381670"
+    },
+    {
+      "filename": "chirps-v3.0.1988.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1988.12.3.tif",
+      "observedDate": "1988-12-31",
+      "etag": "\"678aa992-445f5e\"",
+      "lastModified": "Fri, 17 Jan 2025 19:03:46 GMT",
+      "contentLength": "4480862"
+    },
+    {
+      "filename": "chirps-v3.0.1989.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1989.01.1.tif",
+      "observedDate": "1989-01-10",
+      "etag": "\"678aa992-314cae\"",
+      "lastModified": "Fri, 17 Jan 2025 19:03:46 GMT",
+      "contentLength": "3230894"
+    },
+    {
+      "filename": "chirps-v3.0.1989.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1989.01.2.tif",
+      "observedDate": "1989-01-20",
+      "etag": null,
+      "lastModified": null,
+      "contentLength": "178"
+    },
+    {
+      "filename": "chirps-v3.0.1989.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1989.01.3.tif",
+      "observedDate": "1989-01-31",
+      "etag": "\"678aa994-3e6ba4\"",
+      "lastModified": "Fri, 17 Jan 2025 19:03:48 GMT",
+      "contentLength": "4090788"
+    },
+    {
+      "filename": "chirps-v3.0.1989.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1989.02.1.tif",
+      "observedDate": "1989-02-10",
+      "etag": "\"678aa994-3d40e2\"",
+      "lastModified": "Fri, 17 Jan 2025 19:03:48 GMT",
+      "contentLength": "4014306"
+    },
+    {
+      "filename": "chirps-v3.0.1989.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1989.02.2.tif",
+      "observedDate": "1989-02-20",
+      "etag": "\"678aa995-4581c0\"",
+      "lastModified": "Fri, 17 Jan 2025 19:03:49 GMT",
+      "contentLength": "4555200"
+    },
+    {
+      "filename": "chirps-v3.0.1989.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1989.02.3.tif",
+      "observedDate": "1989-02-28",
+      "etag": "\"678aa996-2d5ccc\"",
+      "lastModified": "Fri, 17 Jan 2025 19:03:50 GMT",
+      "contentLength": "2972876"
+    },
+    {
+      "filename": "chirps-v3.0.1989.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1989.03.1.tif",
+      "observedDate": "1989-03-10",
+      "etag": null,
+      "lastModified": null,
+      "contentLength": "178"
+    },
+    {
+      "filename": "chirps-v3.0.1989.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1989.03.2.tif",
+      "observedDate": "1989-03-20",
+      "etag": "\"678aa997-3c5c1a\"",
+      "lastModified": "Fri, 17 Jan 2025 19:03:51 GMT",
+      "contentLength": "3955738"
+    },
+    {
+      "filename": "chirps-v3.0.1989.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1989.03.3.tif",
+      "observedDate": "1989-03-31",
+      "etag": "\"678aa998-39a5f2\"",
+      "lastModified": "Fri, 17 Jan 2025 19:03:52 GMT",
+      "contentLength": "3778034"
+    },
+    {
+      "filename": "chirps-v3.0.1989.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1989.12.1.tif",
+      "observedDate": "1989-12-10",
+      "etag": "\"678aa9aa-44b558\"",
+      "lastModified": "Fri, 17 Jan 2025 19:04:10 GMT",
+      "contentLength": "4502872"
+    },
+    {
+      "filename": "chirps-v3.0.1989.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1989.12.2.tif",
+      "observedDate": "1989-12-20",
+      "etag": "\"678aa9ab-372682\"",
+      "lastModified": "Fri, 17 Jan 2025 19:04:11 GMT",
+      "contentLength": "3614338"
+    },
+    {
+      "filename": "chirps-v3.0.1989.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1989.12.3.tif",
+      "observedDate": "1989-12-31",
+      "etag": null,
+      "lastModified": null,
+      "contentLength": "178"
+    },
+    {
+      "filename": "chirps-v3.0.1990.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1990.01.1.tif",
+      "observedDate": "1990-01-10",
+      "etag": "\"678aa9ac-44fcee\"",
+      "lastModified": "Fri, 17 Jan 2025 19:04:12 GMT",
+      "contentLength": "4521198"
+    },
+    {
+      "filename": "chirps-v3.0.1990.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1990.01.2.tif",
+      "observedDate": "1990-01-20",
+      "etag": "\"678aa9ad-360736\"",
+      "lastModified": "Fri, 17 Jan 2025 19:04:13 GMT",
+      "contentLength": "3540790"
+    },
+    {
+      "filename": "chirps-v3.0.1990.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1990.01.3.tif",
+      "observedDate": "1990-01-31",
+      "etag": "\"678aa9ad-3ee6f2\"",
+      "lastModified": "Fri, 17 Jan 2025 19:04:13 GMT",
+      "contentLength": "4122354"
+    },
+    {
+      "filename": "chirps-v3.0.1990.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1990.02.1.tif",
+      "observedDate": "1990-02-10",
+      "etag": "\"678aa9ae-44409a\"",
+      "lastModified": "Fri, 17 Jan 2025 19:04:14 GMT",
+      "contentLength": "4472986"
+    },
+    {
+      "filename": "chirps-v3.0.1990.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1990.02.2.tif",
+      "observedDate": "1990-02-20",
+      "etag": "\"678aa9af-3d770e\"",
+      "lastModified": "Fri, 17 Jan 2025 19:04:15 GMT",
+      "contentLength": "4028174"
+    },
+    {
+      "filename": "chirps-v3.0.1990.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1990.02.3.tif",
+      "observedDate": "1990-02-28",
+      "etag": "\"678aa9b0-439466\"",
+      "lastModified": "Fri, 17 Jan 2025 19:04:16 GMT",
+      "contentLength": "4428902"
+    },
+    {
+      "filename": "chirps-v3.0.1990.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1990.03.1.tif",
+      "observedDate": "1990-03-10",
+      "etag": "\"678aa9b0-36c852\"",
+      "lastModified": "Fri, 17 Jan 2025 19:04:16 GMT",
+      "contentLength": "3590226"
+    },
+    {
+      "filename": "chirps-v3.0.1990.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1990.03.2.tif",
+      "observedDate": "1990-03-20",
+      "etag": "\"678aa9b1-3916d4\"",
+      "lastModified": "Fri, 17 Jan 2025 19:04:17 GMT",
+      "contentLength": "3741396"
+    },
+    {
+      "filename": "chirps-v3.0.1990.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1990.03.3.tif",
+      "observedDate": "1990-03-31",
+      "etag": "\"678aa9b2-39556c\"",
+      "lastModified": "Fri, 17 Jan 2025 19:04:18 GMT",
+      "contentLength": "3757420"
+    },
+    {
+      "filename": "chirps-v3.0.1990.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1990.12.1.tif",
+      "observedDate": "1990-12-10",
+      "etag": "\"678aa9c4-392a5a\"",
+      "lastModified": "Fri, 17 Jan 2025 19:04:36 GMT",
+      "contentLength": "3746394"
+    },
+    {
+      "filename": "chirps-v3.0.1990.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1990.12.2.tif",
+      "observedDate": "1990-12-20",
+      "etag": "\"678aa9c4-3a4fc0\"",
+      "lastModified": "Fri, 17 Jan 2025 19:04:36 GMT",
+      "contentLength": "3821504"
+    },
+    {
+      "filename": "chirps-v3.0.1990.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1990.12.3.tif",
+      "observedDate": "1990-12-31",
+      "etag": "\"678aa9c5-40951e\"",
+      "lastModified": "Fri, 17 Jan 2025 19:04:37 GMT",
+      "contentLength": "4232478"
+    },
+    {
+      "filename": "chirps-v3.0.1991.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1991.01.1.tif",
+      "observedDate": "1991-01-10",
+      "etag": "\"678aa9c6-3abf96\"",
+      "lastModified": "Fri, 17 Jan 2025 19:04:38 GMT",
+      "contentLength": "3850134"
+    },
+    {
+      "filename": "chirps-v3.0.1991.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1991.01.2.tif",
+      "observedDate": "1991-01-20",
+      "etag": "\"678aa9c7-393edc\"",
+      "lastModified": "Fri, 17 Jan 2025 19:04:39 GMT",
+      "contentLength": "3751644"
+    },
+    {
+      "filename": "chirps-v3.0.1991.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1991.01.3.tif",
+      "observedDate": "1991-01-31",
+      "etag": "\"678aa9c7-3af67a\"",
+      "lastModified": "Fri, 17 Jan 2025 19:04:39 GMT",
+      "contentLength": "3864186"
+    },
+    {
+      "filename": "chirps-v3.0.1991.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1991.02.1.tif",
+      "observedDate": "1991-02-10",
+      "etag": "\"678aa9c8-364fd2\"",
+      "lastModified": "Fri, 17 Jan 2025 19:04:40 GMT",
+      "contentLength": "3559378"
+    },
+    {
+      "filename": "chirps-v3.0.1991.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1991.02.2.tif",
+      "observedDate": "1991-02-20",
+      "etag": "\"678aa9c9-3dc202\"",
+      "lastModified": "Fri, 17 Jan 2025 19:04:41 GMT",
+      "contentLength": "4047362"
+    },
+    {
+      "filename": "chirps-v3.0.1991.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1991.02.3.tif",
+      "observedDate": "1991-02-28",
+      "etag": "\"678aa9c9-386384\"",
+      "lastModified": "Fri, 17 Jan 2025 19:04:41 GMT",
+      "contentLength": "3695492"
+    },
+    {
+      "filename": "chirps-v3.0.1991.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1991.03.1.tif",
+      "observedDate": "1991-03-10",
+      "etag": "\"678aa9ca-440eb4\"",
+      "lastModified": "Fri, 17 Jan 2025 19:04:42 GMT",
+      "contentLength": "4460212"
+    },
+    {
+      "filename": "chirps-v3.0.1991.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1991.03.2.tif",
+      "observedDate": "1991-03-20",
+      "etag": "\"678aa9cb-410f50\"",
+      "lastModified": "Fri, 17 Jan 2025 19:04:43 GMT",
+      "contentLength": "4263760"
+    },
+    {
+      "filename": "chirps-v3.0.1991.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1991.03.3.tif",
+      "observedDate": "1991-03-31",
+      "etag": "\"678aa9cc-3ef542\"",
+      "lastModified": "Fri, 17 Jan 2025 19:04:44 GMT",
+      "contentLength": "4126018"
+    },
+    {
+      "filename": "chirps-v3.0.1991.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1991.12.1.tif",
+      "observedDate": "1991-12-10",
+      "etag": "\"678aa9de-43e4a6\"",
+      "lastModified": "Fri, 17 Jan 2025 19:05:02 GMT",
+      "contentLength": "4449446"
+    },
+    {
+      "filename": "chirps-v3.0.1991.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1991.12.2.tif",
+      "observedDate": "1991-12-20",
+      "etag": "\"678aa9df-354d44\"",
+      "lastModified": "Fri, 17 Jan 2025 19:05:03 GMT",
+      "contentLength": "3493188"
+    },
+    {
+      "filename": "chirps-v3.0.1991.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1991.12.3.tif",
+      "observedDate": "1991-12-31",
+      "etag": "\"678aa9df-381062\"",
+      "lastModified": "Fri, 17 Jan 2025 19:05:03 GMT",
+      "contentLength": "3674210"
+    },
+    {
+      "filename": "chirps-v3.0.1992.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1992.01.1.tif",
+      "observedDate": "1992-01-10",
+      "etag": "\"678aa9e0-3675de\"",
+      "lastModified": "Fri, 17 Jan 2025 19:05:04 GMT",
+      "contentLength": "3569118"
+    },
+    {
+      "filename": "chirps-v3.0.1992.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1992.01.2.tif",
+      "observedDate": "1992-01-20",
+      "etag": "\"678aa9e1-384e30\"",
+      "lastModified": "Fri, 17 Jan 2025 19:05:05 GMT",
+      "contentLength": "3690032"
+    },
+    {
+      "filename": "chirps-v3.0.1992.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1992.01.3.tif",
+      "observedDate": "1992-01-31",
+      "etag": "\"678aa9e1-3c15e2\"",
+      "lastModified": "Fri, 17 Jan 2025 19:05:05 GMT",
+      "contentLength": "3937762"
+    },
+    {
+      "filename": "chirps-v3.0.1992.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1992.02.1.tif",
+      "observedDate": "1992-02-10",
+      "etag": "\"678aa9e2-3616fc\"",
+      "lastModified": "Fri, 17 Jan 2025 19:05:06 GMT",
+      "contentLength": "3544828"
+    },
+    {
+      "filename": "chirps-v3.0.1992.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1992.02.2.tif",
+      "observedDate": "1992-02-20",
+      "etag": "\"678aa9e3-386e7a\"",
+      "lastModified": "Fri, 17 Jan 2025 19:05:07 GMT",
+      "contentLength": "3698298"
+    },
+    {
+      "filename": "chirps-v3.0.1992.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1992.02.3.tif",
+      "observedDate": "1992-02-29",
+      "etag": "\"678aa9e3-382060\"",
+      "lastModified": "Fri, 17 Jan 2025 19:05:07 GMT",
+      "contentLength": "3678304"
+    },
+    {
+      "filename": "chirps-v3.0.1992.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1992.03.1.tif",
+      "observedDate": "1992-03-10",
+      "etag": "\"678aa9e4-4430fe\"",
+      "lastModified": "Fri, 17 Jan 2025 19:05:08 GMT",
+      "contentLength": "4468990"
+    },
+    {
+      "filename": "chirps-v3.0.1992.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1992.03.2.tif",
+      "observedDate": "1992-03-20",
+      "etag": "\"678aa9e5-41f62e\"",
+      "lastModified": "Fri, 17 Jan 2025 19:05:09 GMT",
+      "contentLength": "4322862"
+    },
+    {
+      "filename": "chirps-v3.0.1992.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1992.03.3.tif",
+      "observedDate": "1992-03-31",
+      "etag": "\"678aa9e5-41f6dc\"",
+      "lastModified": "Fri, 17 Jan 2025 19:05:09 GMT",
+      "contentLength": "4323036"
+    },
+    {
+      "filename": "chirps-v3.0.1992.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1992.12.1.tif",
+      "observedDate": "1992-12-10",
+      "etag": "\"678aa9f7-37c0b6\"",
+      "lastModified": "Fri, 17 Jan 2025 19:05:27 GMT",
+      "contentLength": "3653814"
+    },
+    {
+      "filename": "chirps-v3.0.1992.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1992.12.2.tif",
+      "observedDate": "1992-12-20",
+      "etag": "\"678aa9f8-3f56ee\"",
+      "lastModified": "Fri, 17 Jan 2025 19:05:28 GMT",
+      "contentLength": "4151022"
+    },
+    {
+      "filename": "chirps-v3.0.1992.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1992.12.3.tif",
+      "observedDate": "1992-12-31",
+      "etag": "\"678aa9f9-39d5d2\"",
+      "lastModified": "Fri, 17 Jan 2025 19:05:29 GMT",
+      "contentLength": "3790290"
+    },
+    {
+      "filename": "chirps-v3.0.1993.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1993.01.1.tif",
+      "observedDate": "1993-01-10",
+      "etag": "\"68928b67-41d05a\"",
+      "lastModified": "Tue, 05 Aug 2025 22:53:27 GMT",
+      "contentLength": "4313178"
+    },
+    {
+      "filename": "chirps-v3.0.1993.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1993.01.2.tif",
+      "observedDate": "1993-01-20",
+      "etag": "\"68928b69-36cde8\"",
+      "lastModified": "Tue, 05 Aug 2025 22:53:29 GMT",
+      "contentLength": "3591656"
+    },
+    {
+      "filename": "chirps-v3.0.1993.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1993.01.3.tif",
+      "observedDate": "1993-01-31",
+      "etag": "\"68928b6a-346778\"",
+      "lastModified": "Tue, 05 Aug 2025 22:53:30 GMT",
+      "contentLength": "3434360"
+    },
+    {
+      "filename": "chirps-v3.0.1993.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1993.02.1.tif",
+      "observedDate": "1993-02-10",
+      "etag": "\"678aa9fc-3d1e68\"",
+      "lastModified": "Fri, 17 Jan 2025 19:05:32 GMT",
+      "contentLength": "4005480"
+    },
+    {
+      "filename": "chirps-v3.0.1993.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1993.02.2.tif",
+      "observedDate": "1993-02-20",
+      "etag": "\"678aa9fc-30eb2e\"",
+      "lastModified": "Fri, 17 Jan 2025 19:05:32 GMT",
+      "contentLength": "3205934"
+    },
+    {
+      "filename": "chirps-v3.0.1993.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1993.02.3.tif",
+      "observedDate": "1993-02-28",
+      "etag": "\"678aa9fd-39401c\"",
+      "lastModified": "Fri, 17 Jan 2025 19:05:33 GMT",
+      "contentLength": "3751964"
+    },
+    {
+      "filename": "chirps-v3.0.1993.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1993.03.1.tif",
+      "observedDate": "1993-03-10",
+      "etag": "\"678aa9fe-3ad178\"",
+      "lastModified": "Fri, 17 Jan 2025 19:05:34 GMT",
+      "contentLength": "3854712"
+    },
+    {
+      "filename": "chirps-v3.0.1993.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1993.03.2.tif",
+      "observedDate": "1993-03-20",
+      "etag": null,
+      "lastModified": null,
+      "contentLength": "178"
+    },
+    {
+      "filename": "chirps-v3.0.1993.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1993.03.3.tif",
+      "observedDate": "1993-03-31",
+      "etag": null,
+      "lastModified": null,
+      "contentLength": "178"
+    },
+    {
+      "filename": "chirps-v3.0.1993.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1993.12.1.tif",
+      "observedDate": "1993-12-10",
+      "etag": "\"678aaa12-36772a\"",
+      "lastModified": "Fri, 17 Jan 2025 19:05:54 GMT",
+      "contentLength": "3569450"
+    },
+    {
+      "filename": "chirps-v3.0.1993.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1993.12.2.tif",
+      "observedDate": "1993-12-20",
+      "etag": "\"678aaa13-376a00\"",
+      "lastModified": "Fri, 17 Jan 2025 19:05:55 GMT",
+      "contentLength": "3631616"
+    },
+    {
+      "filename": "chirps-v3.0.1993.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1993.12.3.tif",
+      "observedDate": "1993-12-31",
+      "etag": "\"678aaa13-427658\"",
+      "lastModified": "Fri, 17 Jan 2025 19:05:55 GMT",
+      "contentLength": "4355672"
+    },
+    {
+      "filename": "chirps-v3.0.1994.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1994.01.1.tif",
+      "observedDate": "1994-01-10",
+      "etag": "\"678aaa14-3a27f8\"",
+      "lastModified": "Fri, 17 Jan 2025 19:05:56 GMT",
+      "contentLength": "3811320"
+    },
+    {
+      "filename": "chirps-v3.0.1994.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1994.01.2.tif",
+      "observedDate": "1994-01-20",
+      "etag": "\"678aaa15-387606\"",
+      "lastModified": "Fri, 17 Jan 2025 19:05:57 GMT",
+      "contentLength": "3700230"
+    },
+    {
+      "filename": "chirps-v3.0.1994.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1994.01.3.tif",
+      "observedDate": "1994-01-31",
+      "etag": "\"678aaa16-37dd4e\"",
+      "lastModified": "Fri, 17 Jan 2025 19:05:58 GMT",
+      "contentLength": "3661134"
+    },
+    {
+      "filename": "chirps-v3.0.1994.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1994.02.1.tif",
+      "observedDate": "1994-02-10",
+      "etag": "\"678aaa16-30af8c\"",
+      "lastModified": "Fri, 17 Jan 2025 19:05:58 GMT",
+      "contentLength": "3190668"
+    },
+    {
+      "filename": "chirps-v3.0.1994.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1994.02.2.tif",
+      "observedDate": "1994-02-20",
+      "etag": "\"678aaa17-30e4e0\"",
+      "lastModified": "Fri, 17 Jan 2025 19:05:59 GMT",
+      "contentLength": "3204320"
+    },
+    {
+      "filename": "chirps-v3.0.1994.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1994.02.3.tif",
+      "observedDate": "1994-02-28",
+      "etag": "\"678aaa17-2ee496\"",
+      "lastModified": "Fri, 17 Jan 2025 19:05:59 GMT",
+      "contentLength": "3073174"
+    },
+    {
+      "filename": "chirps-v3.0.1994.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1994.03.1.tif",
+      "observedDate": "1994-03-10",
+      "etag": "\"678aaa18-39d214\"",
+      "lastModified": "Fri, 17 Jan 2025 19:06:00 GMT",
+      "contentLength": "3789332"
+    },
+    {
+      "filename": "chirps-v3.0.1994.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1994.03.2.tif",
+      "observedDate": "1994-03-20",
+      "etag": "\"678aaa19-38e0cc\"",
+      "lastModified": "Fri, 17 Jan 2025 19:06:01 GMT",
+      "contentLength": "3727564"
+    },
+    {
+      "filename": "chirps-v3.0.1994.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1994.03.3.tif",
+      "observedDate": "1994-03-31",
+      "etag": "\"678aaa19-391bb0\"",
+      "lastModified": "Fri, 17 Jan 2025 19:06:01 GMT",
+      "contentLength": "3742640"
+    },
+    {
+      "filename": "chirps-v3.0.1994.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1994.12.1.tif",
+      "observedDate": "1994-12-10",
+      "etag": "\"678aaa2c-325762\"",
+      "lastModified": "Fri, 17 Jan 2025 19:06:20 GMT",
+      "contentLength": "3299170"
+    },
+    {
+      "filename": "chirps-v3.0.1994.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1994.12.2.tif",
+      "observedDate": "1994-12-20",
+      "etag": "\"678aaa2d-33dc16\"",
+      "lastModified": "Fri, 17 Jan 2025 19:06:21 GMT",
+      "contentLength": "3398678"
+    },
+    {
+      "filename": "chirps-v3.0.1994.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1994.12.3.tif",
+      "observedDate": "1994-12-31",
+      "etag": "\"678aaa2d-430c38\"",
+      "lastModified": "Fri, 17 Jan 2025 19:06:21 GMT",
+      "contentLength": "4394040"
+    },
+    {
+      "filename": "chirps-v3.0.1995.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1995.01.1.tif",
+      "observedDate": "1995-01-10",
+      "etag": "\"678aaa2e-31e6de\"",
+      "lastModified": "Fri, 17 Jan 2025 19:06:22 GMT",
+      "contentLength": "3270366"
+    },
+    {
+      "filename": "chirps-v3.0.1995.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1995.01.2.tif",
+      "observedDate": "1995-01-20",
+      "etag": "\"678aaa2f-2f9ff4\"",
+      "lastModified": "Fri, 17 Jan 2025 19:06:23 GMT",
+      "contentLength": "3121140"
+    },
+    {
+      "filename": "chirps-v3.0.1995.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1995.01.3.tif",
+      "observedDate": "1995-01-31",
+      "etag": "\"678aaa2f-324fd8\"",
+      "lastModified": "Fri, 17 Jan 2025 19:06:23 GMT",
+      "contentLength": "3297240"
+    },
+    {
+      "filename": "chirps-v3.0.1995.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1995.02.1.tif",
+      "observedDate": "1995-02-10",
+      "etag": "\"678aaa30-396f8c\"",
+      "lastModified": "Fri, 17 Jan 2025 19:06:24 GMT",
+      "contentLength": "3764108"
+    },
+    {
+      "filename": "chirps-v3.0.1995.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1995.02.2.tif",
+      "observedDate": "1995-02-20",
+      "etag": null,
+      "lastModified": null,
+      "contentLength": "178"
+    },
+    {
+      "filename": "chirps-v3.0.1995.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1995.02.3.tif",
+      "observedDate": "1995-02-28",
+      "etag": "\"678aaa31-2f01de\"",
+      "lastModified": "Fri, 17 Jan 2025 19:06:25 GMT",
+      "contentLength": "3080670"
+    },
+    {
+      "filename": "chirps-v3.0.1995.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1995.03.1.tif",
+      "observedDate": "1995-03-10",
+      "etag": "\"678aaa32-392fca\"",
+      "lastModified": "Fri, 17 Jan 2025 19:06:26 GMT",
+      "contentLength": "3747786"
+    },
+    {
+      "filename": "chirps-v3.0.1995.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1995.03.2.tif",
+      "observedDate": "1995-03-20",
+      "etag": null,
+      "lastModified": null,
+      "contentLength": "178"
+    },
+    {
+      "filename": "chirps-v3.0.1995.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1995.03.3.tif",
+      "observedDate": "1995-03-31",
+      "etag": null,
+      "lastModified": null,
+      "contentLength": "178"
+    },
+    {
+      "filename": "chirps-v3.0.1995.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1995.12.1.tif",
+      "observedDate": "1995-12-10",
+      "etag": "\"678aaa46-45318e\"",
+      "lastModified": "Fri, 17 Jan 2025 19:06:46 GMT",
+      "contentLength": "4534670"
+    },
+    {
+      "filename": "chirps-v3.0.1995.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1995.12.2.tif",
+      "observedDate": "1995-12-20",
+      "etag": "\"678aaa47-431f24\"",
+      "lastModified": "Fri, 17 Jan 2025 19:06:47 GMT",
+      "contentLength": "4398884"
+    },
+    {
+      "filename": "chirps-v3.0.1995.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1995.12.3.tif",
+      "observedDate": "1995-12-31",
+      "etag": "\"678aaa47-399496\"",
+      "lastModified": "Fri, 17 Jan 2025 19:06:47 GMT",
+      "contentLength": "3773590"
+    },
+    {
+      "filename": "chirps-v3.0.1996.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1996.01.1.tif",
+      "observedDate": "1996-01-10",
+      "etag": "\"678aaa48-389b08\"",
+      "lastModified": "Fri, 17 Jan 2025 19:06:48 GMT",
+      "contentLength": "3709704"
+    },
+    {
+      "filename": "chirps-v3.0.1996.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1996.01.2.tif",
+      "observedDate": "1996-01-20",
+      "etag": "\"678aaa49-365864\"",
+      "lastModified": "Fri, 17 Jan 2025 19:06:49 GMT",
+      "contentLength": "3561572"
+    },
+    {
+      "filename": "chirps-v3.0.1996.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1996.01.3.tif",
+      "observedDate": "1996-01-31",
+      "etag": "\"678aaa4a-3a7cfe\"",
+      "lastModified": "Fri, 17 Jan 2025 19:06:50 GMT",
+      "contentLength": "3833086"
+    },
+    {
+      "filename": "chirps-v3.0.1996.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1996.02.1.tif",
+      "observedDate": "1996-02-10",
+      "etag": null,
+      "lastModified": null,
+      "contentLength": "178"
+    },
+    {
+      "filename": "chirps-v3.0.1996.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1996.02.2.tif",
+      "observedDate": "1996-02-20",
+      "etag": "\"678aaa4b-33cb14\"",
+      "lastModified": "Fri, 17 Jan 2025 19:06:51 GMT",
+      "contentLength": "3394324"
+    },
+    {
+      "filename": "chirps-v3.0.1996.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1996.02.3.tif",
+      "observedDate": "1996-02-29",
+      "etag": null,
+      "lastModified": null,
+      "contentLength": "178"
+    },
+    {
+      "filename": "chirps-v3.0.1996.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1996.03.1.tif",
+      "observedDate": "1996-03-10",
+      "etag": "\"678aaa4c-465df8\"",
+      "lastModified": "Fri, 17 Jan 2025 19:06:52 GMT",
+      "contentLength": "4611576"
+    },
+    {
+      "filename": "chirps-v3.0.1996.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1996.03.2.tif",
+      "observedDate": "1996-03-20",
+      "etag": "\"678aaa4d-3ee50a\"",
+      "lastModified": "Fri, 17 Jan 2025 19:06:53 GMT",
+      "contentLength": "4121866"
+    },
+    {
+      "filename": "chirps-v3.0.1996.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1996.03.3.tif",
+      "observedDate": "1996-03-31",
+      "etag": "\"678aaa4e-379a50\"",
+      "lastModified": "Fri, 17 Jan 2025 19:06:54 GMT",
+      "contentLength": "3643984"
+    },
+    {
+      "filename": "chirps-v3.0.1996.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1996.12.1.tif",
+      "observedDate": "1996-12-10",
+      "etag": "\"678aaa60-3909c0\"",
+      "lastModified": "Fri, 17 Jan 2025 19:07:12 GMT",
+      "contentLength": "3738048"
+    },
+    {
+      "filename": "chirps-v3.0.1996.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1996.12.2.tif",
+      "observedDate": "1996-12-20",
+      "etag": "\"678aaa60-3153b0\"",
+      "lastModified": "Fri, 17 Jan 2025 19:07:12 GMT",
+      "contentLength": "3232688"
+    },
+    {
+      "filename": "chirps-v3.0.1996.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1996.12.3.tif",
+      "observedDate": "1996-12-31",
+      "etag": "\"678aaa61-44bdd8\"",
+      "lastModified": "Fri, 17 Jan 2025 19:07:13 GMT",
+      "contentLength": "4505048"
+    },
+    {
+      "filename": "chirps-v3.0.1997.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1997.01.1.tif",
+      "observedDate": "1997-01-10",
+      "etag": null,
+      "lastModified": null,
+      "contentLength": "178"
+    },
+    {
+      "filename": "chirps-v3.0.1997.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1997.01.2.tif",
+      "observedDate": "1997-01-20",
+      "etag": "\"678aaa63-391adc\"",
+      "lastModified": "Fri, 17 Jan 2025 19:07:15 GMT",
+      "contentLength": "3742428"
+    },
+    {
+      "filename": "chirps-v3.0.1997.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1997.01.3.tif",
+      "observedDate": "1997-01-31",
+      "etag": "\"678aaa63-39998a\"",
+      "lastModified": "Fri, 17 Jan 2025 19:07:15 GMT",
+      "contentLength": "3774858"
+    },
+    {
+      "filename": "chirps-v3.0.1997.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1997.02.1.tif",
+      "observedDate": "1997-02-10",
+      "etag": "\"678aaa64-2cff9a\"",
+      "lastModified": "Fri, 17 Jan 2025 19:07:16 GMT",
+      "contentLength": "2949018"
+    },
+    {
+      "filename": "chirps-v3.0.1997.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1997.02.2.tif",
+      "observedDate": "1997-02-20",
+      "etag": "\"678aaa65-29ca50\"",
+      "lastModified": "Fri, 17 Jan 2025 19:07:17 GMT",
+      "contentLength": "2738768"
+    },
+    {
+      "filename": "chirps-v3.0.1997.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1997.02.3.tif",
+      "observedDate": "1997-02-28",
+      "etag": "\"678aaa65-2ec508\"",
+      "lastModified": "Fri, 17 Jan 2025 19:07:17 GMT",
+      "contentLength": "3065096"
+    },
+    {
+      "filename": "chirps-v3.0.1997.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1997.03.1.tif",
+      "observedDate": "1997-03-10",
+      "etag": "\"678aaa66-34a45c\"",
+      "lastModified": "Fri, 17 Jan 2025 19:07:18 GMT",
+      "contentLength": "3449948"
+    },
+    {
+      "filename": "chirps-v3.0.1997.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1997.03.2.tif",
+      "observedDate": "1997-03-20",
+      "etag": "\"678aaa67-37d84e\"",
+      "lastModified": "Fri, 17 Jan 2025 19:07:19 GMT",
+      "contentLength": "3659854"
+    },
+    {
+      "filename": "chirps-v3.0.1997.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1997.03.3.tif",
+      "observedDate": "1997-03-31",
+      "etag": "\"678aaa67-3d2240\"",
+      "lastModified": "Fri, 17 Jan 2025 19:07:19 GMT",
+      "contentLength": "4006464"
+    },
+    {
+      "filename": "chirps-v3.0.1997.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1997.12.1.tif",
+      "observedDate": "1997-12-10",
+      "etag": "\"678aaa7a-40d046\"",
+      "lastModified": "Fri, 17 Jan 2025 19:07:38 GMT",
+      "contentLength": "4247622"
+    },
+    {
+      "filename": "chirps-v3.0.1997.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1997.12.2.tif",
+      "observedDate": "1997-12-20",
+      "etag": "\"678aaa7b-417f7e\"",
+      "lastModified": "Fri, 17 Jan 2025 19:07:39 GMT",
+      "contentLength": "4292478"
+    },
+    {
+      "filename": "chirps-v3.0.1997.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1997.12.3.tif",
+      "observedDate": "1997-12-31",
+      "etag": "\"678aaa7c-3ad690\"",
+      "lastModified": "Fri, 17 Jan 2025 19:07:40 GMT",
+      "contentLength": "3856016"
+    },
+    {
+      "filename": "chirps-v3.0.1998.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1998.01.1.tif",
+      "observedDate": "1998-01-10",
+      "etag": "\"678aaa7c-448a1c\"",
+      "lastModified": "Fri, 17 Jan 2025 19:07:40 GMT",
+      "contentLength": "4491804"
+    },
+    {
+      "filename": "chirps-v3.0.1998.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1998.01.2.tif",
+      "observedDate": "1998-01-20",
+      "etag": "\"678aaa7d-323618\"",
+      "lastModified": "Fri, 17 Jan 2025 19:07:41 GMT",
+      "contentLength": "3290648"
+    },
+    {
+      "filename": "chirps-v3.0.1998.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1998.01.3.tif",
+      "observedDate": "1998-01-31",
+      "etag": "\"678aaa7e-3eb02a\"",
+      "lastModified": "Fri, 17 Jan 2025 19:07:42 GMT",
+      "contentLength": "4108330"
+    },
+    {
+      "filename": "chirps-v3.0.1998.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1998.02.1.tif",
+      "observedDate": "1998-02-10",
+      "etag": "\"678aaa7e-373474\"",
+      "lastModified": "Fri, 17 Jan 2025 19:07:42 GMT",
+      "contentLength": "3617908"
+    },
+    {
+      "filename": "chirps-v3.0.1998.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1998.02.2.tif",
+      "observedDate": "1998-02-20",
+      "etag": "\"678aaa7f-31b14c\"",
+      "lastModified": "Fri, 17 Jan 2025 19:07:43 GMT",
+      "contentLength": "3256652"
+    },
+    {
+      "filename": "chirps-v3.0.1998.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1998.02.3.tif",
+      "observedDate": "1998-02-28",
+      "etag": null,
+      "lastModified": null,
+      "contentLength": "178"
+    },
+    {
+      "filename": "chirps-v3.0.1998.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1998.03.1.tif",
+      "observedDate": "1998-03-10",
+      "etag": "\"678aaa80-35dbc6\"",
+      "lastModified": "Fri, 17 Jan 2025 19:07:44 GMT",
+      "contentLength": "3529670"
+    },
+    {
+      "filename": "chirps-v3.0.1998.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1998.03.2.tif",
+      "observedDate": "1998-03-20",
+      "etag": null,
+      "lastModified": null,
+      "contentLength": "178"
+    },
+    {
+      "filename": "chirps-v3.0.1998.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1998.03.3.tif",
+      "observedDate": "1998-03-31",
+      "etag": "\"678aaa82-46ba32\"",
+      "lastModified": "Fri, 17 Jan 2025 19:07:46 GMT",
+      "contentLength": "4635186"
+    },
+    {
+      "filename": "chirps-v3.0.1998.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1998.12.1.tif",
+      "observedDate": "1998-12-10",
+      "etag": "\"678aaa94-3e92c0\"",
+      "lastModified": "Fri, 17 Jan 2025 19:08:04 GMT",
+      "contentLength": "4100800"
+    },
+    {
+      "filename": "chirps-v3.0.1998.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1998.12.2.tif",
+      "observedDate": "1998-12-20",
+      "etag": null,
+      "lastModified": null,
+      "contentLength": "178"
+    },
+    {
+      "filename": "chirps-v3.0.1998.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1998.12.3.tif",
+      "observedDate": "1998-12-31",
+      "etag": "\"678aaa95-43ede6\"",
+      "lastModified": "Fri, 17 Jan 2025 19:08:05 GMT",
+      "contentLength": "4451814"
+    },
+    {
+      "filename": "chirps-v3.0.1999.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1999.01.1.tif",
+      "observedDate": "1999-01-10",
+      "etag": "\"678aaa96-3c6850\"",
+      "lastModified": "Fri, 17 Jan 2025 19:08:06 GMT",
+      "contentLength": "3958864"
+    },
+    {
+      "filename": "chirps-v3.0.1999.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1999.01.2.tif",
+      "observedDate": "1999-01-20",
+      "etag": "\"678aaa97-34f65e\"",
+      "lastModified": "Fri, 17 Jan 2025 19:08:07 GMT",
+      "contentLength": "3470942"
+    },
+    {
+      "filename": "chirps-v3.0.1999.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1999.01.3.tif",
+      "observedDate": "1999-01-31",
+      "etag": "\"678aaa98-35400e\"",
+      "lastModified": "Fri, 17 Jan 2025 19:08:08 GMT",
+      "contentLength": "3489806"
+    },
+    {
+      "filename": "chirps-v3.0.1999.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1999.02.1.tif",
+      "observedDate": "1999-02-10",
+      "etag": "\"678aaa98-395530\"",
+      "lastModified": "Fri, 17 Jan 2025 19:08:08 GMT",
+      "contentLength": "3757360"
+    },
+    {
+      "filename": "chirps-v3.0.1999.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1999.02.2.tif",
+      "observedDate": "1999-02-20",
+      "etag": "\"678aaa99-3ac606\"",
+      "lastModified": "Fri, 17 Jan 2025 19:08:09 GMT",
+      "contentLength": "3851782"
+    },
+    {
+      "filename": "chirps-v3.0.1999.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1999.02.3.tif",
+      "observedDate": "1999-02-28",
+      "etag": "\"678aaa9a-3214e2\"",
+      "lastModified": "Fri, 17 Jan 2025 19:08:10 GMT",
+      "contentLength": "3282146"
+    },
+    {
+      "filename": "chirps-v3.0.1999.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1999.03.1.tif",
+      "observedDate": "1999-03-10",
+      "etag": "\"678aaa9a-380ef8\"",
+      "lastModified": "Fri, 17 Jan 2025 19:08:10 GMT",
+      "contentLength": "3673848"
+    },
+    {
+      "filename": "chirps-v3.0.1999.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1999.03.2.tif",
+      "observedDate": "1999-03-20",
+      "etag": "\"678aaa9b-3b18b6\"",
+      "lastModified": "Fri, 17 Jan 2025 19:08:11 GMT",
+      "contentLength": "3872950"
+    },
+    {
+      "filename": "chirps-v3.0.1999.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1999.03.3.tif",
+      "observedDate": "1999-03-31",
+      "etag": null,
+      "lastModified": null,
+      "contentLength": "178"
+    },
+    {
+      "filename": "chirps-v3.0.1999.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1999.12.1.tif",
+      "observedDate": "1999-12-10",
+      "etag": "\"678aaaae-39b7aa\"",
+      "lastModified": "Fri, 17 Jan 2025 19:08:30 GMT",
+      "contentLength": "3782570"
+    },
+    {
+      "filename": "chirps-v3.0.1999.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1999.12.2.tif",
+      "observedDate": "1999-12-20",
+      "etag": null,
+      "lastModified": null,
+      "contentLength": "178"
+    },
+    {
+      "filename": "chirps-v3.0.1999.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.1999.12.3.tif",
+      "observedDate": "1999-12-31",
+      "etag": "\"678aaaaf-41a516\"",
+      "lastModified": "Fri, 17 Jan 2025 19:08:31 GMT",
+      "contentLength": "4302102"
+    },
+    {
+      "filename": "chirps-v3.0.2000.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2000.01.1.tif",
+      "observedDate": "2000-01-10",
+      "etag": "\"678aaab0-3cf1aa\"",
+      "lastModified": "Fri, 17 Jan 2025 19:08:32 GMT",
+      "contentLength": "3994026"
+    },
+    {
+      "filename": "chirps-v3.0.2000.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2000.01.2.tif",
+      "observedDate": "2000-01-20",
+      "etag": null,
+      "lastModified": null,
+      "contentLength": "178"
+    },
+    {
+      "filename": "chirps-v3.0.2000.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2000.01.3.tif",
+      "observedDate": "2000-01-31",
+      "etag": "\"678aaab1-38a15c\"",
+      "lastModified": "Fri, 17 Jan 2025 19:08:33 GMT",
+      "contentLength": "3711324"
+    },
+    {
+      "filename": "chirps-v3.0.2000.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2000.02.1.tif",
+      "observedDate": "2000-02-10",
+      "etag": "\"678aaab2-328602\"",
+      "lastModified": "Fri, 17 Jan 2025 19:08:34 GMT",
+      "contentLength": "3311106"
+    },
+    {
+      "filename": "chirps-v3.0.2000.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2000.02.2.tif",
+      "observedDate": "2000-02-20",
+      "etag": null,
+      "lastModified": null,
+      "contentLength": "178"
+    },
+    {
+      "filename": "chirps-v3.0.2000.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2000.02.3.tif",
+      "observedDate": "2000-02-29",
+      "etag": "\"678aaab3-31836a\"",
+      "lastModified": "Fri, 17 Jan 2025 19:08:35 GMT",
+      "contentLength": "3244906"
+    },
+    {
+      "filename": "chirps-v3.0.2000.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2000.03.1.tif",
+      "observedDate": "2000-03-10",
+      "etag": "\"678aaab3-30571c\"",
+      "lastModified": "Fri, 17 Jan 2025 19:08:35 GMT",
+      "contentLength": "3168028"
+    },
+    {
+      "filename": "chirps-v3.0.2000.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2000.03.2.tif",
+      "observedDate": "2000-03-20",
+      "etag": "\"678aaab4-33b45e\"",
+      "lastModified": "Fri, 17 Jan 2025 19:08:36 GMT",
+      "contentLength": "3388510"
+    },
+    {
+      "filename": "chirps-v3.0.2000.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2000.03.3.tif",
+      "observedDate": "2000-03-31",
+      "etag": "\"678aaab5-415b60\"",
+      "lastModified": "Fri, 17 Jan 2025 19:08:37 GMT",
+      "contentLength": "4283232"
+    },
+    {
+      "filename": "chirps-v3.0.2000.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2000.12.1.tif",
+      "observedDate": "2000-12-10",
+      "etag": "\"678aaac5-4720a2\"",
+      "lastModified": "Fri, 17 Jan 2025 19:08:53 GMT",
+      "contentLength": "4661410"
+    },
+    {
+      "filename": "chirps-v3.0.2000.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2000.12.2.tif",
+      "observedDate": "2000-12-20",
+      "etag": "\"678aaac6-3e842e\"",
+      "lastModified": "Fri, 17 Jan 2025 19:08:54 GMT",
+      "contentLength": "4097070"
+    },
+    {
+      "filename": "chirps-v3.0.2000.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2000.12.3.tif",
+      "observedDate": "2000-12-31",
+      "etag": "\"678aaac7-3ce8e8\"",
+      "lastModified": "Fri, 17 Jan 2025 19:08:55 GMT",
+      "contentLength": "3991784"
+    },
+    {
+      "filename": "chirps-v3.0.2001.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2001.01.1.tif",
+      "observedDate": "2001-01-10",
+      "etag": "\"678aaac7-3ae042\"",
+      "lastModified": "Fri, 17 Jan 2025 19:08:55 GMT",
+      "contentLength": "3858498"
+    },
+    {
+      "filename": "chirps-v3.0.2001.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2001.01.2.tif",
+      "observedDate": "2001-01-20",
+      "etag": "\"678aaac8-318af2\"",
+      "lastModified": "Fri, 17 Jan 2025 19:08:56 GMT",
+      "contentLength": "3246834"
+    },
+    {
+      "filename": "chirps-v3.0.2001.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2001.01.3.tif",
+      "observedDate": "2001-01-31",
+      "etag": "\"678aaac8-31d05a\"",
+      "lastModified": "Fri, 17 Jan 2025 19:08:56 GMT",
+      "contentLength": "3264602"
+    },
+    {
+      "filename": "chirps-v3.0.2001.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2001.02.1.tif",
+      "observedDate": "2001-02-10",
+      "etag": "\"678aaac9-33357a\"",
+      "lastModified": "Fri, 17 Jan 2025 19:08:57 GMT",
+      "contentLength": "3356026"
+    },
+    {
+      "filename": "chirps-v3.0.2001.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2001.02.2.tif",
+      "observedDate": "2001-02-20",
+      "etag": "\"678aaaca-3f8ae0\"",
+      "lastModified": "Fri, 17 Jan 2025 19:08:58 GMT",
+      "contentLength": "4164320"
+    },
+    {
+      "filename": "chirps-v3.0.2001.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2001.02.3.tif",
+      "observedDate": "2001-02-28",
+      "etag": "\"678aaaca-4444d4\"",
+      "lastModified": "Fri, 17 Jan 2025 19:08:58 GMT",
+      "contentLength": "4474068"
+    },
+    {
+      "filename": "chirps-v3.0.2001.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2001.03.1.tif",
+      "observedDate": "2001-03-10",
+      "etag": "\"678aaacb-41060e\"",
+      "lastModified": "Fri, 17 Jan 2025 19:08:59 GMT",
+      "contentLength": "4261390"
+    },
+    {
+      "filename": "chirps-v3.0.2001.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2001.03.2.tif",
+      "observedDate": "2001-03-20",
+      "etag": "\"678aaacc-42387c\"",
+      "lastModified": "Fri, 17 Jan 2025 19:09:00 GMT",
+      "contentLength": "4339836"
+    },
+    {
+      "filename": "chirps-v3.0.2001.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2001.03.3.tif",
+      "observedDate": "2001-03-31",
+      "etag": "\"678aaacc-3eeb1a\"",
+      "lastModified": "Fri, 17 Jan 2025 19:09:00 GMT",
+      "contentLength": "4123418"
+    },
+    {
+      "filename": "chirps-v3.0.2001.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2001.12.1.tif",
+      "observedDate": "2001-12-10",
+      "etag": null,
+      "lastModified": null,
+      "contentLength": "178"
+    },
+    {
+      "filename": "chirps-v3.0.2001.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2001.12.2.tif",
+      "observedDate": "2001-12-20",
+      "etag": "\"678aaadf-468c88\"",
+      "lastModified": "Fri, 17 Jan 2025 19:09:19 GMT",
+      "contentLength": "4623496"
+    },
+    {
+      "filename": "chirps-v3.0.2001.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2001.12.3.tif",
+      "observedDate": "2001-12-31",
+      "etag": "\"678aaae0-3f4d8c\"",
+      "lastModified": "Fri, 17 Jan 2025 19:09:20 GMT",
+      "contentLength": "4148620"
+    },
+    {
+      "filename": "chirps-v3.0.2002.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2002.01.1.tif",
+      "observedDate": "2002-01-10",
+      "etag": "\"678aaae0-466738\"",
+      "lastModified": "Fri, 17 Jan 2025 19:09:20 GMT",
+      "contentLength": "4613944"
+    },
+    {
+      "filename": "chirps-v3.0.2002.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2002.01.2.tif",
+      "observedDate": "2002-01-20",
+      "etag": "\"678aaae1-358d86\"",
+      "lastModified": "Fri, 17 Jan 2025 19:09:21 GMT",
+      "contentLength": "3509638"
+    },
+    {
+      "filename": "chirps-v3.0.2002.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2002.01.3.tif",
+      "observedDate": "2002-01-31",
+      "etag": "\"678aaae2-35ffea\"",
+      "lastModified": "Fri, 17 Jan 2025 19:09:22 GMT",
+      "contentLength": "3538922"
+    },
+    {
+      "filename": "chirps-v3.0.2002.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2002.02.1.tif",
+      "observedDate": "2002-02-10",
+      "etag": "\"678aaae2-36d896\"",
+      "lastModified": "Fri, 17 Jan 2025 19:09:22 GMT",
+      "contentLength": "3594390"
+    },
+    {
+      "filename": "chirps-v3.0.2002.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2002.02.2.tif",
+      "observedDate": "2002-02-20",
+      "etag": "\"678aaae3-35032c\"",
+      "lastModified": "Fri, 17 Jan 2025 19:09:23 GMT",
+      "contentLength": "3474220"
+    },
+    {
+      "filename": "chirps-v3.0.2002.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2002.02.3.tif",
+      "observedDate": "2002-02-28",
+      "etag": "\"678aaae4-421ae8\"",
+      "lastModified": "Fri, 17 Jan 2025 19:09:24 GMT",
+      "contentLength": "4332264"
+    },
+    {
+      "filename": "chirps-v3.0.2002.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2002.03.1.tif",
+      "observedDate": "2002-03-10",
+      "etag": "\"678aaae5-486706\"",
+      "lastModified": "Fri, 17 Jan 2025 19:09:25 GMT",
+      "contentLength": "4744966"
+    },
+    {
+      "filename": "chirps-v3.0.2002.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2002.03.2.tif",
+      "observedDate": "2002-03-20",
+      "etag": null,
+      "lastModified": null,
+      "contentLength": "178"
+    },
+    {
+      "filename": "chirps-v3.0.2002.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2002.03.3.tif",
+      "observedDate": "2002-03-31",
+      "etag": "\"678aaae6-411df6\"",
+      "lastModified": "Fri, 17 Jan 2025 19:09:26 GMT",
+      "contentLength": "4267510"
+    },
+    {
+      "filename": "chirps-v3.0.2002.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2002.12.1.tif",
+      "observedDate": "2002-12-10",
+      "etag": "\"678aaaf9-51f722\"",
+      "lastModified": "Fri, 17 Jan 2025 19:09:45 GMT",
+      "contentLength": "5371682"
+    },
+    {
+      "filename": "chirps-v3.0.2002.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2002.12.2.tif",
+      "observedDate": "2002-12-20",
+      "etag": "\"678aaafa-3b7d3a\"",
+      "lastModified": "Fri, 17 Jan 2025 19:09:46 GMT",
+      "contentLength": "3898682"
+    },
+    {
+      "filename": "chirps-v3.0.2002.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2002.12.3.tif",
+      "observedDate": "2002-12-31",
+      "etag": "\"678aaafa-3756fc\"",
+      "lastModified": "Fri, 17 Jan 2025 19:09:46 GMT",
+      "contentLength": "3626748"
+    },
+    {
+      "filename": "chirps-v3.0.2003.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2003.01.1.tif",
+      "observedDate": "2003-01-10",
+      "etag": "\"678aaafb-367cea\"",
+      "lastModified": "Fri, 17 Jan 2025 19:09:47 GMT",
+      "contentLength": "3570922"
+    },
+    {
+      "filename": "chirps-v3.0.2003.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2003.01.2.tif",
+      "observedDate": "2003-01-20",
+      "etag": "\"678aaafc-43d59e\"",
+      "lastModified": "Fri, 17 Jan 2025 19:09:48 GMT",
+      "contentLength": "4445598"
+    },
+    {
+      "filename": "chirps-v3.0.2003.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2003.01.3.tif",
+      "observedDate": "2003-01-31",
+      "etag": "\"678aaafc-3b05f4\"",
+      "lastModified": "Fri, 17 Jan 2025 19:09:48 GMT",
+      "contentLength": "3868148"
+    },
+    {
+      "filename": "chirps-v3.0.2003.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2003.02.1.tif",
+      "observedDate": "2003-02-10",
+      "etag": "\"678aaafd-3c82ba\"",
+      "lastModified": "Fri, 17 Jan 2025 19:09:49 GMT",
+      "contentLength": "3965626"
+    },
+    {
+      "filename": "chirps-v3.0.2003.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2003.02.2.tif",
+      "observedDate": "2003-02-20",
+      "etag": "\"678aaafe-4a0256\"",
+      "lastModified": "Fri, 17 Jan 2025 19:09:50 GMT",
+      "contentLength": "4850262"
+    },
+    {
+      "filename": "chirps-v3.0.2003.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2003.02.3.tif",
+      "observedDate": "2003-02-28",
+      "etag": "\"678aaaff-34fe5c\"",
+      "lastModified": "Fri, 17 Jan 2025 19:09:51 GMT",
+      "contentLength": "3472988"
+    },
+    {
+      "filename": "chirps-v3.0.2003.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2003.03.1.tif",
+      "observedDate": "2003-03-10",
+      "etag": "\"678aaaff-3ff41a\"",
+      "lastModified": "Fri, 17 Jan 2025 19:09:51 GMT",
+      "contentLength": "4191258"
+    },
+    {
+      "filename": "chirps-v3.0.2003.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2003.03.2.tif",
+      "observedDate": "2003-03-20",
+      "etag": "\"678aab00-383ff4\"",
+      "lastModified": "Fri, 17 Jan 2025 19:09:52 GMT",
+      "contentLength": "3686388"
+    },
+    {
+      "filename": "chirps-v3.0.2003.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2003.03.3.tif",
+      "observedDate": "2003-03-31",
+      "etag": "\"678aab01-3f3cbe\"",
+      "lastModified": "Fri, 17 Jan 2025 19:09:53 GMT",
+      "contentLength": "4144318"
+    },
+    {
+      "filename": "chirps-v3.0.2003.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2003.12.1.tif",
+      "observedDate": "2003-12-10",
+      "etag": "\"678aab13-447db4\"",
+      "lastModified": "Fri, 17 Jan 2025 19:10:11 GMT",
+      "contentLength": "4488628"
+    },
+    {
+      "filename": "chirps-v3.0.2003.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2003.12.2.tif",
+      "observedDate": "2003-12-20",
+      "etag": "\"678aab14-3b521e\"",
+      "lastModified": "Fri, 17 Jan 2025 19:10:12 GMT",
+      "contentLength": "3887646"
+    },
+    {
+      "filename": "chirps-v3.0.2003.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2003.12.3.tif",
+      "observedDate": "2003-12-31",
+      "etag": "\"678aab15-468132\"",
+      "lastModified": "Fri, 17 Jan 2025 19:10:13 GMT",
+      "contentLength": "4620594"
+    },
+    {
+      "filename": "chirps-v3.0.2004.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2004.01.1.tif",
+      "observedDate": "2004-01-10",
+      "etag": "\"678aab16-462080\"",
+      "lastModified": "Fri, 17 Jan 2025 19:10:14 GMT",
+      "contentLength": "4595840"
+    },
+    {
+      "filename": "chirps-v3.0.2004.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2004.01.2.tif",
+      "observedDate": "2004-01-20",
+      "etag": "\"678aab16-4271e6\"",
+      "lastModified": "Fri, 17 Jan 2025 19:10:14 GMT",
+      "contentLength": "4354534"
+    },
+    {
+      "filename": "chirps-v3.0.2004.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2004.01.3.tif",
+      "observedDate": "2004-01-31",
+      "etag": "\"678aab17-3f495c\"",
+      "lastModified": "Fri, 17 Jan 2025 19:10:15 GMT",
+      "contentLength": "4147548"
+    },
+    {
+      "filename": "chirps-v3.0.2004.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2004.02.1.tif",
+      "observedDate": "2004-02-10",
+      "etag": null,
+      "lastModified": null,
+      "contentLength": "178"
+    },
+    {
+      "filename": "chirps-v3.0.2004.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2004.02.2.tif",
+      "observedDate": "2004-02-20",
+      "etag": "\"678aab19-4613f0\"",
+      "lastModified": "Fri, 17 Jan 2025 19:10:17 GMT",
+      "contentLength": "4592624"
+    },
+    {
+      "filename": "chirps-v3.0.2004.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2004.02.3.tif",
+      "observedDate": "2004-02-29",
+      "etag": "\"678aab19-3b41d0\"",
+      "lastModified": "Fri, 17 Jan 2025 19:10:17 GMT",
+      "contentLength": "3883472"
+    },
+    {
+      "filename": "chirps-v3.0.2004.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2004.03.1.tif",
+      "observedDate": "2004-03-10",
+      "etag": "\"678aab1a-47c7f8\"",
+      "lastModified": "Fri, 17 Jan 2025 19:10:18 GMT",
+      "contentLength": "4704248"
+    },
+    {
+      "filename": "chirps-v3.0.2004.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2004.03.2.tif",
+      "observedDate": "2004-03-20",
+      "etag": null,
+      "lastModified": null,
+      "contentLength": "178"
+    },
+    {
+      "filename": "chirps-v3.0.2004.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2004.03.3.tif",
+      "observedDate": "2004-03-31",
+      "etag": "\"678aab1c-473056\"",
+      "lastModified": "Fri, 17 Jan 2025 19:10:20 GMT",
+      "contentLength": "4665430"
+    },
+    {
+      "filename": "chirps-v3.0.2004.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2004.12.1.tif",
+      "observedDate": "2004-12-10",
+      "etag": null,
+      "lastModified": null,
+      "contentLength": "178"
+    },
+    {
+      "filename": "chirps-v3.0.2004.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2004.12.2.tif",
+      "observedDate": "2004-12-20",
+      "etag": "\"678aab2f-42278a\"",
+      "lastModified": "Fri, 17 Jan 2025 19:10:39 GMT",
+      "contentLength": "4335498"
+    },
+    {
+      "filename": "chirps-v3.0.2004.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2004.12.3.tif",
+      "observedDate": "2004-12-31",
+      "etag": "\"678aab30-3c772e\"",
+      "lastModified": "Fri, 17 Jan 2025 19:10:40 GMT",
+      "contentLength": "3962670"
+    },
+    {
+      "filename": "chirps-v3.0.2005.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2005.01.1.tif",
+      "observedDate": "2005-01-10",
+      "etag": "\"678aab30-351e4c\"",
+      "lastModified": "Fri, 17 Jan 2025 19:10:40 GMT",
+      "contentLength": "3481164"
+    },
+    {
+      "filename": "chirps-v3.0.2005.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2005.01.2.tif",
+      "observedDate": "2005-01-20",
+      "etag": "\"678aab31-3e122c\"",
+      "lastModified": "Fri, 17 Jan 2025 19:10:41 GMT",
+      "contentLength": "4067884"
+    },
+    {
+      "filename": "chirps-v3.0.2005.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2005.01.3.tif",
+      "observedDate": "2005-01-31",
+      "etag": "\"678aab32-3c254a\"",
+      "lastModified": "Fri, 17 Jan 2025 19:10:42 GMT",
+      "contentLength": "3941706"
+    },
+    {
+      "filename": "chirps-v3.0.2005.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2005.02.1.tif",
+      "observedDate": "2005-02-10",
+      "etag": null,
+      "lastModified": null,
+      "contentLength": "178"
+    },
+    {
+      "filename": "chirps-v3.0.2005.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2005.02.2.tif",
+      "observedDate": "2005-02-20",
+      "etag": "\"678aab33-45dbc0\"",
+      "lastModified": "Fri, 17 Jan 2025 19:10:43 GMT",
+      "contentLength": "4578240"
+    },
+    {
+      "filename": "chirps-v3.0.2005.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2005.02.3.tif",
+      "observedDate": "2005-02-28",
+      "etag": "\"678aab34-40c18a\"",
+      "lastModified": "Fri, 17 Jan 2025 19:10:44 GMT",
+      "contentLength": "4243850"
+    },
+    {
+      "filename": "chirps-v3.0.2005.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2005.03.1.tif",
+      "observedDate": "2005-03-10",
+      "etag": "\"678aab35-478c66\"",
+      "lastModified": "Fri, 17 Jan 2025 19:10:45 GMT",
+      "contentLength": "4688998"
+    },
+    {
+      "filename": "chirps-v3.0.2005.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2005.03.2.tif",
+      "observedDate": "2005-03-20",
+      "etag": "\"678aab35-3dd0b8\"",
+      "lastModified": "Fri, 17 Jan 2025 19:10:45 GMT",
+      "contentLength": "4051128"
+    },
+    {
+      "filename": "chirps-v3.0.2005.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2005.03.3.tif",
+      "observedDate": "2005-03-31",
+      "etag": "\"678aab36-3871da\"",
+      "lastModified": "Fri, 17 Jan 2025 19:10:46 GMT",
+      "contentLength": "3699162"
+    },
+    {
+      "filename": "chirps-v3.0.2005.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2005.12.1.tif",
+      "observedDate": "2005-12-10",
+      "etag": "\"678aab48-3fb52c\"",
+      "lastModified": "Fri, 17 Jan 2025 19:11:04 GMT",
+      "contentLength": "4175148"
+    },
+    {
+      "filename": "chirps-v3.0.2005.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2005.12.2.tif",
+      "observedDate": "2005-12-20",
+      "etag": "\"678aab49-3dc60c\"",
+      "lastModified": "Fri, 17 Jan 2025 19:11:05 GMT",
+      "contentLength": "4048396"
+    },
+    {
+      "filename": "chirps-v3.0.2005.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2005.12.3.tif",
+      "observedDate": "2005-12-31",
+      "etag": "\"678aab49-459740\"",
+      "lastModified": "Fri, 17 Jan 2025 19:11:05 GMT",
+      "contentLength": "4560704"
+    },
+    {
+      "filename": "chirps-v3.0.2006.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2006.01.1.tif",
+      "observedDate": "2006-01-10",
+      "etag": "\"678aab4a-3e1ef8\"",
+      "lastModified": "Fri, 17 Jan 2025 19:11:06 GMT",
+      "contentLength": "4071160"
+    },
+    {
+      "filename": "chirps-v3.0.2006.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2006.01.2.tif",
+      "observedDate": "2006-01-20",
+      "etag": "\"678aab4b-4212c2\"",
+      "lastModified": "Fri, 17 Jan 2025 19:11:07 GMT",
+      "contentLength": "4330178"
+    },
+    {
+      "filename": "chirps-v3.0.2006.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2006.01.3.tif",
+      "observedDate": "2006-01-31",
+      "etag": "\"678aab4c-49aec6\"",
+      "lastModified": "Fri, 17 Jan 2025 19:11:08 GMT",
+      "contentLength": "4828870"
+    },
+    {
+      "filename": "chirps-v3.0.2006.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2006.02.1.tif",
+      "observedDate": "2006-02-10",
+      "etag": "\"678aab4c-45d01e\"",
+      "lastModified": "Fri, 17 Jan 2025 19:11:08 GMT",
+      "contentLength": "4575262"
+    },
+    {
+      "filename": "chirps-v3.0.2006.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2006.02.2.tif",
+      "observedDate": "2006-02-20",
+      "etag": "\"678aab4d-489e4c\"",
+      "lastModified": "Fri, 17 Jan 2025 19:11:09 GMT",
+      "contentLength": "4759116"
+    },
+    {
+      "filename": "chirps-v3.0.2006.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2006.02.3.tif",
+      "observedDate": "2006-02-28",
+      "etag": "\"678aab4e-3a43f8\"",
+      "lastModified": "Fri, 17 Jan 2025 19:11:10 GMT",
+      "contentLength": "3818488"
+    },
+    {
+      "filename": "chirps-v3.0.2006.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2006.03.1.tif",
+      "observedDate": "2006-03-10",
+      "etag": "\"678aab4f-3f56a2\"",
+      "lastModified": "Fri, 17 Jan 2025 19:11:11 GMT",
+      "contentLength": "4150946"
+    },
+    {
+      "filename": "chirps-v3.0.2006.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2006.03.2.tif",
+      "observedDate": "2006-03-20",
+      "etag": "\"678aab4f-3729d8\"",
+      "lastModified": "Fri, 17 Jan 2025 19:11:11 GMT",
+      "contentLength": "3615192"
+    },
+    {
+      "filename": "chirps-v3.0.2006.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2006.03.3.tif",
+      "observedDate": "2006-03-31",
+      "etag": "\"678aab50-409e74\"",
+      "lastModified": "Fri, 17 Jan 2025 19:11:12 GMT",
+      "contentLength": "4234868"
+    },
+    {
+      "filename": "chirps-v3.0.2006.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2006.12.1.tif",
+      "observedDate": "2006-12-10",
+      "etag": "\"678aab63-400f74\"",
+      "lastModified": "Fri, 17 Jan 2025 19:11:31 GMT",
+      "contentLength": "4198260"
+    },
+    {
+      "filename": "chirps-v3.0.2006.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2006.12.2.tif",
+      "observedDate": "2006-12-20",
+      "etag": "\"678aab63-3f0414\"",
+      "lastModified": "Fri, 17 Jan 2025 19:11:31 GMT",
+      "contentLength": "4129812"
+    },
+    {
+      "filename": "chirps-v3.0.2006.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2006.12.3.tif",
+      "observedDate": "2006-12-31",
+      "etag": "\"678aab64-3ae3d2\"",
+      "lastModified": "Fri, 17 Jan 2025 19:11:32 GMT",
+      "contentLength": "3859410"
+    },
+    {
+      "filename": "chirps-v3.0.2007.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2007.01.1.tif",
+      "observedDate": "2007-01-10",
+      "etag": "\"678aab65-37283c\"",
+      "lastModified": "Fri, 17 Jan 2025 19:11:33 GMT",
+      "contentLength": "3614780"
+    },
+    {
+      "filename": "chirps-v3.0.2007.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2007.01.2.tif",
+      "observedDate": "2007-01-20",
+      "etag": "\"678aab65-30b2e0\"",
+      "lastModified": "Fri, 17 Jan 2025 19:11:33 GMT",
+      "contentLength": "3191520"
+    },
+    {
+      "filename": "chirps-v3.0.2007.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2007.01.3.tif",
+      "observedDate": "2007-01-31",
+      "etag": "\"678aab66-41743a\"",
+      "lastModified": "Fri, 17 Jan 2025 19:11:34 GMT",
+      "contentLength": "4289594"
+    },
+    {
+      "filename": "chirps-v3.0.2007.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2007.02.1.tif",
+      "observedDate": "2007-02-10",
+      "etag": "\"678aab67-4548fe\"",
+      "lastModified": "Fri, 17 Jan 2025 19:11:35 GMT",
+      "contentLength": "4540670"
+    },
+    {
+      "filename": "chirps-v3.0.2007.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2007.02.2.tif",
+      "observedDate": "2007-02-20",
+      "etag": "\"678aab67-38907c\"",
+      "lastModified": "Fri, 17 Jan 2025 19:11:35 GMT",
+      "contentLength": "3707004"
+    },
+    {
+      "filename": "chirps-v3.0.2007.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2007.02.3.tif",
+      "observedDate": "2007-02-28",
+      "etag": "\"678aab68-3e0620\"",
+      "lastModified": "Fri, 17 Jan 2025 19:11:36 GMT",
+      "contentLength": "4064800"
+    },
+    {
+      "filename": "chirps-v3.0.2007.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2007.03.1.tif",
+      "observedDate": "2007-03-10",
+      "etag": "\"678aab69-3b053e\"",
+      "lastModified": "Fri, 17 Jan 2025 19:11:37 GMT",
+      "contentLength": "3867966"
+    },
+    {
+      "filename": "chirps-v3.0.2007.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2007.03.2.tif",
+      "observedDate": "2007-03-20",
+      "etag": "\"678aab69-379d52\"",
+      "lastModified": "Fri, 17 Jan 2025 19:11:37 GMT",
+      "contentLength": "3644754"
+    },
+    {
+      "filename": "chirps-v3.0.2007.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2007.03.3.tif",
+      "observedDate": "2007-03-31",
+      "etag": "\"678aab6a-4b080e\"",
+      "lastModified": "Fri, 17 Jan 2025 19:11:38 GMT",
+      "contentLength": "4917262"
+    },
+    {
+      "filename": "chirps-v3.0.2007.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2007.12.1.tif",
+      "observedDate": "2007-12-10",
+      "etag": "\"678aab7c-4326fa\"",
+      "lastModified": "Fri, 17 Jan 2025 19:11:56 GMT",
+      "contentLength": "4400890"
+    },
+    {
+      "filename": "chirps-v3.0.2007.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2007.12.2.tif",
+      "observedDate": "2007-12-20",
+      "etag": "\"678aab7d-3cd88e\"",
+      "lastModified": "Fri, 17 Jan 2025 19:11:57 GMT",
+      "contentLength": "3987598"
+    },
+    {
+      "filename": "chirps-v3.0.2007.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2007.12.3.tif",
+      "observedDate": "2007-12-31",
+      "etag": "\"678aab7e-375cb2\"",
+      "lastModified": "Fri, 17 Jan 2025 19:11:58 GMT",
+      "contentLength": "3628210"
+    },
+    {
+      "filename": "chirps-v3.0.2008.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2008.01.1.tif",
+      "observedDate": "2008-01-10",
+      "etag": "\"678aab7e-3ec4b4\"",
+      "lastModified": "Fri, 17 Jan 2025 19:11:58 GMT",
+      "contentLength": "4113588"
+    },
+    {
+      "filename": "chirps-v3.0.2008.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2008.01.2.tif",
+      "observedDate": "2008-01-20",
+      "etag": "\"678aab7f-3c88e2\"",
+      "lastModified": "Fri, 17 Jan 2025 19:11:59 GMT",
+      "contentLength": "3967202"
+    },
+    {
+      "filename": "chirps-v3.0.2008.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2008.01.3.tif",
+      "observedDate": "2008-01-31",
+      "etag": null,
+      "lastModified": null,
+      "contentLength": "178"
+    },
+    {
+      "filename": "chirps-v3.0.2008.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2008.02.1.tif",
+      "observedDate": "2008-02-10",
+      "etag": null,
+      "lastModified": null,
+      "contentLength": "178"
+    },
+    {
+      "filename": "chirps-v3.0.2008.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2008.02.2.tif",
+      "observedDate": "2008-02-20",
+      "etag": "\"678aab81-3a1f82\"",
+      "lastModified": "Fri, 17 Jan 2025 19:12:01 GMT",
+      "contentLength": "3809154"
+    },
+    {
+      "filename": "chirps-v3.0.2008.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2008.02.3.tif",
+      "observedDate": "2008-02-29",
+      "etag": "\"678aab82-3d558c\"",
+      "lastModified": "Fri, 17 Jan 2025 19:12:02 GMT",
+      "contentLength": "4019596"
+    },
+    {
+      "filename": "chirps-v3.0.2008.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2008.03.1.tif",
+      "observedDate": "2008-03-10",
+      "etag": "\"678aab82-3e76f2\"",
+      "lastModified": "Fri, 17 Jan 2025 19:12:02 GMT",
+      "contentLength": "4093682"
+    },
+    {
+      "filename": "chirps-v3.0.2008.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2008.03.2.tif",
+      "observedDate": "2008-03-20",
+      "etag": "\"678aab83-3b51ca\"",
+      "lastModified": "Fri, 17 Jan 2025 19:12:03 GMT",
+      "contentLength": "3887562"
+    },
+    {
+      "filename": "chirps-v3.0.2008.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2008.03.3.tif",
+      "observedDate": "2008-03-31",
+      "etag": "\"678aab84-388808\"",
+      "lastModified": "Fri, 17 Jan 2025 19:12:04 GMT",
+      "contentLength": "3704840"
+    },
+    {
+      "filename": "chirps-v3.0.2008.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2008.12.1.tif",
+      "observedDate": "2008-12-10",
+      "etag": "\"678aab96-3f6fc0\"",
+      "lastModified": "Fri, 17 Jan 2025 19:12:22 GMT",
+      "contentLength": "4157376"
+    },
+    {
+      "filename": "chirps-v3.0.2008.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2008.12.2.tif",
+      "observedDate": "2008-12-20",
+      "etag": "\"678aab96-3e02c0\"",
+      "lastModified": "Fri, 17 Jan 2025 19:12:22 GMT",
+      "contentLength": "4063936"
+    },
+    {
+      "filename": "chirps-v3.0.2008.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2008.12.3.tif",
+      "observedDate": "2008-12-31",
+      "etag": "\"678aab97-434bd0\"",
+      "lastModified": "Fri, 17 Jan 2025 19:12:23 GMT",
+      "contentLength": "4410320"
+    },
+    {
+      "filename": "chirps-v3.0.2009.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2009.01.1.tif",
+      "observedDate": "2009-01-10",
+      "etag": "\"678aab98-49e32e\"",
+      "lastModified": "Fri, 17 Jan 2025 19:12:24 GMT",
+      "contentLength": "4842286"
+    },
+    {
+      "filename": "chirps-v3.0.2009.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2009.01.2.tif",
+      "observedDate": "2009-01-20",
+      "etag": "\"678aab99-4f0a64\"",
+      "lastModified": "Fri, 17 Jan 2025 19:12:25 GMT",
+      "contentLength": "5180004"
+    },
+    {
+      "filename": "chirps-v3.0.2009.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2009.01.3.tif",
+      "observedDate": "2009-01-31",
+      "etag": "\"678aab9a-45a28c\"",
+      "lastModified": "Fri, 17 Jan 2025 19:12:26 GMT",
+      "contentLength": "4563596"
+    },
+    {
+      "filename": "chirps-v3.0.2009.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2009.02.1.tif",
+      "observedDate": "2009-02-10",
+      "etag": "\"678aab9a-3bf038\"",
+      "lastModified": "Fri, 17 Jan 2025 19:12:26 GMT",
+      "contentLength": "3928120"
+    },
+    {
+      "filename": "chirps-v3.0.2009.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2009.02.2.tif",
+      "observedDate": "2009-02-20",
+      "etag": "\"678aab9b-3f3632\"",
+      "lastModified": "Fri, 17 Jan 2025 19:12:27 GMT",
+      "contentLength": "4142642"
+    },
+    {
+      "filename": "chirps-v3.0.2009.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2009.02.3.tif",
+      "observedDate": "2009-02-28",
+      "etag": "\"678aab9c-4024b6\"",
+      "lastModified": "Fri, 17 Jan 2025 19:12:28 GMT",
+      "contentLength": "4203702"
+    },
+    {
+      "filename": "chirps-v3.0.2009.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2009.03.1.tif",
+      "observedDate": "2009-03-10",
+      "etag": "\"678aab9c-475040\"",
+      "lastModified": "Fri, 17 Jan 2025 19:12:28 GMT",
+      "contentLength": "4673600"
+    },
+    {
+      "filename": "chirps-v3.0.2009.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2009.03.2.tif",
+      "observedDate": "2009-03-20",
+      "etag": "\"678aab9d-3e9104\"",
+      "lastModified": "Fri, 17 Jan 2025 19:12:29 GMT",
+      "contentLength": "4100356"
+    },
+    {
+      "filename": "chirps-v3.0.2009.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2009.03.3.tif",
+      "observedDate": "2009-03-31",
+      "etag": "\"678aab9e-42ec74\"",
+      "lastModified": "Fri, 17 Jan 2025 19:12:30 GMT",
+      "contentLength": "4385908"
+    },
+    {
+      "filename": "chirps-v3.0.2009.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2009.12.1.tif",
+      "observedDate": "2009-12-10",
+      "etag": "\"678aabb0-43d6dc\"",
+      "lastModified": "Fri, 17 Jan 2025 19:12:48 GMT",
+      "contentLength": "4445916"
+    },
+    {
+      "filename": "chirps-v3.0.2009.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2009.12.2.tif",
+      "observedDate": "2009-12-20",
+      "etag": "\"678aabb1-415336\"",
+      "lastModified": "Fri, 17 Jan 2025 19:12:49 GMT",
+      "contentLength": "4281142"
+    },
+    {
+      "filename": "chirps-v3.0.2009.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2009.12.3.tif",
+      "observedDate": "2009-12-31",
+      "etag": "\"678aabb2-3fa54e\"",
+      "lastModified": "Fri, 17 Jan 2025 19:12:50 GMT",
+      "contentLength": "4171086"
+    },
+    {
+      "filename": "chirps-v3.0.2010.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2010.01.1.tif",
+      "observedDate": "2010-01-10",
+      "etag": "\"678aabb2-37d858\"",
+      "lastModified": "Fri, 17 Jan 2025 19:12:50 GMT",
+      "contentLength": "3659864"
+    },
+    {
+      "filename": "chirps-v3.0.2010.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2010.01.2.tif",
+      "observedDate": "2010-01-20",
+      "etag": "\"678aabb3-3fd69a\"",
+      "lastModified": "Fri, 17 Jan 2025 19:12:51 GMT",
+      "contentLength": "4183706"
+    },
+    {
+      "filename": "chirps-v3.0.2010.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2010.01.3.tif",
+      "observedDate": "2010-01-31",
+      "etag": "\"678aabb4-3e00ea\"",
+      "lastModified": "Fri, 17 Jan 2025 19:12:52 GMT",
+      "contentLength": "4063466"
+    },
+    {
+      "filename": "chirps-v3.0.2010.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2010.02.1.tif",
+      "observedDate": "2010-02-10",
+      "etag": "\"678aabb5-3e8bfc\"",
+      "lastModified": "Fri, 17 Jan 2025 19:12:53 GMT",
+      "contentLength": "4099068"
+    },
+    {
+      "filename": "chirps-v3.0.2010.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2010.02.2.tif",
+      "observedDate": "2010-02-20",
+      "etag": "\"678aabb5-3b4344\"",
+      "lastModified": "Fri, 17 Jan 2025 19:12:53 GMT",
+      "contentLength": "3883844"
+    },
+    {
+      "filename": "chirps-v3.0.2010.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2010.02.3.tif",
+      "observedDate": "2010-02-28",
+      "etag": "\"678aabb6-3ccf76\"",
+      "lastModified": "Fri, 17 Jan 2025 19:12:54 GMT",
+      "contentLength": "3985270"
+    },
+    {
+      "filename": "chirps-v3.0.2010.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2010.03.1.tif",
+      "observedDate": "2010-03-10",
+      "etag": "\"678aabb7-42c8e2\"",
+      "lastModified": "Fri, 17 Jan 2025 19:12:55 GMT",
+      "contentLength": "4376802"
+    },
+    {
+      "filename": "chirps-v3.0.2010.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2010.03.2.tif",
+      "observedDate": "2010-03-20",
+      "etag": "\"678aabb7-3c8af2\"",
+      "lastModified": "Fri, 17 Jan 2025 19:12:55 GMT",
+      "contentLength": "3967730"
+    },
+    {
+      "filename": "chirps-v3.0.2010.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2010.03.3.tif",
+      "observedDate": "2010-03-31",
+      "etag": "\"678aabb8-3a1e08\"",
+      "lastModified": "Fri, 17 Jan 2025 19:12:56 GMT",
+      "contentLength": "3808776"
+    },
+    {
+      "filename": "chirps-v3.0.2010.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2010.12.1.tif",
+      "observedDate": "2010-12-10",
+      "etag": "\"678aabca-39c378\"",
+      "lastModified": "Fri, 17 Jan 2025 19:13:14 GMT",
+      "contentLength": "3785592"
+    },
+    {
+      "filename": "chirps-v3.0.2010.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2010.12.2.tif",
+      "observedDate": "2010-12-20",
+      "etag": "\"678aabcb-415eb6\"",
+      "lastModified": "Fri, 17 Jan 2025 19:13:15 GMT",
+      "contentLength": "4284086"
+    },
+    {
+      "filename": "chirps-v3.0.2010.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2010.12.3.tif",
+      "observedDate": "2010-12-31",
+      "etag": "\"678aabcc-448d42\"",
+      "lastModified": "Fri, 17 Jan 2025 19:13:16 GMT",
+      "contentLength": "4492610"
+    },
+    {
+      "filename": "chirps-v3.0.2011.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2011.01.1.tif",
+      "observedDate": "2011-01-10",
+      "etag": "\"678aabcd-3c57fa\"",
+      "lastModified": "Fri, 17 Jan 2025 19:13:17 GMT",
+      "contentLength": "3954682"
+    },
+    {
+      "filename": "chirps-v3.0.2011.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2011.01.2.tif",
+      "observedDate": "2011-01-20",
+      "etag": "\"678aabcd-3e403c\"",
+      "lastModified": "Fri, 17 Jan 2025 19:13:17 GMT",
+      "contentLength": "4079676"
+    },
+    {
+      "filename": "chirps-v3.0.2011.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2011.01.3.tif",
+      "observedDate": "2011-01-31",
+      "etag": "\"678aabce-3e5e2c\"",
+      "lastModified": "Fri, 17 Jan 2025 19:13:18 GMT",
+      "contentLength": "4087340"
+    },
+    {
+      "filename": "chirps-v3.0.2011.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2011.02.1.tif",
+      "observedDate": "2011-02-10",
+      "etag": "\"678aabcf-3d923a\"",
+      "lastModified": "Fri, 17 Jan 2025 19:13:19 GMT",
+      "contentLength": "4035130"
+    },
+    {
+      "filename": "chirps-v3.0.2011.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2011.02.2.tif",
+      "observedDate": "2011-02-20",
+      "etag": "\"678aabcf-359e84\"",
+      "lastModified": "Fri, 17 Jan 2025 19:13:19 GMT",
+      "contentLength": "3513988"
+    },
+    {
+      "filename": "chirps-v3.0.2011.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2011.02.3.tif",
+      "observedDate": "2011-02-28",
+      "etag": "\"678aabd0-39719c\"",
+      "lastModified": "Fri, 17 Jan 2025 19:13:20 GMT",
+      "contentLength": "3764636"
+    },
+    {
+      "filename": "chirps-v3.0.2011.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2011.03.1.tif",
+      "observedDate": "2011-03-10",
+      "etag": "\"678aabd1-3f8184\"",
+      "lastModified": "Fri, 17 Jan 2025 19:13:21 GMT",
+      "contentLength": "4161924"
+    },
+    {
+      "filename": "chirps-v3.0.2011.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2011.03.2.tif",
+      "observedDate": "2011-03-20",
+      "etag": "\"678aabd1-3f3242\"",
+      "lastModified": "Fri, 17 Jan 2025 19:13:21 GMT",
+      "contentLength": "4141634"
+    },
+    {
+      "filename": "chirps-v3.0.2011.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2011.03.3.tif",
+      "observedDate": "2011-03-31",
+      "etag": "\"678aabd2-38ed2e\"",
+      "lastModified": "Fri, 17 Jan 2025 19:13:22 GMT",
+      "contentLength": "3730734"
+    },
+    {
+      "filename": "chirps-v3.0.2011.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2011.12.1.tif",
+      "observedDate": "2011-12-10",
+      "etag": "\"678aabe4-35ecda\"",
+      "lastModified": "Fri, 17 Jan 2025 19:13:40 GMT",
+      "contentLength": "3534042"
+    },
+    {
+      "filename": "chirps-v3.0.2011.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2011.12.2.tif",
+      "observedDate": "2011-12-20",
+      "etag": "\"678aabe5-3e141c\"",
+      "lastModified": "Fri, 17 Jan 2025 19:13:41 GMT",
+      "contentLength": "4068380"
+    },
+    {
+      "filename": "chirps-v3.0.2011.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2011.12.3.tif",
+      "observedDate": "2011-12-31",
+      "etag": "\"678aabe6-3abd8a\"",
+      "lastModified": "Fri, 17 Jan 2025 19:13:42 GMT",
+      "contentLength": "3849610"
+    },
+    {
+      "filename": "chirps-v3.0.2012.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2012.01.1.tif",
+      "observedDate": "2012-01-10",
+      "etag": "\"678aabe6-35399a\"",
+      "lastModified": "Fri, 17 Jan 2025 19:13:42 GMT",
+      "contentLength": "3488154"
+    },
+    {
+      "filename": "chirps-v3.0.2012.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2012.01.2.tif",
+      "observedDate": "2012-01-20",
+      "etag": "\"678aabe7-324132\"",
+      "lastModified": "Fri, 17 Jan 2025 19:13:43 GMT",
+      "contentLength": "3293490"
+    },
+    {
+      "filename": "chirps-v3.0.2012.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2012.01.3.tif",
+      "observedDate": "2012-01-31",
+      "etag": "\"678aabe7-3b1d2a\"",
+      "lastModified": "Fri, 17 Jan 2025 19:13:43 GMT",
+      "contentLength": "3874090"
+    },
+    {
+      "filename": "chirps-v3.0.2012.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2012.02.1.tif",
+      "observedDate": "2012-02-10",
+      "etag": "\"678aabe8-47ab40\"",
+      "lastModified": "Fri, 17 Jan 2025 19:13:44 GMT",
+      "contentLength": "4696896"
+    },
+    {
+      "filename": "chirps-v3.0.2012.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2012.02.2.tif",
+      "observedDate": "2012-02-20",
+      "etag": "\"678aabe9-430c00\"",
+      "lastModified": "Fri, 17 Jan 2025 19:13:45 GMT",
+      "contentLength": "4393984"
+    },
+    {
+      "filename": "chirps-v3.0.2012.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2012.02.3.tif",
+      "observedDate": "2012-02-29",
+      "etag": "\"678aabea-3b26d0\"",
+      "lastModified": "Fri, 17 Jan 2025 19:13:46 GMT",
+      "contentLength": "3876560"
+    },
+    {
+      "filename": "chirps-v3.0.2012.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2012.03.1.tif",
+      "observedDate": "2012-03-10",
+      "etag": "\"678aabea-36e1fc\"",
+      "lastModified": "Fri, 17 Jan 2025 19:13:46 GMT",
+      "contentLength": "3596796"
+    },
+    {
+      "filename": "chirps-v3.0.2012.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2012.03.2.tif",
+      "observedDate": "2012-03-20",
+      "etag": "\"678aabeb-36d6ae\"",
+      "lastModified": "Fri, 17 Jan 2025 19:13:47 GMT",
+      "contentLength": "3593902"
+    },
+    {
+      "filename": "chirps-v3.0.2012.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2012.03.3.tif",
+      "observedDate": "2012-03-31",
+      "etag": "\"678aabec-4622d2\"",
+      "lastModified": "Fri, 17 Jan 2025 19:13:48 GMT",
+      "contentLength": "4596434"
+    },
+    {
+      "filename": "chirps-v3.0.2012.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2012.12.1.tif",
+      "observedDate": "2012-12-10",
+      "etag": "\"678aabfe-48d00a\"",
+      "lastModified": "Fri, 17 Jan 2025 19:14:06 GMT",
+      "contentLength": "4771850"
+    },
+    {
+      "filename": "chirps-v3.0.2012.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2012.12.2.tif",
+      "observedDate": "2012-12-20",
+      "etag": "\"678aabff-3cef3e\"",
+      "lastModified": "Fri, 17 Jan 2025 19:14:07 GMT",
+      "contentLength": "3993406"
+    },
+    {
+      "filename": "chirps-v3.0.2012.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2012.12.3.tif",
+      "observedDate": "2012-12-31",
+      "etag": "\"678aac00-38d3cc\"",
+      "lastModified": "Fri, 17 Jan 2025 19:14:08 GMT",
+      "contentLength": "3724236"
+    },
+    {
+      "filename": "chirps-v3.0.2013.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2013.01.1.tif",
+      "observedDate": "2013-01-10",
+      "etag": "\"678aac00-38e4b6\"",
+      "lastModified": "Fri, 17 Jan 2025 19:14:08 GMT",
+      "contentLength": "3728566"
+    },
+    {
+      "filename": "chirps-v3.0.2013.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2013.01.2.tif",
+      "observedDate": "2013-01-20",
+      "etag": "\"678aac01-38631a\"",
+      "lastModified": "Fri, 17 Jan 2025 19:14:09 GMT",
+      "contentLength": "3695386"
+    },
+    {
+      "filename": "chirps-v3.0.2013.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2013.01.3.tif",
+      "observedDate": "2013-01-31",
+      "etag": "\"678aac02-48390e\"",
+      "lastModified": "Fri, 17 Jan 2025 19:14:10 GMT",
+      "contentLength": "4733198"
+    },
+    {
+      "filename": "chirps-v3.0.2013.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2013.02.1.tif",
+      "observedDate": "2013-02-10",
+      "etag": "\"678aac02-37b984\"",
+      "lastModified": "Fri, 17 Jan 2025 19:14:10 GMT",
+      "contentLength": "3651972"
+    },
+    {
+      "filename": "chirps-v3.0.2013.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2013.02.2.tif",
+      "observedDate": "2013-02-20",
+      "etag": "\"678aac03-38fe80\"",
+      "lastModified": "Fri, 17 Jan 2025 19:14:11 GMT",
+      "contentLength": "3735168"
+    },
+    {
+      "filename": "chirps-v3.0.2013.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2013.02.3.tif",
+      "observedDate": "2013-02-28",
+      "etag": "\"678aac04-3854de\"",
+      "lastModified": "Fri, 17 Jan 2025 19:14:12 GMT",
+      "contentLength": "3691742"
+    },
+    {
+      "filename": "chirps-v3.0.2013.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2013.03.1.tif",
+      "observedDate": "2013-03-10",
+      "etag": "\"678aac05-47bef6\"",
+      "lastModified": "Fri, 17 Jan 2025 19:14:13 GMT",
+      "contentLength": "4701942"
+    },
+    {
+      "filename": "chirps-v3.0.2013.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2013.03.2.tif",
+      "observedDate": "2013-03-20",
+      "etag": null,
+      "lastModified": null,
+      "contentLength": "178"
+    },
+    {
+      "filename": "chirps-v3.0.2013.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2013.03.3.tif",
+      "observedDate": "2013-03-31",
+      "etag": "\"678aac06-3e06f0\"",
+      "lastModified": "Fri, 17 Jan 2025 19:14:14 GMT",
+      "contentLength": "4065008"
+    },
+    {
+      "filename": "chirps-v3.0.2013.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2013.12.1.tif",
+      "observedDate": "2013-12-10",
+      "etag": "\"678aac18-3fe21a\"",
+      "lastModified": "Fri, 17 Jan 2025 19:14:32 GMT",
+      "contentLength": "4186650"
+    },
+    {
+      "filename": "chirps-v3.0.2013.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2013.12.2.tif",
+      "observedDate": "2013-12-20",
+      "etag": "\"678aac19-44c90a\"",
+      "lastModified": "Fri, 17 Jan 2025 19:14:33 GMT",
+      "contentLength": "4507914"
+    },
+    {
+      "filename": "chirps-v3.0.2013.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2013.12.3.tif",
+      "observedDate": "2013-12-31",
+      "etag": "\"678aac1a-3ba7be\"",
+      "lastModified": "Fri, 17 Jan 2025 19:14:34 GMT",
+      "contentLength": "3909566"
+    },
+    {
+      "filename": "chirps-v3.0.2014.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2014.01.1.tif",
+      "observedDate": "2014-01-10",
+      "etag": "\"678aac1a-3a8116\"",
+      "lastModified": "Fri, 17 Jan 2025 19:14:34 GMT",
+      "contentLength": "3834134"
+    },
+    {
+      "filename": "chirps-v3.0.2014.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2014.01.2.tif",
+      "observedDate": "2014-01-20",
+      "etag": "\"678aac1b-376018\"",
+      "lastModified": "Fri, 17 Jan 2025 19:14:35 GMT",
+      "contentLength": "3629080"
+    },
+    {
+      "filename": "chirps-v3.0.2014.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2014.01.3.tif",
+      "observedDate": "2014-01-31",
+      "etag": "\"678aac1c-44d3b8\"",
+      "lastModified": "Fri, 17 Jan 2025 19:14:36 GMT",
+      "contentLength": "4510648"
+    },
+    {
+      "filename": "chirps-v3.0.2014.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2014.02.1.tif",
+      "observedDate": "2014-02-10",
+      "etag": "\"678aac1d-3432a2\"",
+      "lastModified": "Fri, 17 Jan 2025 19:14:37 GMT",
+      "contentLength": "3420834"
+    },
+    {
+      "filename": "chirps-v3.0.2014.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2014.02.2.tif",
+      "observedDate": "2014-02-20",
+      "etag": "\"678aac1d-3351ea\"",
+      "lastModified": "Fri, 17 Jan 2025 19:14:37 GMT",
+      "contentLength": "3363306"
+    },
+    {
+      "filename": "chirps-v3.0.2014.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2014.02.3.tif",
+      "observedDate": "2014-02-28",
+      "etag": "\"678aac1e-3a3cc2\"",
+      "lastModified": "Fri, 17 Jan 2025 19:14:38 GMT",
+      "contentLength": "3816642"
+    },
+    {
+      "filename": "chirps-v3.0.2014.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2014.03.1.tif",
+      "observedDate": "2014-03-10",
+      "etag": "\"678aac1f-44fb40\"",
+      "lastModified": "Fri, 17 Jan 2025 19:14:39 GMT",
+      "contentLength": "4520768"
+    },
+    {
+      "filename": "chirps-v3.0.2014.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2014.03.2.tif",
+      "observedDate": "2014-03-20",
+      "etag": "\"678aac1f-3dc2a6\"",
+      "lastModified": "Fri, 17 Jan 2025 19:14:39 GMT",
+      "contentLength": "4047526"
+    },
+    {
+      "filename": "chirps-v3.0.2014.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2014.03.3.tif",
+      "observedDate": "2014-03-31",
+      "etag": "\"678aac20-454318\"",
+      "lastModified": "Fri, 17 Jan 2025 19:14:40 GMT",
+      "contentLength": "4539160"
+    },
+    {
+      "filename": "chirps-v3.0.2014.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2014.12.1.tif",
+      "observedDate": "2014-12-10",
+      "etag": "\"678aac33-3d102e\"",
+      "lastModified": "Fri, 17 Jan 2025 19:14:59 GMT",
+      "contentLength": "4001838"
+    },
+    {
+      "filename": "chirps-v3.0.2014.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2014.12.2.tif",
+      "observedDate": "2014-12-20",
+      "etag": "\"678aac33-3d0520\"",
+      "lastModified": "Fri, 17 Jan 2025 19:14:59 GMT",
+      "contentLength": "3999008"
+    },
+    {
+      "filename": "chirps-v3.0.2014.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2014.12.3.tif",
+      "observedDate": "2014-12-31",
+      "etag": "\"678aac34-333c20\"",
+      "lastModified": "Fri, 17 Jan 2025 19:15:00 GMT",
+      "contentLength": "3357728"
+    },
+    {
+      "filename": "chirps-v3.0.2015.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2015.01.1.tif",
+      "observedDate": "2015-01-10",
+      "etag": "\"678aac35-3c8cda\"",
+      "lastModified": "Fri, 17 Jan 2025 19:15:01 GMT",
+      "contentLength": "3968218"
+    },
+    {
+      "filename": "chirps-v3.0.2015.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2015.01.2.tif",
+      "observedDate": "2015-01-20",
+      "etag": "\"678aac35-37bab8\"",
+      "lastModified": "Fri, 17 Jan 2025 19:15:01 GMT",
+      "contentLength": "3652280"
+    },
+    {
+      "filename": "chirps-v3.0.2015.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2015.01.3.tif",
+      "observedDate": "2015-01-31",
+      "etag": "\"678aac36-3e28b8\"",
+      "lastModified": "Fri, 17 Jan 2025 19:15:02 GMT",
+      "contentLength": "4073656"
+    },
+    {
+      "filename": "chirps-v3.0.2015.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2015.02.1.tif",
+      "observedDate": "2015-02-10",
+      "etag": "\"678aac37-394760\"",
+      "lastModified": "Fri, 17 Jan 2025 19:15:03 GMT",
+      "contentLength": "3753824"
+    },
+    {
+      "filename": "chirps-v3.0.2015.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2015.02.2.tif",
+      "observedDate": "2015-02-20",
+      "etag": "\"678aac37-3d1f80\"",
+      "lastModified": "Fri, 17 Jan 2025 19:15:03 GMT",
+      "contentLength": "4005760"
+    },
+    {
+      "filename": "chirps-v3.0.2015.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2015.02.3.tif",
+      "observedDate": "2015-02-28",
+      "etag": "\"678aac38-42491e\"",
+      "lastModified": "Fri, 17 Jan 2025 19:15:04 GMT",
+      "contentLength": "4344094"
+    },
+    {
+      "filename": "chirps-v3.0.2015.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2015.03.1.tif",
+      "observedDate": "2015-03-10",
+      "etag": "\"678aac39-3bb1c2\"",
+      "lastModified": "Fri, 17 Jan 2025 19:15:05 GMT",
+      "contentLength": "3912130"
+    },
+    {
+      "filename": "chirps-v3.0.2015.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2015.03.2.tif",
+      "observedDate": "2015-03-20",
+      "etag": "\"678aac3a-484e90\"",
+      "lastModified": "Fri, 17 Jan 2025 19:15:06 GMT",
+      "contentLength": "4738704"
+    },
+    {
+      "filename": "chirps-v3.0.2015.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2015.03.3.tif",
+      "observedDate": "2015-03-31",
+      "etag": "\"678aac3a-49b966\"",
+      "lastModified": "Fri, 17 Jan 2025 19:15:06 GMT",
+      "contentLength": "4831590"
+    },
+    {
+      "filename": "chirps-v3.0.2015.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2015.12.1.tif",
+      "observedDate": "2015-12-10",
+      "etag": "\"678aac4d-4229a2\"",
+      "lastModified": "Fri, 17 Jan 2025 19:15:25 GMT",
+      "contentLength": "4336034"
+    },
+    {
+      "filename": "chirps-v3.0.2015.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2015.12.2.tif",
+      "observedDate": "2015-12-20",
+      "etag": "\"678aac4d-3427f2\"",
+      "lastModified": "Fri, 17 Jan 2025 19:15:25 GMT",
+      "contentLength": "3418098"
+    },
+    {
+      "filename": "chirps-v3.0.2015.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2015.12.3.tif",
+      "observedDate": "2015-12-31",
+      "etag": "\"678aac4e-448858\"",
+      "lastModified": "Fri, 17 Jan 2025 19:15:26 GMT",
+      "contentLength": "4491352"
+    },
+    {
+      "filename": "chirps-v3.0.2016.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2016.01.1.tif",
+      "observedDate": "2016-01-10",
+      "etag": "\"678aac4f-4b34ba\"",
+      "lastModified": "Fri, 17 Jan 2025 19:15:27 GMT",
+      "contentLength": "4928698"
+    },
+    {
+      "filename": "chirps-v3.0.2016.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2016.01.2.tif",
+      "observedDate": "2016-01-20",
+      "etag": "\"678aac4f-307f0c\"",
+      "lastModified": "Fri, 17 Jan 2025 19:15:27 GMT",
+      "contentLength": "3178252"
+    },
+    {
+      "filename": "chirps-v3.0.2016.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2016.01.3.tif",
+      "observedDate": "2016-01-31",
+      "etag": null,
+      "lastModified": null,
+      "contentLength": "178"
+    },
+    {
+      "filename": "chirps-v3.0.2016.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2016.02.1.tif",
+      "observedDate": "2016-02-10",
+      "etag": "\"678aac51-359728\"",
+      "lastModified": "Fri, 17 Jan 2025 19:15:29 GMT",
+      "contentLength": "3512104"
+    },
+    {
+      "filename": "chirps-v3.0.2016.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2016.02.2.tif",
+      "observedDate": "2016-02-20",
+      "etag": "\"678aac52-3f1d32\"",
+      "lastModified": "Fri, 17 Jan 2025 19:15:30 GMT",
+      "contentLength": "4136242"
+    },
+    {
+      "filename": "chirps-v3.0.2016.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2016.02.3.tif",
+      "observedDate": "2016-02-29",
+      "etag": "\"678aac52-44ce8a\"",
+      "lastModified": "Fri, 17 Jan 2025 19:15:30 GMT",
+      "contentLength": "4509322"
+    },
+    {
+      "filename": "chirps-v3.0.2016.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2016.03.1.tif",
+      "observedDate": "2016-03-10",
+      "etag": "\"678aac53-42cc0e\"",
+      "lastModified": "Fri, 17 Jan 2025 19:15:31 GMT",
+      "contentLength": "4377614"
+    },
+    {
+      "filename": "chirps-v3.0.2016.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2016.03.2.tif",
+      "observedDate": "2016-03-20",
+      "etag": "\"678aac54-3f3f2a\"",
+      "lastModified": "Fri, 17 Jan 2025 19:15:32 GMT",
+      "contentLength": "4144938"
+    },
+    {
+      "filename": "chirps-v3.0.2016.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2016.03.3.tif",
+      "observedDate": "2016-03-31",
+      "etag": "\"678aac54-4f5306\"",
+      "lastModified": "Fri, 17 Jan 2025 19:15:32 GMT",
+      "contentLength": "5198598"
+    },
+    {
+      "filename": "chirps-v3.0.2016.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2016.12.1.tif",
+      "observedDate": "2016-12-10",
+      "etag": "\"678aac67-3f12b4\"",
+      "lastModified": "Fri, 17 Jan 2025 19:15:51 GMT",
+      "contentLength": "4133556"
+    },
+    {
+      "filename": "chirps-v3.0.2016.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2016.12.2.tif",
+      "observedDate": "2016-12-20",
+      "etag": "\"678aac67-47ebca\"",
+      "lastModified": "Fri, 17 Jan 2025 19:15:51 GMT",
+      "contentLength": "4713418"
+    },
+    {
+      "filename": "chirps-v3.0.2016.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2016.12.3.tif",
+      "observedDate": "2016-12-31",
+      "etag": "\"678aac68-414aae\"",
+      "lastModified": "Fri, 17 Jan 2025 19:15:52 GMT",
+      "contentLength": "4278958"
+    },
+    {
+      "filename": "chirps-v3.0.2017.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2017.01.1.tif",
+      "observedDate": "2017-01-10",
+      "etag": "\"678aac69-3b44f8\"",
+      "lastModified": "Fri, 17 Jan 2025 19:15:53 GMT",
+      "contentLength": "3884280"
+    },
+    {
+      "filename": "chirps-v3.0.2017.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2017.01.2.tif",
+      "observedDate": "2017-01-20",
+      "etag": "\"678aac6a-37e476\"",
+      "lastModified": "Fri, 17 Jan 2025 19:15:54 GMT",
+      "contentLength": "3662966"
+    },
+    {
+      "filename": "chirps-v3.0.2017.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2017.01.3.tif",
+      "observedDate": "2017-01-31",
+      "etag": "\"678aac6a-3d93e0\"",
+      "lastModified": "Fri, 17 Jan 2025 19:15:54 GMT",
+      "contentLength": "4035552"
+    },
+    {
+      "filename": "chirps-v3.0.2017.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2017.02.1.tif",
+      "observedDate": "2017-02-10",
+      "etag": "\"678aac6b-378d5e\"",
+      "lastModified": "Fri, 17 Jan 2025 19:15:55 GMT",
+      "contentLength": "3640670"
+    },
+    {
+      "filename": "chirps-v3.0.2017.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2017.02.2.tif",
+      "observedDate": "2017-02-20",
+      "etag": "\"678aac6c-40e590\"",
+      "lastModified": "Fri, 17 Jan 2025 19:15:56 GMT",
+      "contentLength": "4253072"
+    },
+    {
+      "filename": "chirps-v3.0.2017.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2017.02.3.tif",
+      "observedDate": "2017-02-28",
+      "etag": "\"678aac6c-357ba2\"",
+      "lastModified": "Fri, 17 Jan 2025 19:15:56 GMT",
+      "contentLength": "3505058"
+    },
+    {
+      "filename": "chirps-v3.0.2017.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2017.03.1.tif",
+      "observedDate": "2017-03-10",
+      "etag": "\"678aac6d-39ae06\"",
+      "lastModified": "Fri, 17 Jan 2025 19:15:57 GMT",
+      "contentLength": "3780102"
+    },
+    {
+      "filename": "chirps-v3.0.2017.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2017.03.2.tif",
+      "observedDate": "2017-03-20",
+      "etag": "\"678aac6e-3cddec\"",
+      "lastModified": "Fri, 17 Jan 2025 19:15:58 GMT",
+      "contentLength": "3988972"
+    },
+    {
+      "filename": "chirps-v3.0.2017.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2017.03.3.tif",
+      "observedDate": "2017-03-31",
+      "etag": "\"678aac6e-3f1110\"",
+      "lastModified": "Fri, 17 Jan 2025 19:15:58 GMT",
+      "contentLength": "4133136"
+    },
+    {
+      "filename": "chirps-v3.0.2017.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2017.12.1.tif",
+      "observedDate": "2017-12-10",
+      "etag": "\"678aac81-41ffda\"",
+      "lastModified": "Fri, 17 Jan 2025 19:16:17 GMT",
+      "contentLength": "4325338"
+    },
+    {
+      "filename": "chirps-v3.0.2017.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2017.12.2.tif",
+      "observedDate": "2017-12-20",
+      "etag": "\"678aac82-45472c\"",
+      "lastModified": "Fri, 17 Jan 2025 19:16:18 GMT",
+      "contentLength": "4540204"
+    },
+    {
+      "filename": "chirps-v3.0.2017.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2017.12.3.tif",
+      "observedDate": "2017-12-31",
+      "etag": "\"678aac82-45fe34\"",
+      "lastModified": "Fri, 17 Jan 2025 19:16:18 GMT",
+      "contentLength": "4587060"
+    },
+    {
+      "filename": "chirps-v3.0.2018.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2018.01.1.tif",
+      "observedDate": "2018-01-10",
+      "etag": "\"678aac83-362f92\"",
+      "lastModified": "Fri, 17 Jan 2025 19:16:19 GMT",
+      "contentLength": "3551122"
+    },
+    {
+      "filename": "chirps-v3.0.2018.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2018.01.2.tif",
+      "observedDate": "2018-01-20",
+      "etag": "\"678aac84-2ed78c\"",
+      "lastModified": "Fri, 17 Jan 2025 19:16:20 GMT",
+      "contentLength": "3069836"
+    },
+    {
+      "filename": "chirps-v3.0.2018.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2018.01.3.tif",
+      "observedDate": "2018-01-31",
+      "etag": "\"678aac84-3f59aa\"",
+      "lastModified": "Fri, 17 Jan 2025 19:16:20 GMT",
+      "contentLength": "4151722"
+    },
+    {
+      "filename": "chirps-v3.0.2018.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2018.02.1.tif",
+      "observedDate": "2018-02-10",
+      "etag": null,
+      "lastModified": null,
+      "contentLength": "178"
+    },
+    {
+      "filename": "chirps-v3.0.2018.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2018.02.2.tif",
+      "observedDate": "2018-02-20",
+      "etag": "\"678aac86-452a54\"",
+      "lastModified": "Fri, 17 Jan 2025 19:16:22 GMT",
+      "contentLength": "4532820"
+    },
+    {
+      "filename": "chirps-v3.0.2018.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2018.02.3.tif",
+      "observedDate": "2018-02-28",
+      "etag": "\"678aac86-40ee06\"",
+      "lastModified": "Fri, 17 Jan 2025 19:16:22 GMT",
+      "contentLength": "4255238"
+    },
+    {
+      "filename": "chirps-v3.0.2018.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2018.03.1.tif",
+      "observedDate": "2018-03-10",
+      "etag": "\"678aac87-3b9e9a\"",
+      "lastModified": "Fri, 17 Jan 2025 19:16:23 GMT",
+      "contentLength": "3907226"
+    },
+    {
+      "filename": "chirps-v3.0.2018.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2018.03.2.tif",
+      "observedDate": "2018-03-20",
+      "etag": "\"678aac88-3d7bcc\"",
+      "lastModified": "Fri, 17 Jan 2025 19:16:24 GMT",
+      "contentLength": "4029388"
+    },
+    {
+      "filename": "chirps-v3.0.2018.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2018.03.3.tif",
+      "observedDate": "2018-03-31",
+      "etag": "\"678aac89-46c5b4\"",
+      "lastModified": "Fri, 17 Jan 2025 19:16:25 GMT",
+      "contentLength": "4638132"
+    },
+    {
+      "filename": "chirps-v3.0.2018.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2018.12.1.tif",
+      "observedDate": "2018-12-10",
+      "etag": "\"678aac9c-3b3c30\"",
+      "lastModified": "Fri, 17 Jan 2025 19:16:44 GMT",
+      "contentLength": "3882032"
+    },
+    {
+      "filename": "chirps-v3.0.2018.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2018.12.2.tif",
+      "observedDate": "2018-12-20",
+      "etag": "\"678aac9c-371c74\"",
+      "lastModified": "Fri, 17 Jan 2025 19:16:44 GMT",
+      "contentLength": "3611764"
+    },
+    {
+      "filename": "chirps-v3.0.2018.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2018.12.3.tif",
+      "observedDate": "2018-12-31",
+      "etag": "\"678aac9d-41cebc\"",
+      "lastModified": "Fri, 17 Jan 2025 19:16:45 GMT",
+      "contentLength": "4312764"
+    },
+    {
+      "filename": "chirps-v3.0.2019.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2019.01.1.tif",
+      "observedDate": "2019-01-10",
+      "etag": "\"678aac9e-4860f8\"",
+      "lastModified": "Fri, 17 Jan 2025 19:16:46 GMT",
+      "contentLength": "4743416"
+    },
+    {
+      "filename": "chirps-v3.0.2019.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2019.01.2.tif",
+      "observedDate": "2019-01-20",
+      "etag": "\"678aac9e-39eb7c\"",
+      "lastModified": "Fri, 17 Jan 2025 19:16:46 GMT",
+      "contentLength": "3795836"
+    },
+    {
+      "filename": "chirps-v3.0.2019.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2019.01.3.tif",
+      "observedDate": "2019-01-31",
+      "etag": "\"678aac9f-41ee68\"",
+      "lastModified": "Fri, 17 Jan 2025 19:16:47 GMT",
+      "contentLength": "4320872"
+    },
+    {
+      "filename": "chirps-v3.0.2019.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2019.02.1.tif",
+      "observedDate": "2019-02-10",
+      "etag": "\"678aaca0-3ebb44\"",
+      "lastModified": "Fri, 17 Jan 2025 19:16:48 GMT",
+      "contentLength": "4111172"
+    },
+    {
+      "filename": "chirps-v3.0.2019.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2019.02.2.tif",
+      "observedDate": "2019-02-20",
+      "etag": "\"678aaca1-39f906\"",
+      "lastModified": "Fri, 17 Jan 2025 19:16:49 GMT",
+      "contentLength": "3799302"
+    },
+    {
+      "filename": "chirps-v3.0.2019.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2019.02.3.tif",
+      "observedDate": "2019-02-28",
+      "etag": "\"678aaca1-40a39a\"",
+      "lastModified": "Fri, 17 Jan 2025 19:16:49 GMT",
+      "contentLength": "4236186"
+    },
+    {
+      "filename": "chirps-v3.0.2019.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2019.03.1.tif",
+      "observedDate": "2019-03-10",
+      "etag": "\"678aaca2-3be8dc\"",
+      "lastModified": "Fri, 17 Jan 2025 19:16:50 GMT",
+      "contentLength": "3926236"
+    },
+    {
+      "filename": "chirps-v3.0.2019.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2019.03.2.tif",
+      "observedDate": "2019-03-20",
+      "etag": "\"678aaca3-396a94\"",
+      "lastModified": "Fri, 17 Jan 2025 19:16:51 GMT",
+      "contentLength": "3762836"
+    },
+    {
+      "filename": "chirps-v3.0.2019.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2019.03.3.tif",
+      "observedDate": "2019-03-31",
+      "etag": "\"678aaca3-4c4826\"",
+      "lastModified": "Fri, 17 Jan 2025 19:16:51 GMT",
+      "contentLength": "4999206"
+    },
+    {
+      "filename": "chirps-v3.0.2019.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2019.12.1.tif",
+      "observedDate": "2019-12-10",
+      "etag": "\"678aacb5-3feca4\"",
+      "lastModified": "Fri, 17 Jan 2025 19:17:09 GMT",
+      "contentLength": "4189348"
+    },
+    {
+      "filename": "chirps-v3.0.2019.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2019.12.2.tif",
+      "observedDate": "2019-12-20",
+      "etag": "\"678aacb6-3dd5ea\"",
+      "lastModified": "Fri, 17 Jan 2025 19:17:10 GMT",
+      "contentLength": "4052458"
+    },
+    {
+      "filename": "chirps-v3.0.2019.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2019.12.3.tif",
+      "observedDate": "2019-12-31",
+      "etag": "\"678aacb7-35ce00\"",
+      "lastModified": "Fri, 17 Jan 2025 19:17:11 GMT",
+      "contentLength": "3526144"
+    },
+    {
+      "filename": "chirps-v3.0.2020.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2020.01.1.tif",
+      "observedDate": "2020-01-10",
+      "etag": "\"678aacb7-35e206\"",
+      "lastModified": "Fri, 17 Jan 2025 19:17:11 GMT",
+      "contentLength": "3531270"
+    },
+    {
+      "filename": "chirps-v3.0.2020.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2020.01.2.tif",
+      "observedDate": "2020-01-20",
+      "etag": "\"678aacb8-32ed76\"",
+      "lastModified": "Fri, 17 Jan 2025 19:17:12 GMT",
+      "contentLength": "3337590"
+    },
+    {
+      "filename": "chirps-v3.0.2020.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2020.01.3.tif",
+      "observedDate": "2020-01-31",
+      "etag": "\"678aacb9-3c5404\"",
+      "lastModified": "Fri, 17 Jan 2025 19:17:13 GMT",
+      "contentLength": "3953668"
+    },
+    {
+      "filename": "chirps-v3.0.2020.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2020.02.1.tif",
+      "observedDate": "2020-02-10",
+      "etag": "\"678aacb9-33ec52\"",
+      "lastModified": "Fri, 17 Jan 2025 19:17:13 GMT",
+      "contentLength": "3402834"
+    },
+    {
+      "filename": "chirps-v3.0.2020.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2020.02.2.tif",
+      "observedDate": "2020-02-20",
+      "etag": "\"678aacba-3e38dc\"",
+      "lastModified": "Fri, 17 Jan 2025 19:17:14 GMT",
+      "contentLength": "4077788"
+    },
+    {
+      "filename": "chirps-v3.0.2020.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2020.02.3.tif",
+      "observedDate": "2020-02-29",
+      "etag": "\"678aacbb-37dc32\"",
+      "lastModified": "Fri, 17 Jan 2025 19:17:15 GMT",
+      "contentLength": "3660850"
+    },
+    {
+      "filename": "chirps-v3.0.2020.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2020.03.1.tif",
+      "observedDate": "2020-03-10",
+      "etag": "\"678aacbb-3d0e04\"",
+      "lastModified": "Fri, 17 Jan 2025 19:17:15 GMT",
+      "contentLength": "4001284"
+    },
+    {
+      "filename": "chirps-v3.0.2020.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2020.03.2.tif",
+      "observedDate": "2020-03-20",
+      "etag": "\"678aacbc-4177d6\"",
+      "lastModified": "Fri, 17 Jan 2025 19:17:16 GMT",
+      "contentLength": "4290518"
+    },
+    {
+      "filename": "chirps-v3.0.2020.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2020.03.3.tif",
+      "observedDate": "2020-03-31",
+      "etag": "\"678aacbd-424b78\"",
+      "lastModified": "Fri, 17 Jan 2025 19:17:17 GMT",
+      "contentLength": "4344696"
+    },
+    {
+      "filename": "chirps-v3.0.2020.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2020.12.1.tif",
+      "observedDate": "2020-12-10",
+      "etag": "\"678aacce-360170\"",
+      "lastModified": "Fri, 17 Jan 2025 19:17:34 GMT",
+      "contentLength": "3539312"
+    },
+    {
+      "filename": "chirps-v3.0.2020.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2020.12.2.tif",
+      "observedDate": "2020-12-20",
+      "etag": "\"678aaccf-3afbd8\"",
+      "lastModified": "Fri, 17 Jan 2025 19:17:35 GMT",
+      "contentLength": "3865560"
+    },
+    {
+      "filename": "chirps-v3.0.2020.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2020.12.3.tif",
+      "observedDate": "2020-12-31",
+      "etag": "\"678aacd0-3c1874\"",
+      "lastModified": "Fri, 17 Jan 2025 19:17:36 GMT",
+      "contentLength": "3938420"
+    },
+    {
+      "filename": "chirps-v3.0.2021.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2021.01.1.tif",
+      "observedDate": "2021-01-10",
+      "etag": "\"678aacd1-38df38\"",
+      "lastModified": "Fri, 17 Jan 2025 19:17:37 GMT",
+      "contentLength": "3727160"
+    },
+    {
+      "filename": "chirps-v3.0.2021.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2021.01.2.tif",
+      "observedDate": "2021-01-20",
+      "etag": "\"678aacd1-37f964\"",
+      "lastModified": "Fri, 17 Jan 2025 19:17:37 GMT",
+      "contentLength": "3668324"
+    },
+    {
+      "filename": "chirps-v3.0.2021.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2021.01.3.tif",
+      "observedDate": "2021-01-31",
+      "etag": "\"678aacd2-352590\"",
+      "lastModified": "Fri, 17 Jan 2025 19:17:38 GMT",
+      "contentLength": "3483024"
+    },
+    {
+      "filename": "chirps-v3.0.2021.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2021.02.1.tif",
+      "observedDate": "2021-02-10",
+      "etag": "\"678aacd3-3fa58a\"",
+      "lastModified": "Fri, 17 Jan 2025 19:17:39 GMT",
+      "contentLength": "4171146"
+    },
+    {
+      "filename": "chirps-v3.0.2021.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2021.02.2.tif",
+      "observedDate": "2021-02-20",
+      "etag": "\"678aacd3-379534\"",
+      "lastModified": "Fri, 17 Jan 2025 19:17:39 GMT",
+      "contentLength": "3642676"
+    },
+    {
+      "filename": "chirps-v3.0.2021.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2021.02.3.tif",
+      "observedDate": "2021-02-28",
+      "etag": "\"678aacd4-33050c\"",
+      "lastModified": "Fri, 17 Jan 2025 19:17:40 GMT",
+      "contentLength": "3343628"
+    },
+    {
+      "filename": "chirps-v3.0.2021.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2021.03.1.tif",
+      "observedDate": "2021-03-10",
+      "etag": "\"678aacd5-35f4e2\"",
+      "lastModified": "Fri, 17 Jan 2025 19:17:41 GMT",
+      "contentLength": "3536098"
+    },
+    {
+      "filename": "chirps-v3.0.2021.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2021.03.2.tif",
+      "observedDate": "2021-03-20",
+      "etag": "\"678aacd5-3dd780\"",
+      "lastModified": "Fri, 17 Jan 2025 19:17:41 GMT",
+      "contentLength": "4052864"
+    },
+    {
+      "filename": "chirps-v3.0.2021.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2021.03.3.tif",
+      "observedDate": "2021-03-31",
+      "etag": "\"678aacd6-3bf664\"",
+      "lastModified": "Fri, 17 Jan 2025 19:17:42 GMT",
+      "contentLength": "3929700"
+    },
+    {
+      "filename": "chirps-v3.0.2021.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2021.12.1.tif",
+      "observedDate": "2021-12-10",
+      "etag": "\"678aace8-3c6664\"",
+      "lastModified": "Fri, 17 Jan 2025 19:18:00 GMT",
+      "contentLength": "3958372"
+    },
+    {
+      "filename": "chirps-v3.0.2021.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2021.12.2.tif",
+      "observedDate": "2021-12-20",
+      "etag": "\"678aace9-420af8\"",
+      "lastModified": "Fri, 17 Jan 2025 19:18:01 GMT",
+      "contentLength": "4328184"
+    },
+    {
+      "filename": "chirps-v3.0.2021.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2021.12.3.tif",
+      "observedDate": "2021-12-31",
+      "etag": "\"678aace9-438046\"",
+      "lastModified": "Fri, 17 Jan 2025 19:18:01 GMT",
+      "contentLength": "4423750"
+    },
+    {
+      "filename": "chirps-v3.0.2022.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2022.01.1.tif",
+      "observedDate": "2022-01-10",
+      "etag": "\"678aacea-417bc2\"",
+      "lastModified": "Fri, 17 Jan 2025 19:18:02 GMT",
+      "contentLength": "4291522"
+    },
+    {
+      "filename": "chirps-v3.0.2022.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2022.01.2.tif",
+      "observedDate": "2022-01-20",
+      "etag": "\"678aaceb-3772b4\"",
+      "lastModified": "Fri, 17 Jan 2025 19:18:03 GMT",
+      "contentLength": "3633844"
+    },
+    {
+      "filename": "chirps-v3.0.2022.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2022.01.3.tif",
+      "observedDate": "2022-01-31",
+      "etag": "\"678aacec-3404ae\"",
+      "lastModified": "Fri, 17 Jan 2025 19:18:04 GMT",
+      "contentLength": "3409070"
+    },
+    {
+      "filename": "chirps-v3.0.2022.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2022.02.1.tif",
+      "observedDate": "2022-02-10",
+      "etag": "\"678aacec-310c36\"",
+      "lastModified": "Fri, 17 Jan 2025 19:18:04 GMT",
+      "contentLength": "3214390"
+    },
+    {
+      "filename": "chirps-v3.0.2022.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2022.02.2.tif",
+      "observedDate": "2022-02-20",
+      "etag": "\"678aaced-36e10c\"",
+      "lastModified": "Fri, 17 Jan 2025 19:18:05 GMT",
+      "contentLength": "3596556"
+    },
+    {
+      "filename": "chirps-v3.0.2022.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2022.02.3.tif",
+      "observedDate": "2022-02-28",
+      "etag": "\"678aaced-354932\"",
+      "lastModified": "Fri, 17 Jan 2025 19:18:05 GMT",
+      "contentLength": "3492146"
+    },
+    {
+      "filename": "chirps-v3.0.2022.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2022.03.1.tif",
+      "observedDate": "2022-03-10",
+      "etag": "\"678aacee-3ee364\"",
+      "lastModified": "Fri, 17 Jan 2025 19:18:06 GMT",
+      "contentLength": "4121444"
+    },
+    {
+      "filename": "chirps-v3.0.2022.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2022.03.2.tif",
+      "observedDate": "2022-03-20",
+      "etag": "\"678aacef-3b8dbc\"",
+      "lastModified": "Fri, 17 Jan 2025 19:18:07 GMT",
+      "contentLength": "3902908"
+    },
+    {
+      "filename": "chirps-v3.0.2022.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2022.03.3.tif",
+      "observedDate": "2022-03-31",
+      "etag": "\"678aacef-399c60\"",
+      "lastModified": "Fri, 17 Jan 2025 19:18:07 GMT",
+      "contentLength": "3775584"
+    },
+    {
+      "filename": "chirps-v3.0.2022.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2022.12.1.tif",
+      "observedDate": "2022-12-10",
+      "etag": "\"678aad02-3c4dd4\"",
+      "lastModified": "Fri, 17 Jan 2025 19:18:26 GMT",
+      "contentLength": "3952084"
+    },
+    {
+      "filename": "chirps-v3.0.2022.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2022.12.2.tif",
+      "observedDate": "2022-12-20",
+      "etag": "\"678aad02-3b9a0c\"",
+      "lastModified": "Fri, 17 Jan 2025 19:18:26 GMT",
+      "contentLength": "3906060"
+    },
+    {
+      "filename": "chirps-v3.0.2022.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2022.12.3.tif",
+      "observedDate": "2022-12-31",
+      "etag": "\"678aad03-418042\"",
+      "lastModified": "Fri, 17 Jan 2025 19:18:27 GMT",
+      "contentLength": "4292674"
+    },
+    {
+      "filename": "chirps-v3.0.2023.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2023.01.1.tif",
+      "observedDate": "2023-01-10",
+      "etag": "\"678aad04-39e1a2\"",
+      "lastModified": "Fri, 17 Jan 2025 19:18:28 GMT",
+      "contentLength": "3793314"
+    },
+    {
+      "filename": "chirps-v3.0.2023.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2023.01.2.tif",
+      "observedDate": "2023-01-20",
+      "etag": "\"678aad05-315d58\"",
+      "lastModified": "Fri, 17 Jan 2025 19:18:29 GMT",
+      "contentLength": "3235160"
+    },
+    {
+      "filename": "chirps-v3.0.2023.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2023.01.3.tif",
+      "observedDate": "2023-01-31",
+      "etag": "\"678aad05-34380c\"",
+      "lastModified": "Fri, 17 Jan 2025 19:18:29 GMT",
+      "contentLength": "3422220"
+    },
+    {
+      "filename": "chirps-v3.0.2023.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2023.02.1.tif",
+      "observedDate": "2023-02-10",
+      "etag": "\"678aad06-3bd2e4\"",
+      "lastModified": "Fri, 17 Jan 2025 19:18:30 GMT",
+      "contentLength": "3920612"
+    },
+    {
+      "filename": "chirps-v3.0.2023.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2023.02.2.tif",
+      "observedDate": "2023-02-20",
+      "etag": "\"678aad07-371fa4\"",
+      "lastModified": "Fri, 17 Jan 2025 19:18:31 GMT",
+      "contentLength": "3612580"
+    },
+    {
+      "filename": "chirps-v3.0.2023.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2023.02.3.tif",
+      "observedDate": "2023-02-28",
+      "etag": "\"678aad08-3224cc\"",
+      "lastModified": "Fri, 17 Jan 2025 19:18:32 GMT",
+      "contentLength": "3286220"
+    },
+    {
+      "filename": "chirps-v3.0.2023.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2023.03.1.tif",
+      "observedDate": "2023-03-10",
+      "etag": "\"678aad08-423a04\"",
+      "lastModified": "Fri, 17 Jan 2025 19:18:32 GMT",
+      "contentLength": "4340228"
+    },
+    {
+      "filename": "chirps-v3.0.2023.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2023.03.2.tif",
+      "observedDate": "2023-03-20",
+      "etag": "\"678aad09-47c522\"",
+      "lastModified": "Fri, 17 Jan 2025 19:18:33 GMT",
+      "contentLength": "4703522"
+    },
+    {
+      "filename": "chirps-v3.0.2023.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2023.03.3.tif",
+      "observedDate": "2023-03-31",
+      "etag": "\"678aad0a-414612\"",
+      "lastModified": "Fri, 17 Jan 2025 19:18:34 GMT",
+      "contentLength": "4277778"
+    },
+    {
+      "filename": "chirps-v3.0.2023.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2023.12.1.tif",
+      "observedDate": "2023-12-10",
+      "etag": "\"678aad1e-401508\"",
+      "lastModified": "Fri, 17 Jan 2025 19:18:54 GMT",
+      "contentLength": "4199688"
+    },
+    {
+      "filename": "chirps-v3.0.2023.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2023.12.2.tif",
+      "observedDate": "2023-12-20",
+      "etag": "\"678aad1f-3e6214\"",
+      "lastModified": "Fri, 17 Jan 2025 19:18:55 GMT",
+      "contentLength": "4088340"
+    },
+    {
+      "filename": "chirps-v3.0.2023.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2023.12.3.tif",
+      "observedDate": "2023-12-31",
+      "etag": "\"678aad1f-39f390\"",
+      "lastModified": "Fri, 17 Jan 2025 19:18:55 GMT",
+      "contentLength": "3797904"
+    },
+    {
+      "filename": "chirps-v3.0.2024.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2024.01.1.tif",
+      "observedDate": "2024-01-10",
+      "etag": "\"678aad20-39264a\"",
+      "lastModified": "Fri, 17 Jan 2025 19:18:56 GMT",
+      "contentLength": "3745354"
+    },
+    {
+      "filename": "chirps-v3.0.2024.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2024.01.2.tif",
+      "observedDate": "2024-01-20",
+      "etag": "\"678aad21-34260a\"",
+      "lastModified": "Fri, 17 Jan 2025 19:18:57 GMT",
+      "contentLength": "3417610"
+    },
+    {
+      "filename": "chirps-v3.0.2024.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2024.01.3.tif",
+      "observedDate": "2024-01-31",
+      "etag": "\"678aad21-3aabe8\"",
+      "lastModified": "Fri, 17 Jan 2025 19:18:57 GMT",
+      "contentLength": "3845096"
+    },
+    {
+      "filename": "chirps-v3.0.2024.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2024.02.1.tif",
+      "observedDate": "2024-02-10",
+      "etag": "\"678aad22-377de4\"",
+      "lastModified": "Fri, 17 Jan 2025 19:18:58 GMT",
+      "contentLength": "3636708"
+    },
+    {
+      "filename": "chirps-v3.0.2024.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2024.02.2.tif",
+      "observedDate": "2024-02-20",
+      "etag": "\"678aad23-390fbc\"",
+      "lastModified": "Fri, 17 Jan 2025 19:18:59 GMT",
+      "contentLength": "3739580"
+    },
+    {
+      "filename": "chirps-v3.0.2024.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2024.02.3.tif",
+      "observedDate": "2024-02-29",
+      "etag": "\"678aad23-3c8fd4\"",
+      "lastModified": "Fri, 17 Jan 2025 19:18:59 GMT",
+      "contentLength": "3968980"
+    },
+    {
+      "filename": "chirps-v3.0.2024.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2024.03.1.tif",
+      "observedDate": "2024-03-10",
+      "etag": "\"678aad24-38b384\"",
+      "lastModified": "Fri, 17 Jan 2025 19:19:00 GMT",
+      "contentLength": "3715972"
+    },
+    {
+      "filename": "chirps-v3.0.2024.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2024.03.2.tif",
+      "observedDate": "2024-03-20",
+      "etag": "\"678aad25-3e9f4c\"",
+      "lastModified": "Fri, 17 Jan 2025 19:19:01 GMT",
+      "contentLength": "4104012"
+    },
+    {
+      "filename": "chirps-v3.0.2024.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2024.03.3.tif",
+      "observedDate": "2024-03-31",
+      "etag": "\"678aad25-4d7efe\"",
+      "lastModified": "Fri, 17 Jan 2025 19:19:01 GMT",
+      "contentLength": "5078782"
+    },
+    {
+      "filename": "chirps-v3.0.2024.12.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2024.12.1.tif",
+      "observedDate": "2024-12-10",
+      "etag": "\"678aad37-3a5094\"",
+      "lastModified": "Fri, 17 Jan 2025 19:19:19 GMT",
+      "contentLength": "3821716"
+    },
+    {
+      "filename": "chirps-v3.0.2024.12.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2024.12.2.tif",
+      "observedDate": "2024-12-20",
+      "etag": "\"678aad37-39a510\"",
+      "lastModified": "Fri, 17 Jan 2025 19:19:19 GMT",
+      "contentLength": "3777808"
+    },
+    {
+      "filename": "chirps-v3.0.2024.12.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2024.12.3.tif",
+      "observedDate": "2024-12-31",
+      "etag": "\"678aad38-3a3716\"",
+      "lastModified": "Fri, 17 Jan 2025 19:19:20 GMT",
+      "contentLength": "3815190"
+    },
+    {
+      "filename": "chirps-v3.0.2025.01.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2025.01.1.tif",
+      "observedDate": "2025-01-10",
+      "etag": "\"6893c872-37068a\"",
+      "lastModified": "Wed, 06 Aug 2025 21:26:10 GMT",
+      "contentLength": "3606154"
+    },
+    {
+      "filename": "chirps-v3.0.2025.01.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2025.01.2.tif",
+      "observedDate": "2025-01-20",
+      "etag": "\"6893c874-37d0cc\"",
+      "lastModified": "Wed, 06 Aug 2025 21:26:12 GMT",
+      "contentLength": "3657932"
+    },
+    {
+      "filename": "chirps-v3.0.2025.01.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2025.01.3.tif",
+      "observedDate": "2025-01-31",
+      "etag": "\"6893c875-37a5d2\"",
+      "lastModified": "Wed, 06 Aug 2025 21:26:13 GMT",
+      "contentLength": "3646930"
+    },
+    {
+      "filename": "chirps-v3.0.2025.02.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2025.02.1.tif",
+      "observedDate": "2025-02-10",
+      "etag": "\"67d49c4b-3dd0e2\"",
+      "lastModified": "Fri, 14 Mar 2025 21:14:51 GMT",
+      "contentLength": "4051170"
+    },
+    {
+      "filename": "chirps-v3.0.2025.02.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2025.02.2.tif",
+      "observedDate": "2025-02-20",
+      "etag": "\"67d49c4c-36361a\"",
+      "lastModified": "Fri, 14 Mar 2025 21:14:52 GMT",
+      "contentLength": "3552794"
+    },
+    {
+      "filename": "chirps-v3.0.2025.02.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2025.02.3.tif",
+      "observedDate": "2025-02-28",
+      "etag": "\"67d49c4e-38eb10\"",
+      "lastModified": "Fri, 14 Mar 2025 21:14:54 GMT",
+      "contentLength": "3730192"
+    },
+    {
+      "filename": "chirps-v3.0.2025.03.1.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2025.03.1.tif",
+      "observedDate": "2025-03-10",
+      "etag": "\"6893c842-40e4c4\"",
+      "lastModified": "Wed, 06 Aug 2025 21:25:22 GMT",
+      "contentLength": "4252868"
+    },
+    {
+      "filename": "chirps-v3.0.2025.03.2.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2025.03.2.tif",
+      "observedDate": "2025-03-20",
+      "etag": "\"6893c844-38146a\"",
+      "lastModified": "Wed, 06 Aug 2025 21:25:24 GMT",
+      "contentLength": "3675242"
+    },
+    {
+      "filename": "chirps-v3.0.2025.03.3.tif",
+      "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/dekads/africa/tifs/chirps-v3.0.2025.03.3.tif",
+      "observedDate": "2025-03-31",
+      "etag": "\"6893c845-3ddf96\"",
+      "lastModified": "Wed, 06 Aug 2025 21:25:25 GMT",
+      "contentLength": "4054934"
+    }
+  ]
+}
