@@ -53,14 +53,14 @@ Região, cultura, calendário agrícola, direcção do risco (`SECA`, `EXCESSO`,
 
 ```
 nossa/
-├── shared/          # @nossa/shared-engine — Motor actuarial puro (TypeScript 5 + decimal.js + crypto)
+├── shared/          # @shared/engine/index — Motor actuarial puro (TypeScript 5 + decimal.js + crypto)
 ├── data/            # Python Data Engine offline (data/pipeline/) + cache SHA-256 + replays + ML JSON
 ├── api/             # @nossa/rural-api — Monólito modular NestJS 10 + Prisma 5 + PostgreSQL 16 / PostGIS 3.4
 └── docs/            # Especificações funcionais, regras de negócio (RN-01..RN-96) e planos
 ```
 
 ### Camadas
-1. **`shared/engine/` (`@nossa/shared-engine`):**
+1. **`shared/engine/` (`@shared/engine/index`):**
    - Funções puras determinísticas sem I/O (`evaluateWindow`, `evaluateEarlyAdvance`, `calculatePremium`, `buildExplanation`, `createVerificationReceipt`, `verifyVerificationReceipt`).
    - Dependência única de runtime: `decimal.js` + módulo nativo `crypto` do Node.js (zero NestJS, Prisma, `fs` ou `process.env`).
 2. **`data/` (`data/pipeline/`):**
@@ -98,7 +98,7 @@ Implementadas em `api/src/modules/integration/ports.ts` com `LocalSimulated*Adap
 ## 3. Configuração, Variáveis de Ambiente e Ordem de Compilação
 
 ### Ordem de Compilação Obrigatória
-`api/package.json` depende de `@nossa/shared-engine` (`file:../shared`), que exporta `shared/dist/index.js`. Portanto:
+`api/package.json` depende de `@shared/engine/index` (`file:../shared`), que exporta `shared/dist/index.js`. Portanto:
 1. **Compilar `shared/` primeiro** (`cd shared && npm ci && npm run build`).
 2. **Gerar caches em `data/`** (`python3 data/pipeline/build_all.py`), se necessário regenerar.
 3. **Subir PostgreSQL/PostGIS** (`docker compose up -d db`).
@@ -141,7 +141,7 @@ Notas de segurança:
 
 ### 4.2 Inventário de Dependências Open-Source (OSS)
 
-#### `shared/` (`@nossa/shared-engine`)
+#### `shared/` (`@shared/engine/index`)
 | Componente | Versão | Uso | Licença |
 |---|---|---|---|
 | `decimal.js` | `^10.4.3` | Aritmética decimal exacta (`RN-57`) | MIT |
