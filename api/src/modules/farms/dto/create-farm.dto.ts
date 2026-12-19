@@ -9,26 +9,26 @@ import {
 } from 'class-validator';
 
 export class CreateFarmDto {
-  @ApiProperty({ example: 'Lavra Ombadja Piloto' })
+  @ApiProperty({ example: 'Lavra Piloto da Cela' })
   @IsString()
   @IsNotEmpty()
   name!: string;
 
-  @ApiProperty({ example: 'Cunene' })
+  @ApiProperty({ example: 'Cuanza Sul' })
   @IsString()
   @IsNotEmpty()
   province!: string;
 
-  @ApiProperty({ example: 'Ombadja' })
+  @ApiProperty({ example: 'Cela' })
   @IsString()
   @IsNotEmpty()
   municipality!: string;
 
-  @ApiProperty({ example: -16.7467 })
+  @ApiProperty({ example: -11.3 })
   @IsNumber({ allowNaN: false, allowInfinity: false })
   lat!: number;
 
-  @ApiProperty({ example: 14.98 })
+  @ApiProperty({ example: 15.05 })
   @IsNumber({ allowNaN: false, allowInfinity: false })
   lon!: number;
 
@@ -36,7 +36,7 @@ export class CreateFarmDto {
   @IsNumber({ allowNaN: false, allowInfinity: false })
   declaredAreaHa!: number;
 
-  @ApiProperty({ example: 'massango' })
+  @ApiProperty({ example: 'milho' })
   @IsString()
   @IsNotEmpty()
   declaredCrop!: string;

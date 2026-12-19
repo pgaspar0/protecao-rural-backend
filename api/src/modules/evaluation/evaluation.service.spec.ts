@@ -236,6 +236,8 @@ describe('EvaluationService', () => {
 
     climateData = {
       resolveFarmLocation: jest.fn(),
+      // Configurações de teste já vêm em mm: o contrato usa-as tal como estão.
+      resolveForContract: jest.fn((cfg: unknown) => cfg),
     };
 
     service = new EvaluationService(

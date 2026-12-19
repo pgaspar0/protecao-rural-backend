@@ -1,3 +1,4 @@
+import { historicalPayoutPcts, seriesFilledBySatellite } from '../farms/historical-payouts';
 import {
   ForbiddenException,
   HttpStatus,
@@ -25,7 +26,10 @@ import { AuthenticatedUser } from '../../common/auth/auth.types';
 import { ClockService } from '../../common/clock/clock.service';
 import { RuleException } from '../../common/filters/rule-exception';
 import { PrismaService } from '../../common/prisma/prisma.service';
-import { AngolaClimateDataService } from '../farms/angola-climate-data.service';
+import {
+  AngolaClimateDataService,
+  normalsOfResolvedConfig,
+} from '../farms/angola-climate-data.service';
 import { CreateQuoteDto } from './dto/create-quote.dto';
 
 const MS_PER_DAY = 86_400_000;
@@ -238,6 +242,7 @@ export class QuotesService {
           farm.province,
           farm.municipality,
           farm.climateZone,
+          farm.pixelId,
         ),
       );
       if (regionMatches.length === 0) {
@@ -258,15 +263,16 @@ export class QuotesService {
         ) ?? regionMatches[0];
     }
 
-    const config = productVersion.configJson as unknown as ProductSchemaConfig;
+    const rawConfig = productVersion.configJson as unknown as ProductSchemaConfig;
 
     // RN-02: Region compatibility
     if (
       !this.climateData.doesProductCoverLocation(
-        config,
+        rawConfig,
         farm.province,
         farm.municipality,
         farm.climateZone,
+        farm.pixelId,
       )
     ) {
       throw new RuleException(
@@ -276,6 +282,9 @@ export class QuotesService {
         HttpStatus.UNPROCESSABLE_ENTITY,
       );
     }
+
+    // Anexo A.5: limites em % da normal convertidos em mm da estação de referência da lavra.
+    const config = this.climateData.resolveProductConfig(rawConfig, farm.pixelId);
 
     // RN-03: Crop compatibility
     if (!this.climateData.doesCropMatch(farm.declaredCrop, config.inametParams?.crop ?? '')) {
@@ -298,32 +307,15 @@ export class QuotesService {
       clockMeta.replaySeason,
     );
 
-    const series = this.climateData.get44SeasonSeriesForQuote(
+    const series = this.climateData.getSeasonSeriesForQuote(
       farm.pixelId,
       farm.province,
       productVersion.product.code,
+      config,
     );
 
-    // Evaluate 44-season historical payouts purely through @shared/engine + Decimal
-    const historicalPayoutPcts: string[] = series.seasons.map((seasonObs) => {
-      let weightedPct = new Decimal(0);
-      for (const win of config.windows) {
-        const evalRes = evaluateWindow(
-          win,
-          [{ valueMm: seasonObs.rainfallMm, valid: true }],
-          '100000',
-          '0',
-          undefined,
-          {
-            settlementModel: config.settlementModel,
-            deductiblePct: config.deductiblePct,
-          },
-        );
-        const weight = new Decimal(win.weightPct).div(100);
-        weightedPct = weightedPct.plus(new Decimal(evalRes.payoutPct).mul(weight));
-      }
-      return weightedPct.toDecimalPlaces(2, Decimal.ROUND_HALF_EVEN).toFixed(2);
-    });
+    // Anexo A.2: r(ano) de cada época histórica, avaliado só pelo @shared/engine (Decimal)
+    const historicalPayouts = historicalPayoutPcts(config, series);
 
     const effectiveConfig: ProductSchemaConfig =
       dto.ensoLoading && !config.ensoLoadingPct
@@ -339,10 +331,10 @@ export class QuotesService {
     // R15/R11: série que não vem de estação INAMET (ex.: CHIRPS) conta como preenchida por satélite → λ agravado.
     const pricing = calculatePremium(
       effectiveConfig,
-      historicalPayoutPcts,
+      historicalPayouts,
       capitalStr,
       subsidyStr,
-      { seriesFilledBySatellite: isSatelliteSeries(series.sourceCode) },
+      { seriesFilledBySatellite: seriesFilledBySatellite(series) },
     );
 
     // R18: acima da taxa comercial máxima não há cotação; a taxa nunca é cortada.
@@ -377,6 +369,8 @@ export class QuotesService {
       sourceCode: series.sourceCode,
       datasetHash: series.datasetHash,
     });
+
+    const normalsByWindowId = normalsOfResolvedConfig(config);
 
     const severityTableWithPayout = pricing.severityTable.map((row) => ({
       ...row,
@@ -418,10 +412,15 @@ export class QuotesService {
           historicalTotalYears: pricing.historicalTotalYears,
           severityTableJson: severityTableWithPayout as unknown as Prisma.InputJsonValue,
           explanationJson: explanation as unknown as Prisma.InputJsonValue,
-          ...(pricing.breakdown
+          ...(pricing.breakdown || normalsByWindowId
             ? {
-                pricingBreakdownJson:
-                  pricing.breakdown as unknown as Prisma.InputJsonValue,
+                // RN-23: as normais da estação ficam congeladas na cotação e na apólice.
+                pricingBreakdownJson: {
+                  ...(pricing.breakdown ?? {}),
+                  ...(normalsByWindowId
+                    ? { normalsByWindowId, referenceStation: series.referenceStation ?? null }
+                    : {}),
+                } as unknown as Prisma.InputJsonValue,
               }
             : {}),
           expiresAt,

@@ -190,6 +190,7 @@ export class FarmsService {
         resolved.province,
         resolved.municipality,
         resolved.climateZone,
+        resolved.pixelId,
       ),
     );
 
@@ -208,6 +209,14 @@ export class FarmsService {
       dto.declaredCrop,
       resolved.ggpenCropType,
     );
+
+    // Mapas oficiais de aptidão (Cuanza Sul): aviso, nunca bloqueio.
+    const suitability = this.climateData.getCropSuitability(dto.lat, dto.lon, dto.declaredCrop);
+    if (suitability === 'NAO_SATISFATORIA') {
+      warnings.push(
+        `CROP_SUITABILITY_NAO_SATISFATORIA: o mapa de aptidão classifica este local como não satisfatório para ${dto.declaredCrop.trim()}.`,
+      );
+    }
 
     const farm = await this.prisma.$transaction(async (tx) => {
       const created = await tx.farm.create({

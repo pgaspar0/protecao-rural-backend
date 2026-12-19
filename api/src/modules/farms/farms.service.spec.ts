@@ -1,20 +1,51 @@
 import { ForbiddenException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ClimateZoneCode, UserRole } from '@prisma/client';
+import { ANNEX_A5_DROUGHT_TIERS, PCT_OF_NORMAL_PLACEHOLDER } from '@shared/engine';
+import * as path from 'path';
 import { AngolaClimateDataService } from './angola-climate-data.service';
 import { FarmsService } from './farms.service';
 
-describe('FarmsService & AngolaClimateDataService', () => {
+describe('FarmsService & AngolaClimateDataService (Cuanza Sul)', () => {
   const fixedCreatedAt = new Date('2026-10-15T10:00:00.000Z');
   const clientUser = {
     id: 'client-1',
     role: UserRole.CLIENT,
     name: 'Agricultora Teste',
   };
+  const DATA_DIR = path.resolve(__dirname, '../../../../data');
 
-  function makeService() {
+  // Perto da estação INAMET Cela EEAC (-11,2817; 14,9971): cerca de 6 km.
+  const CELA = { province: 'Cuanza Sul', municipality: 'Cela', lat: -11.3, lon: 15.05 };
+  // Sumbe, no litoral: mais de 20 km de qualquer estação de referência.
+  const SUMBE = { province: 'Cuanza Sul', municipality: 'Sumbe', lat: -11.2061, lon: 13.8437 };
+
+  const milhoConfig = {
+    productCode: 'CS-MILHO',
+    inametParams: {
+      regionName: 'Cuanza Sul (Cela, Amboim, Mussende)',
+      climateZoneCode: 'R3',
+      crop: 'Milho',
+    },
+    windows: [
+      {
+        windowId: 'MILHO_NOV_MAR',
+        startMonthDay: '11-01',
+        endMonthDay: '03-31',
+        weightPct: '100',
+        direction: 'SECA',
+        triggerT: PCT_OF_NORMAL_PLACEHOLDER,
+        exitE: PCT_OF_NORMAL_PLACEHOLDER,
+        curveMode: 'ESCALOES',
+        breakpoints: [],
+        pctOfNormal: { tiers: ANNEX_A5_DROUGHT_TIERS },
+      },
+    ],
+  };
+
+  function makeService(dataDir = DATA_DIR) {
     const configService = {
-      get: jest.fn().mockReturnValue('/non-existent-data-dir'),
+      get: jest.fn().mockReturnValue(dataDir),
     } as unknown as ConfigService;
     const climateData = new AngolaClimateDataService(configService);
     const prisma: any = {
@@ -22,18 +53,7 @@ describe('FarmsService & AngolaClimateDataService', () => {
         findUnique: jest.fn().mockResolvedValue({ id: 'client-1', isActive: true, role: UserRole.CLIENT }),
       },
       productVersion: {
-        findMany: jest.fn().mockResolvedValue([
-          {
-            configJson: {
-              productCode: 'PROD_A_CUNENE',
-              inametParams: {
-                regionName: 'Cunene — Ombadja e Cuanhama',
-                climateZoneCode: 'R5',
-                crop: 'Massango',
-              },
-            },
-          },
-        ]),
+        findMany: jest.fn().mockResolvedValue([{ configJson: milhoConfig }]),
       },
       farm: {
         create: jest.fn(),
@@ -49,68 +69,45 @@ describe('FarmsService & AngolaClimateDataService', () => {
     return { service, prisma, auditService, climateData };
   }
 
-  it('resolves Ombadja -> R5 and Cuanhama -> R6 (dual-zone Cunene)', () => {
+  it('Anexo A.1/A.4: liga a lavra à estação INAMET mais próxima até 20 km', () => {
     const { climateData } = makeService();
-    const ombadja = climateData.resolveFarmLocation({
-      province: 'Cunene',
-      municipality: 'Ombadja',
-      lat: -16.7467,
-      lon: 14.98,
-    });
-    const cuanhama = climateData.resolveFarmLocation({
-      province: 'Cunene',
-      municipality: 'Cuanhama',
-      lat: -17.0667,
-      lon: 15.7333,
-    });
+    const cela = climateData.resolveFarmLocation(CELA);
+    expect(cela.climateZone).toBe(ClimateZoneCode.R3);
+    expect(cela.pixelId).toBe('AO-CSU-CELA-EEAC');
+    expect(cela.nearestInametStationId).toBe('INAMET-CELA-EEAC');
+    expect(cela.normalDecMarRainfallMm).toBe('737.0'); // normal de Nov–Mar da estação
 
-    expect(ombadja.climateZone).toBe(ClimateZoneCode.R5);
-    expect(ombadja.pixelId).toBe('AO-CUN-OMBADJA-01');
-    expect(cuanhama.climateZone).toBe(ClimateZoneCode.R6);
-    expect(cuanhama.pixelId).toBe('AO-CUN-CUANHAMA-01');
+    const station = climateData.findReferenceStation(CELA.lat, CELA.lon);
+    expect(station?.stationName).toBe('Cela EEAC');
+    expect(Number(station?.distanceKm)).toBeLessThan(10);
+
+    // Junto à Cela Bambuca ganha a Bambuca (as duas estações estão a 18 km)
+    expect(climateData.resolveFarmLocation({ ...CELA, lat: -11.12, lon: 15.02 }).pixelId).toBe(
+      'AO-CSU-CELA-BAMBUCA',
+    );
+
+    // Fora do raio: fica no pixel provincial
+    expect(climateData.findReferenceStation(SUMBE.lat, SUMBE.lon)).toBeNull();
+    expect(climateData.resolveFarmLocation(SUMBE).pixelId).toBe('AO-CSU-01');
   });
 
   it('enforces RN-06 area bounds [0.25, 5.00] ha using Decimal', async () => {
     const { service } = makeService();
 
     await expect(
-      service.create(clientUser, {
-        name: 'Small',
-        province: 'Cunene',
-        municipality: 'Ombadja',
-        lat: -16.7467,
-        lon: 14.98,
-        declaredAreaHa: 0.24,
-        declaredCrop: 'massango',
-      }),
+      service.create(clientUser, { name: 'Small', ...CELA, declaredAreaHa: 0.24, declaredCrop: 'milho' }),
     ).rejects.toMatchObject({ rule: 'RN-06' });
 
     await expect(
-      service.create(clientUser, {
-        name: 'Huge',
-        province: 'Cunene',
-        municipality: 'Ombadja',
-        lat: -16.7467,
-        lon: 14.98,
-        declaredAreaHa: 5.01,
-        declaredCrop: 'massango',
-      }),
+      service.create(clientUser, { name: 'Huge', ...CELA, declaredAreaHa: 5.01, declaredCrop: 'milho' }),
     ).rejects.toMatchObject({ rule: 'RN-06' });
   });
 
-  it('rejects out-of-Angola (0,0) and uncovered province (Luanda) with RN-02', async () => {
+  it('rejects out-of-Angola (0,0), uncovered province (Luanda) and Cuanza Sul beyond 20 km with RN-02', async () => {
     const { service } = makeService();
 
     await expect(
-      service.create(clientUser, {
-        name: 'Ocean',
-        province: 'Cunene',
-        municipality: 'Ombadja',
-        lat: 0,
-        lon: 0,
-        declaredAreaHa: 1.5,
-        declaredCrop: 'massango',
-      }),
+      service.create(clientUser, { name: 'Ocean', ...CELA, lat: 0, lon: 0, declaredAreaHa: 1.5, declaredCrop: 'milho' }),
     ).rejects.toMatchObject({ rule: 'RN-02' });
 
     await expect(
@@ -121,12 +118,16 @@ describe('FarmsService & AngolaClimateDataService', () => {
         lat: -8.8383,
         lon: 13.2344,
         declaredAreaHa: 1.5,
-        declaredCrop: 'massango',
+        declaredCrop: 'milho',
       }),
     ).rejects.toMatchObject({ rule: 'RN-02' });
+
+    await expect(
+      service.create(clientUser, { name: 'Sumbe', ...SUMBE, declaredAreaHa: 1.5, declaredCrop: 'milho' }),
+    ).rejects.toMatchObject({ code: 'REGION_NOT_COVERED', rule: 'RN-02' });
   });
 
-  it('creates valid Ombadja farm at 0.25 ha boundary and records GGPEN warnings & audit', async () => {
+  it('creates a Cela farm at the 0.25 ha boundary and records the audit', async () => {
     const { service, prisma, auditService } = makeService();
     prisma.farm.create.mockImplementation(async ({ data }: any) => ({
       id: 'farm-1',
@@ -136,21 +137,27 @@ describe('FarmsService & AngolaClimateDataService', () => {
     }));
 
     const farm = await service.create(clientUser, {
-      name: 'Lavra Ombadja',
-      province: 'Cunene',
-      municipality: 'Ombadja',
-      lat: -16.7467,
-      lon: 14.98,
+      name: 'Lavra da Cela',
+      ...CELA,
       declaredAreaHa: 0.25,
-      declaredCrop: 'massango',
+      declaredCrop: 'milho',
     });
 
-    expect(farm.climateZone).toBe('R5');
-    expect(farm.pixelId).toBe('AO-CUN-OMBADJA-01');
+    expect(farm.climateZone).toBe('R3');
+    expect(farm.pixelId).toBe('AO-CSU-CELA-EEAC');
     expect(auditService.record).toHaveBeenCalledWith(
       prisma,
       expect.objectContaining({ action: 'FARM_CREATED', ruleCode: 'RN-02' }),
     );
+  });
+
+  it('aptidão das culturas: mapa oficial no ponto da lavra', () => {
+    const { climateData } = makeService();
+    expect(climateData.getCropSuitability(CELA.lat, CELA.lon, 'Milho')).toMatch(
+      /^(MUITO_BOA|BOA|SATISFATORIA|NAO_SATISFATORIA|SEM_MAPA)$/,
+    );
+    expect(climateData.getCropSuitability(CELA.lat, CELA.lon, 'Café')).toBe('SEM_MAPA');
+    expect(climateData.getCropSuitability(-5.0, 12.5, 'Milho')).toBe('SEM_MAPA');
   });
 
   it('blocks access to another client farm with 403 and serves land-use / farm-profile', async () => {
@@ -159,23 +166,23 @@ describe('FarmsService & AngolaClimateDataService', () => {
       id: 'farm-1',
       ownerId: 'client-1',
       name: 'Lavra',
-      province: 'Cunene',
-      municipality: 'Ombadja',
-      climateZone: ClimateZoneCode.R5,
-      lat: -16.7467,
-      lon: 14.98,
-      pixelId: 'AO-CUN-OMBADJA-01',
-      nearestInametStationId: 'FRESAN-OMBADJA-01',
+      province: 'Cuanza Sul',
+      municipality: 'Cela',
+      climateZone: ClimateZoneCode.R3,
+      lat: CELA.lat,
+      lon: CELA.lon,
+      pixelId: 'AO-CSU-CELA-EEAC',
+      nearestInametStationId: 'INAMET-CELA-EEAC',
       declaredAreaHa: '1.50',
-      declaredCrop: 'massango',
-      ggpenEstimatedAreaHa: '15362.10',
-      ggpenCropType: 'Massango / Sorgo / Feijão-frade',
+      declaredCrop: 'milho',
+      ggpenEstimatedAreaHa: '82300.00',
+      ggpenCropType: 'Milho / Feijão / Café',
       ggpenLandUseClass: 'AGRICULTURA_SEQUEIRO_FAMILIAR',
-      ggpenNdviBaseline: '0.36',
-      ggpenNdviTier: 'VEGETACAO_SPARSA_VULNERAVEL',
-      slopePct: '1.4',
-      elevationM: '1092',
-      drainageClass: 'SEMI_ARID_ALLUVIAL',
+      ggpenNdviBaseline: '0.57',
+      ggpenNdviTier: 'MODERADAMENTE_SAUDAVEL',
+      slopePct: '3.8',
+      elevationM: '1250',
+      drainageClass: 'WELL_DRAINED',
       createdAt: fixedCreatedAt,
       updatedAt: fixedCreatedAt,
     });
@@ -190,11 +197,28 @@ describe('FarmsService & AngolaClimateDataService', () => {
 
     const profile = await service.getFarmProfile('farm-1');
     expect(Array.isArray(profile.vegetationHistory)).toBe(true);
-    expect(Array.isArray(profile.rainfallHistory)).toBe(true);
+    expect(profile.rainfallHistory).toHaveLength(10);
   });
 
-  it('normalizes province aliases in doesProductCoverLocation and honors explicit non-existent DATA_DIR fallback', () => {
+  it('series por estação: só épocas válidas (A.7) e λ agravado na estação virtual (A.3)', () => {
     const { climateData } = makeService();
+    const cela = climateData.getSeasonSeriesForQuote('AO-CSU-CELA-EEAC', 'Cuanza Sul', 'CS-MILHO', milhoConfig as any);
+    expect(cela.seasons).toHaveLength(34);
+    expect(cela.sourceCode).toBe('FONTE_COMBINADA_NACIONAL');
+    expect(cela.seriesFilledBySatellite).toBe(false);
+    expect(cela.seasons.find((s) => s.season === '2016/17')?.rainfallMm).toBe('445.1');
+
+    const mussende = climateData.getSeasonSeriesForQuote('AO-CSU-MUSSENDE', 'Cuanza Sul', 'CS-MILHO', milhoConfig as any);
+    expect(mussende.seriesFilledBySatellite).toBe(true);
+
+    const resolved = climateData.resolveProductConfig(milhoConfig as any, 'AO-CSU-CELA-EEAC');
+    expect(resolved.windows[0].triggerT).toBe('552.75');
+    expect(() => climateData.resolveProductConfig(milhoConfig as any, 'AO-CSU-01')).toThrow();
+    expect(() => climateData.resolveProductConfig(milhoConfig as any, 'constructor')).toThrow();
+  });
+
+  it('normalizes province aliases in doesProductCoverLocation and falls back without a data dir', () => {
+    const { climateData } = makeService('/non-existent-data-dir');
     const coversKwanza = climateData.doesProductCoverLocation(
       {
         inametParams: { regionName: 'Kwanza Norte — Cazengo', crop: 'Milho', climateZoneCode: 'R2' },
@@ -205,7 +229,7 @@ describe('FarmsService & AngolaClimateDataService', () => {
     );
     expect(coversKwanza).toBe(true);
 
-    const series = climateData.get44SeasonSeriesForQuote('AO-CUN-OMBADJA-01', 'Cunene', 'PROD_A_CUNENE');
+    const series = climateData.getSeasonSeriesForQuote('AO-HUI-01', 'Huíla', 'PROD_B_EXCESSO');
     expect(series.seasons).toHaveLength(44);
     expect(series.sourceCode).toBe('CHIRPS_V3_FINAL');
   });

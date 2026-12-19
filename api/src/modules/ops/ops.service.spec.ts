@@ -140,6 +140,7 @@ describe('OpsService', () => {
       observationsService,
       paymentsService,
       notificationsService,
+      { resolveForContract: jest.fn((cfg: unknown) => cfg) } as any,
     );
   });
 

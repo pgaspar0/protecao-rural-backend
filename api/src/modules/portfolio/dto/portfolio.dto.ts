@@ -15,7 +15,7 @@ export class AdminPoliciesQueryDto {
   @IsEnum(PolicyStatus)
   status?: PolicyStatus;
 
-  @ApiPropertyOptional({ example: 'Ombadja' })
+  @ApiPropertyOptional({ example: 'Cela' })
   @IsOptional()
   @IsString()
   municipio?: string;

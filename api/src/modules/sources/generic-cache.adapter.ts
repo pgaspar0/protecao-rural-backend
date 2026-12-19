@@ -22,37 +22,12 @@ interface Angola18ProvincesCache {
   }>;
 }
 
-interface CuneneHighresCache {
+interface CuanzaSulObservationsCache {
   observations?: CanonicalObservationRecord[];
-  productACalibration?: {
-    p95RemainingByDekad?: string[];
-    conflictToleranceDeltaMm?: string;
-    conflictCount?: number;
-    conflictRatePct?: string;
-    totalSeasons?: number;
-  };
-  pixels?: Record<
-    string,
-    {
-      pixelId?: string;
-      seasons?: Array<{
-        season: string;
-        decisionSourceCode: string;
-        fallbackSourceCode: string;
-        decisionRainfallMm: string;
-        era5RawRainfallMm: string;
-        era5QmRainfallMm: string;
-        conflictDetected: boolean;
-        payoutPct: string;
-        indemnityKz100k: string;
-        ndvi?: string;
-        ndviTier?: string;
-        rawFileRef?: string;
-        rawFileSha256?: string;
-      }>;
-    }
-  >;
+  pixels?: Record<string, { windows?: Record<string, { p95RemainingByDekad?: string[] }> }>;
 }
+
+const CUANZA_SUL_CACHE = 'cuanza_sul_inamet_1991_2025.json';
 
 interface GgpenProvincesCache {
   observations?: CanonicalObservationRecord[];
@@ -216,33 +191,35 @@ export class GenericCacheAdapter implements SourceAdapter {
     return JSON.parse(fs.readFileSync(targetPath, 'utf8')) as ParamsPilotConfig;
   }
 
-  getP95RemainingByDekad(pixelId: string): string[] {
-    const cachePath = path.join(
-      this.resolveDataDir(),
-      'cache',
-      'angola_18provinces_chirps_era5.json',
-    );
-    if (fs.existsSync(cachePath)) {
+  /**
+   * P95 da chuva restante por década (adiantamento opcional). Estações do Cuanza Sul: da janela
+   * do produto (o número de décadas depende da janela). Outros pixéis: 12 décadas Dez–Mar.
+   */
+  getP95RemainingByDekad(pixelId: string, windowId?: string): string[] {
+    const cacheDir = path.join(this.resolveDataDir(), 'cache');
+    if (fs.existsSync(path.join(cacheDir, CUANZA_SUL_CACHE))) {
+      const { data } = this.readCacheJsonWithManifestCheck<CuanzaSulObservationsCache>(CUANZA_SUL_CACHE);
+      const pixels = data.pixels ?? {};
+      const windows = Object.prototype.hasOwnProperty.call(pixels, pixelId)
+        ? pixels[pixelId].windows
+        : undefined;
+      if (windows) {
+        const win =
+          (windowId && Object.prototype.hasOwnProperty.call(windows, windowId) && windows[windowId]) ||
+          Object.values(windows)[0];
+        if (win?.p95RemainingByDekad?.length) {
+          return win.p95RemainingByDekad;
+        }
+      }
+    }
+
+    if (fs.existsSync(path.join(cacheDir, 'angola_18provinces_chirps_era5.json'))) {
       const { data } = this.readCacheJsonWithManifestCheck<Angola18ProvincesCache>(
         'angola_18provinces_chirps_era5.json',
       );
       const pixel = data.pixels?.find((p) => p.pixelId === pixelId);
       if (pixel?.p95RemainingByDekad && pixel.p95RemainingByDekad.length === 12) {
         return pixel.p95RemainingByDekad;
-      }
-    }
-
-    const cunenePath = path.join(
-      this.resolveDataDir(),
-      'cache',
-      'cunene_highres_1981_2025.json',
-    );
-    if (fs.existsSync(cunenePath)) {
-      const { data } = this.readCacheJsonWithManifestCheck<CuneneHighresCache>(
-        'cunene_highres_1981_2025.json',
-      );
-      if (data.productACalibration?.p95RemainingByDekad?.length === 12) {
-        return data.productACalibration.p95RemainingByDekad;
       }
     }
 
@@ -271,15 +248,12 @@ export class GenericCacheAdapter implements SourceAdapter {
 
     const cacheDir = path.join(this.resolveDataDir(), 'cache');
 
-    if (fs.existsSync(path.join(cacheDir, 'cunene_highres_1981_2025.json'))) {
-      const cunene = this.readCacheJsonWithManifestCheck<CuneneHighresCache>(
-        'cunene_highres_1981_2025.json',
-      );
-      if (Array.isArray(cunene.data.observations)) {
-        for (const obs of cunene.data.observations) {
-          if (obs.sourceCode !== 'INAMET_STATION') {
-            addRecord(obs);
-          }
+    // Cuanza Sul: só somas por década das épocas de demonstração (nunca a série diária INAMET).
+    if (fs.existsSync(path.join(cacheDir, CUANZA_SUL_CACHE))) {
+      const cuanza = this.readCacheJsonWithManifestCheck<CuanzaSulObservationsCache>(CUANZA_SUL_CACHE);
+      for (const obs of cuanza.data.observations ?? []) {
+        if (obs.sourceCode !== 'INAMET_STATION') {
+          addRecord(obs);
         }
       }
     }

@@ -42,13 +42,13 @@ describe('DemoService & DemoModeGuard', () => {
       policy: {
         findFirst: jest.fn().mockResolvedValue({
           id: 'pol-rep-1',
-          policyNumber: 'NS-PAR-REP-201819-000001',
+          policyNumber: 'NS-PAR-REP-201617-000001',
           campaignMode: CampaignMode.REPLAY,
-          season: '2018/19',
-          farm: { pixelId: 'AO-CUN-OMBADJA-01' },
+          season: '2016/17',
+          farm: { pixelId: 'AO-CSU-CELA-EEAC' },
           productVersion: {
             configJson: {
-              windows: [{ windowId: 'JANELA_UNICA' }],
+              windows: [{ windowId: 'MILHO_NOV_MAR', normalMm: '737' }],
               earlyPayout: { enabled: true, minElapsedDekads: 3 },
             },
           },
@@ -121,10 +121,11 @@ describe('DemoService & DemoModeGuard', () => {
     };
 
     sourcesService = {
+      // CS-MILHO em Cela EEAC, 2016/17 (excerto de data/replay/2016_17.csv)
       readReplayCsv: jest.fn().mockReturnValue([
-        { season: '2018/19', dekadKey: '2018-12-D1', dekadStart: '2018-12-01', dekadEnd: '2018-12-10', rainfallMm: '18.0', accumulatedMm: '18.0', p95RemainingMm: '640.0', ndvi: '0.34', spi3: '-0.95', cdd: 11 },
-        { season: '2018/19', dekadKey: '2019-02-D2', dekadStart: '2019-02-11', dekadEnd: '2019-02-20', rainfallMm: '10.0', accumulatedMm: '102.0', p95RemainingMm: '190.0', ndvi: '0.21', spi3: '-2.08', cdd: 24 },
-        { season: '2018/19', dekadKey: '2019-03-D3', dekadStart: '2019-03-21', dekadEnd: '2019-03-31', rainfallMm: '18.3', accumulatedMm: '195.3', p95RemainingMm: '0.0', ndvi: '0.24', spi3: '-1.78', cdd: 18 },
+        { season: '2016/17', dekadKey: '2016-11-D1', dekadStart: '2016-11-01', dekadEnd: '2016-11-10', rainfallMm: '54.60', accumulatedMm: '54.6', p95RemainingMm: '835.6', ndvi: '0.63', spi3: '-0.77', cdd: 0 },
+        { season: '2016/17', dekadKey: '2017-01-D1', dekadStart: '2017-01-01', dekadEnd: '2017-01-10', rainfallMm: '7.60', accumulatedMm: '281.2', p95RemainingMm: '498.4', ndvi: '0.47', spi3: '-0.87', cdd: 0 },
+        { season: '2016/17', dekadKey: '2017-03-D3', dekadStart: '2017-03-21', dekadEnd: '2017-03-31', rainfallMm: '59.00', accumulatedMm: '445.1', p95RemainingMm: '0.0', ndvi: '0.34', spi3: '-2.70', cdd: 0 },
       ]),
     };
 
@@ -154,6 +155,7 @@ describe('DemoService & DemoModeGuard', () => {
       sourcesService,
       observationsService,
       evaluationService,
+      { resolveForContract: jest.fn((cfg: unknown) => cfg) } as any,
     );
   });
 
@@ -198,12 +200,18 @@ describe('DemoService & DemoModeGuard', () => {
 
   it('runReplay executes dekad stepping, sets SIMULADO label, and evaluates ADVANCE + FINAL', async () => {
     const res = await service.runReplay(
-      { season: '2018/19', speed: 'full' },
+      { season: '2016/17', speed: 'full' },
       { id: 'mgr-1', role: 'MANAGER' },
     );
     expect(res.campaignMode).toBe(CampaignMode.REPLAY);
     expect(res.label).toBe('SIMULADO');
-    expect(res.accumulatedMm).toBe('195.3');
+    expect(res.accumulatedMm).toBe('445.1');
+    // normal até à data = 737 × décadas ÷ total (3 décadas no excerto): 245,7 / 491,3 / 737,0
+    expect(prisma.indexReading.upsert.mock.calls.map((c: any) => c[0].create.normalToDateMm)).toEqual([
+      '245.7',
+      '491.3',
+      '737.0',
+    ]);
     expect(evaluationService.evaluateReplayFinal).toHaveBeenCalledTimes(1);
   });
 
@@ -241,9 +249,9 @@ describe('DemoService & DemoModeGuard', () => {
   });
 
   it('runReplay avoids overcounting already-existing advances in advancesGenerated on step re-runs', async () => {
-    prisma.claim.findMany.mockResolvedValue([{ dekadKey: '2019-02-D2' }]);
+    prisma.claim.findMany.mockResolvedValue([{ dekadKey: '2017-01-D1' }]);
     const res = await service.runReplay(
-      { season: '2018/19', speed: 'full' },
+      { season: '2016/17', speed: 'full' },
       { id: 'mgr-1', role: 'MANAGER' },
     );
     expect(res.advancesGenerated).toBe(0);

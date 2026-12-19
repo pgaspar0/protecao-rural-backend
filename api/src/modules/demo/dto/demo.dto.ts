@@ -8,12 +8,8 @@ import {
   Matches,
 } from 'class-validator';
 
-export const REPLAY_SEASONS = [
-  '2010/11',
-  '2012/13',
-  '2018/19',
-  '2023/24',
-] as const;
+// Épocas de demonstração do CS-MILHO em Cela EEAC (data/replay): seca ligeira e ano normal.
+export const REPLAY_SEASONS = ['2016/17', '1999/00'] as const;
 
 export const FAILURE_TYPES = [
   'FONTE_INDISPONIVEL',
@@ -44,7 +40,7 @@ export class SetClockDto {
 }
 
 export class RunReplayDto {
-  @ApiProperty({ enum: REPLAY_SEASONS, example: '2018/19' })
+  @ApiProperty({ enum: REPLAY_SEASONS, example: '2016/17' })
   @IsString()
   @IsIn(REPLAY_SEASONS)
   season!: (typeof REPLAY_SEASONS)[number];
@@ -59,7 +55,7 @@ export class RunReplayDto {
   @IsBoolean()
   step?: boolean;
 
-  @ApiPropertyOptional({ example: '2019-02-D2' })
+  @ApiPropertyOptional({ example: '2017-01-D1' })
   @IsOptional()
   @IsString()
   dekadKey?: string;

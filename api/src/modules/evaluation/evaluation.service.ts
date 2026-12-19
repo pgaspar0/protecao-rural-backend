@@ -104,18 +104,27 @@ function parseMonthDayParts(md: string): { month: number; day: number } {
   };
 }
 
+const CAMPAIGN_START_MONTH = 9;
+
 export function resolveWindowDateRange(
   season: string,
   windowCfg: ProductWindowConfig,
 ): { fromDate: string; toDate: string; expectedDays: number } {
-  const startYear = parseSeasonStartYear(season);
+  const campaignYear = parseSeasonStartYear(season);
   const startMd = parseMonthDayParts(windowCfg.startMonthDay);
-  const endMd = parseMonthDayParts(windowCfg.endMonthDay);
+  const endMd = { ...parseMonthDayParts(windowCfg.endMonthDay) };
 
-  const wrapsYear =
-    endMd.month < startMd.month ||
-    (endMd.month === startMd.month && endMd.day < startMd.day);
-  const endYear = wrapsYear ? startYear + 1 : startYear;
+  // Campanha agrícola de Setembro a Agosto: Set–Dez no 1.º ano da época, Jan–Ago no 2.º
+  // (ex.: 2026/27 → feijão de 2.ª época de 1/2/2027 a 30/4/2027).
+  const startYear = startMd.month >= CAMPAIGN_START_MONTH ? campaignYear : campaignYear + 1;
+  let endYear = endMd.month >= CAMPAIGN_START_MONTH ? campaignYear : campaignYear + 1;
+  if (Date.UTC(endYear, endMd.month - 1, endMd.day) < Date.UTC(startYear, startMd.month - 1, startMd.day)) {
+    endYear += 1;
+  }
+  // Fim "28 de Fevereiro" = último dia de Fevereiro (29 em ano bissexto), como no pipeline.
+  if (endMd.month === 2 && endMd.day === 28 && endYear % 4 === 0 && (endYear % 100 !== 0 || endYear % 400 === 0)) {
+    endMd.day = 29;
+  }
 
   const fromDate = `${startYear}-${String(startMd.month).padStart(2, '0')}-${String(startMd.day).padStart(2, '0')}`;
   const toDate = `${endYear}-${String(endMd.month).padStart(2, '0')}-${String(endMd.day).padStart(2, '0')}`;
@@ -670,8 +679,10 @@ export class EvaluationService {
     );
 
     for (const policy of policies) {
-      const config = policy.productVersion
-        .configJson as unknown as ProductSchemaConfig;
+      const config = this.climateData.resolveForContract(
+        policy.productVersion.configJson as unknown as ProductSchemaConfig,
+        policy,
+      );
       const targetWindows = dto.windowId
         ? config.windows.filter((w) => w.windowId === dto.windowId)
         : config.windows;
@@ -729,6 +740,7 @@ export class EvaluationService {
           );
           const p95Series = this.sourcesService.getP95RemainingByDekad(
             policy.farm.pixelId,
+            windowCfg.windowId,
           );
           const { dekadIndex, effectiveToDate } =
             resolveDekadP95IndexAndEndDate(
@@ -1633,8 +1645,10 @@ export class EvaluationService {
       );
     }
 
-    const config = policy.productVersion
-      .configJson as unknown as ProductSchemaConfig;
+    const config = this.climateData.resolveForContract(
+      policy.productVersion.configJson as unknown as ProductSchemaConfig,
+      policy,
+    );
     const windowCfg = config.windows[0];
     if (!config.earlyPayout?.enabled) {
       return null;
@@ -1877,8 +1891,10 @@ export class EvaluationService {
       );
     }
 
-    const config = policy.productVersion
-      .configJson as unknown as ProductSchemaConfig;
+    const config = this.climateData.resolveForContract(
+      policy.productVersion.configJson as unknown as ProductSchemaConfig,
+      policy,
+    );
     const windowCfg = config.windows[0];
 
     const existing = await this.prisma.claim.findUnique({
@@ -2193,10 +2209,10 @@ export class EvaluationService {
   async ingestLandUse(): Promise<void> {
     try {
       this.climateData.resolveFarmLocation({
-        province: 'Cunene',
-        municipality: 'Ombadja',
-        lat: -16.73,
-        lon: 14.98,
+        province: 'Cuanza Sul',
+        municipality: 'Cela',
+        lat: -11.3,
+        lon: 15.05,
       });
     } catch (err) {
       this.logger.warn(`Cron ingest_land_use skipped: ${String(err)}`);

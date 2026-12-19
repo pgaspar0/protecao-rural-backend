@@ -8,7 +8,12 @@ import {
   UserRole,
 } from '@prisma/client';
 import * as argon2 from 'argon2';
-import type { ProductSchemaConfig } from '@shared/engine';
+import {
+  ANNEX_A5_DROUGHT_TIERS,
+  PCT_OF_NORMAL_PLACEHOLDER,
+  type PricingParamsConfig,
+  type ProductSchemaConfig,
+} from '@shared/engine';
 import {
   AUDIT_GENESIS_HASH,
   computeAuditEntryHash,
@@ -73,20 +78,20 @@ async function main(): Promise<void> {
   await prisma.user.upsert({
     where: { phone: '+244900000003' },
     update: {
-      name: 'Dona Ndapandula (Demo Fictício)',
+      name: 'Dona Esperança (Demo Fictício)',
       role: UserRole.CLIENT,
-      cooperativeName: 'Cooperativa FRESAN Ombadja (Demo)',
+      cooperativeName: 'Cooperativa Agrícola da Cela (Demo)',
       passwordHash: clientHash,
       isActive: true,
     },
     create: {
       role: UserRole.CLIENT,
-      name: 'Dona Ndapandula (Demo Fictício)',
+      name: 'Dona Esperança (Demo Fictício)',
       phone: '+244900000003',
-      email: 'ndapandula.demo@rural.nossa.ao',
-      documentId: '000000003CN003',
+      email: 'esperanca.demo@rural.nossa.ao',
+      documentId: '000000003KS003',
       passwordHash: clientHash,
-      cooperativeName: 'Cooperativa FRESAN Ombadja (Demo)',
+      cooperativeName: 'Cooperativa Agrícola da Cela (Demo)',
       isActive: true,
     },
   });
@@ -110,12 +115,12 @@ async function main(): Promise<void> {
       },
       {
         code: 'FONTE_COMBINADA_NACIONAL',
-        name: 'Fonte Combinada Nacional (CHIRPS v3 corrigido com Estações INAMET)',
+        name: 'Fonte Combinada Nacional (Estações INAMET do Cuanza Sul; CHIRPS v3 corrigido onde faltar)',
         priority: 2,
         role: DataSourceRole.DECISION,
         waitDaysParam: 5,
         licenseNote:
-          'CHIRPS v3 (CC BY 4.0) + Âncora INAMET (Uso exclusivo Hackathon NOSSA/ITEL — séries brutas omitidas de caches públicas).',
+          'INAMET (uso exclusivo Hackathon NOSSA/ITEL: só totais por época e por década nas caches) + CHIRPS v3 (CC BY 4.0).',
       },
       {
         code: 'CHIRPS_V3_FINAL',
@@ -183,102 +188,195 @@ async function main(): Promise<void> {
     });
   }
 
-  const productAConfig: ProductSchemaConfig = {
-    productCode: 'PROD_A_CUNENE',
-    version: 1,
-    inametParams: {
-      regionName: 'Cunene — Ombadja e Cuanhama',
-      climateZoneCode: 'R5',
-      crop: 'Massango',
-      agriculturalCalendar: 'Out–Mai',
-      cycleDurationDays: 120,
-      phenologicalPhases: [
-        'Germinação',
-        'Crescimento Vegetativo',
-        'Floração',
-        'Enchimento de Grão',
-        'Maturação',
-      ],
-      climateRisk: 'Défice hídrico severo (seca)',
-      relevantIndex: 'Precipitação Acumulada (1 Dez – 31 Mar)',
-      mostSensitivePhase: 'Floração e enchimento de grão',
-    },
-    settlementModel: 'PARAMETRIC_AUTOMATIC',
-    subscriptionStartMonthDay: '09-15',
-    subscriptionEndMonthDay: '10-31',
-    minCapitalKz: '50000',
-    maxCapitalKz: '100000',
-    loadingPct: '30',
-    minRatePct: '5',
-    maxRatePct: '20',
-    defaultSubsidyPct: '60',
-    windows: [
-      {
-        windowId: 'JANELA_UNICA',
-        label: 'Campanha Principal (Dez–Mar)',
-        startMonthDay: '12-01',
-        endMonthDay: '03-31',
-        weightPct: '100',
-        direction: 'SECA',
-        triggerT: '310.0',
-        exitE: '185.0',
-        curveMode: 'LINEAR',
-        breakpoints: [
-          { rainfallMm: '310.0', payoutPct: '0', severity: 'SEM_EVENTO' },
-          { rainfallMm: '279.0', payoutPct: '24.8', severity: 'LEVE' },
-          { rainfallMm: '248.0', payoutPct: '49.6', severity: 'MODERADA' },
-          { rainfallMm: '216.0', payoutPct: '75.2', severity: 'SEVERA' },
-          { rainfallMm: '185.0', payoutPct: '100', severity: 'MAXIMA' },
-        ],
-      },
-    ],
-    earlyPayout: {
-      enabled: true,
-      percentileKey: 'P95_RESTANTE',
-      minElapsedDekads: 3,
-    },
+  // ---------------------------------------------------------------- Cuanza Sul (seca)
+  // Anexo A: limites em % da normal de cada estação de referência (75/60/45 → 25/50/100%,
+  // A.5), prémio em 4 camadas (A.3) e seca decidida só no fim da janela + 10 dias.
+  // As normais (mm) saem de data/cache/cuanza_sul_inamet_1991_2025.json, por estação.
+  // Janelas, calendário e fases: provisórios, a confirmar com o INAMET / FAO GIEWS.
+  const annexAPricing: PricingParamsConfig = {
+    version: 'tarifa-anexo-a-v1',
+    lambda: '0.30',
+    lambdaUncertain: '0.40',
+    minYearsForBaseLambda: 30,
+    minSeriesYears: 20,
+    managementPct: '10',
+    distributionPct: '10',
+    marginPct: '5',
+    taxesPct: '0', // Não inventar: 0 até a NOSSA confirmar.
+    minPremiumKz: '0', // Não inventar: 0 até a NOSSA confirmar.
+    maxCommercialRatePct: '12',
   };
 
-  const productA = await prisma.product.upsert({
-    where: { code: 'PROD_A_CUNENE' },
-    update: {
-      name: 'Seguro Paramétrico de Seca — Massango Cunene',
+  const cuanzaSulProducts: Array<{
+    code: string;
+    name: string;
+    crop: string;
+    windowId: string;
+    windowLabel: string;
+    startMonthDay: string;
+    endMonthDay: string;
+    subscriptionStartMonthDay: string;
+    subscriptionEndMonthDay: string;
+    cycleDurationDays: number;
+    calendar: string;
+    phases: string[];
+    sensitivePhase: string;
+    isPilot: boolean;
+    terms: string;
+  }> = [
+    {
+      code: 'CS-MILHO',
+      name: 'Seguro de Seca — Milho (Cuanza Sul)',
+      crop: 'Milho',
+      windowId: 'MILHO_NOV_MAR',
+      windowLabel: 'Milho: sementeira à colheita (1 Nov – 31 Mar)',
+      startMonthDay: '11-01',
+      endMonthDay: '03-31',
+      subscriptionStartMonthDay: '09-15',
+      subscriptionEndMonthDay: '10-31',
+      cycleDurationDays: 151,
+      calendar: 'Nov–Mar (a confirmar com FAO GIEWS / INAMET)',
+      phases: ['Germinação', 'Crescimento vegetativo', 'Floração', 'Enchimento do grão', 'Maturação'],
+      sensitivePhase: 'Floração e enchimento do grão (a confirmar)',
       isPilot: true,
-      active: true,
+      terms:
+        'Condições Gerais v1.0 — Seguro de Seca para Milho (Cuanza Sul). Medimos a chuva de 1 de Novembro a 31 de Março na estação do INAMET mais próxima da sua lavra (até 20 km) e comparamos com a chuva normal dessa estação. Se chover menos de 75% do normal recebe 25% do capital; menos de 60%, recebe 50%; menos de 45%, recebe 100%. A decisão é tomada 10 dias depois do fim do período e o pagamento é automático, sem peritagem. Atenção ao risco de base: o seguro mede a chuva da zona e não a perda directa na lavra.',
     },
-    create: {
-      code: 'PROD_A_CUNENE',
-      name: 'Seguro Paramétrico de Seca — Massango Cunene',
-      isPilot: true,
-      active: true,
+    {
+      code: 'CS-BATATA',
+      name: 'Seguro de Seca — Batata-doce (Cuanza Sul)',
+      crop: 'Batata-doce',
+      windowId: 'BATATA_NOV_FEV',
+      windowLabel: 'Batata-doce: plantação ao enraizamento (1 Nov – fim de Fev)',
+      startMonthDay: '11-01',
+      endMonthDay: '02-28',
+      subscriptionStartMonthDay: '09-15',
+      subscriptionEndMonthDay: '10-31',
+      cycleDurationDays: 120,
+      calendar: 'Nov–Fev (a confirmar com FAO GIEWS / INAMET)',
+      phases: ['Pegamento das ramas', 'Crescimento vegetativo', 'Formação das raízes', 'Engrossamento'],
+      sensitivePhase: 'Pegamento e início da formação das raízes (a confirmar)',
+      isPilot: false,
+      terms:
+        'Condições Gerais v1.0 — Seguro de Seca para Batata-doce (Cuanza Sul). Medimos a chuva de 1 de Novembro ao fim de Fevereiro na estação do INAMET mais próxima da sua lavra (até 20 km) e comparamos com a chuva normal dessa estação. Se chover menos de 75% do normal recebe 25% do capital; menos de 60%, recebe 50%; menos de 45%, recebe 100%. A decisão é tomada 10 dias depois do fim do período e o pagamento é automático, sem peritagem. Atenção ao risco de base: o seguro mede a chuva da zona e não a perda directa na lavra.',
     },
-  });
+    {
+      code: 'CS-FEIJAO-1',
+      name: 'Seguro de Seca — Feijão 1.ª época (Cuanza Sul)',
+      crop: 'Feijão',
+      windowId: 'FEIJAO1_OUT_DEZ',
+      windowLabel: 'Feijão 1.ª época (1 Out – 31 Dez)',
+      startMonthDay: '10-01',
+      endMonthDay: '12-31',
+      subscriptionStartMonthDay: '08-15',
+      subscriptionEndMonthDay: '09-30',
+      cycleDurationDays: 92,
+      calendar: 'Out–Dez (a confirmar com FAO GIEWS / INAMET)',
+      phases: ['Germinação', 'Crescimento vegetativo', 'Floração', 'Formação das vagens', 'Maturação'],
+      sensitivePhase: 'Floração e formação das vagens (a confirmar)',
+      isPilot: false,
+      terms:
+        'Condições Gerais v1.0 — Seguro de Seca para Feijão de 1.ª época (Cuanza Sul). Medimos a chuva de 1 de Outubro a 31 de Dezembro na estação do INAMET mais próxima da sua lavra (até 20 km) e comparamos com a chuva normal dessa estação. Se chover menos de 75% do normal recebe 25% do capital; menos de 60%, recebe 50%; menos de 45%, recebe 100%. A decisão é tomada 10 dias depois do fim do período e o pagamento é automático, sem peritagem. Atenção ao risco de base: o seguro mede a chuva da zona e não a perda directa na lavra.',
+    },
+    {
+      code: 'CS-FEIJAO-2',
+      name: 'Seguro de Seca — Feijão 2.ª época (Cuanza Sul)',
+      crop: 'Feijão',
+      windowId: 'FEIJAO2_FEV_ABR',
+      windowLabel: 'Feijão 2.ª época (1 Fev – 30 Abr)',
+      startMonthDay: '02-01',
+      endMonthDay: '04-30',
+      subscriptionStartMonthDay: '12-01',
+      subscriptionEndMonthDay: '01-31',
+      cycleDurationDays: 89,
+      calendar: 'Fev–Abr (a confirmar com FAO GIEWS / INAMET)',
+      phases: ['Germinação', 'Crescimento vegetativo', 'Floração', 'Formação das vagens', 'Maturação'],
+      sensitivePhase: 'Floração e formação das vagens (a confirmar)',
+      isPilot: false,
+      terms:
+        'Condições Gerais v1.0 — Seguro de Seca para Feijão de 2.ª época (Cuanza Sul). Medimos a chuva de 1 de Fevereiro a 30 de Abril na estação do INAMET mais próxima da sua lavra (até 20 km) e comparamos com a chuva normal dessa estação. Se chover menos de 75% do normal recebe 25% do capital; menos de 60%, recebe 50%; menos de 45%, recebe 100%. A decisão é tomada 10 dias depois do fim do período e o pagamento é automático, sem peritagem. Atenção ao risco de base: o seguro mede a chuva da zona e não a perda directa na lavra.',
+    },
+  ];
 
-  await prisma.productVersion.upsert({
-    where: {
-      productId_version: {
-        productId: productA.id,
-        version: 1,
-      },
-    },
-    update: {
-      status: ProductVersionStatus.PUBLISHED,
-      settlementModel: SettlementModel.PARAMETRIC_AUTOMATIC,
-      configJson: productAConfig as unknown as Prisma.InputJsonValue,
-      termsText:
-        'Condições Gerais v1.0 — Seguro Paramétrico de Seca (Massango · Cunene). Medimos a chuva acumulada na sua zona entre 1 de Dezembro e 31 de Março. A chuva mínima para receber pagamento é 310 mm; se chover 185 mm ou menos, recebe 100% do capital seguro. O pagamento é automático após o fecho da campanha, sem necessidade de peritagem. Atenção ao risco de base: o seguro mede a chuva da zona e não a perda directa na lavra.',
-      publishedAt: new Date('2026-09-01T00:00:00.000Z'),
-    },
-    create: {
-      productId: productA.id,
+  for (const def of cuanzaSulProducts) {
+    const config: ProductSchemaConfig = {
+      productCode: def.code,
       version: 1,
-      status: ProductVersionStatus.PUBLISHED,
-      settlementModel: SettlementModel.PARAMETRIC_AUTOMATIC,
-      configJson: productAConfig as unknown as Prisma.InputJsonValue,
-      termsText:
-        'Condições Gerais v1.0 — Seguro Paramétrico de Seca (Massango · Cunene). Medimos a chuva acumulada na sua zona entre 1 de Dezembro e 31 de Março. A chuva mínima para receber pagamento é 310 mm; se chover 185 mm ou menos, recebe 100% do capital seguro. O pagamento é automático após o fecho da campanha, sem necessidade de peritagem. Atenção ao risco de base: o seguro mede a chuva da zona e não a perda directa na lavra.',
-      publishedAt: new Date('2026-09-01T00:00:00.000Z'),
-    },
+      inametParams: {
+        regionName: 'Cuanza Sul (Cela, Amboim, Mussende)',
+        climateZoneCode: 'R3',
+        crop: def.crop,
+        agriculturalCalendar: def.calendar,
+        cycleDurationDays: def.cycleDurationDays,
+        phenologicalPhases: def.phases,
+        climateRisk: 'Défice hídrico (seca)',
+        relevantIndex: 'Chuva acumulada na janela em % da normal da estação (Anexo A.5)',
+        mostSensitivePhase: def.sensitivePhase,
+      },
+      settlementModel: 'PARAMETRIC_AUTOMATIC',
+      subscriptionStartMonthDay: def.subscriptionStartMonthDay,
+      subscriptionEndMonthDay: def.subscriptionEndMonthDay,
+      minCapitalKz: '50000',
+      maxCapitalKz: '100000',
+      loadingPct: '25',
+      minRatePct: '0',
+      maxRatePct: '100',
+      defaultSubsidyPct: '60',
+      pricingParams: annexAPricing,
+      windows: [
+        {
+          windowId: def.windowId,
+          label: def.windowLabel,
+          startMonthDay: def.startMonthDay,
+          endMonthDay: def.endMonthDay,
+          weightPct: '100',
+          direction: 'SECA',
+          triggerT: PCT_OF_NORMAL_PLACEHOLDER,
+          exitE: PCT_OF_NORMAL_PLACEHOLDER,
+          curveMode: 'ESCALOES',
+          breakpoints: [],
+          pctOfNormal: { tiers: ANNEX_A5_DROUGHT_TIERS },
+        },
+      ],
+      // Anexo A: seca só se decide no fim + 10 dias; adiantamento desligado por defeito.
+      earlyPayout: {
+        enabled: false,
+        percentileKey: 'P95_RESTANTE',
+        minElapsedDekads: 3,
+      },
+    };
+
+    const product = await prisma.product.upsert({
+      where: { code: def.code },
+      update: { name: def.name, isPilot: def.isPilot, active: true },
+      create: { code: def.code, name: def.name, isPilot: def.isPilot, active: true },
+    });
+
+    await prisma.productVersion.upsert({
+      where: { productId_version: { productId: product.id, version: 1 } },
+      update: {
+        status: ProductVersionStatus.PUBLISHED,
+        settlementModel: SettlementModel.PARAMETRIC_AUTOMATIC,
+        configJson: config as unknown as Prisma.InputJsonValue,
+        termsText: def.terms,
+        publishedAt: new Date('2026-08-01T00:00:00.000Z'),
+      },
+      create: {
+        productId: product.id,
+        version: 1,
+        status: ProductVersionStatus.PUBLISHED,
+        settlementModel: SettlementModel.PARAMETRIC_AUTOMATIC,
+        configJson: config as unknown as Prisma.InputJsonValue,
+        termsText: def.terms,
+        publishedAt: new Date('2026-08-01T00:00:00.000Z'),
+      },
+    });
+  }
+
+  // O antigo piloto do Cunene deixa de ser vendido (as versões ficam para o histórico).
+  await prisma.product.updateMany({
+    where: { code: 'PROD_A_CUNENE' },
+    data: { active: false, isPilot: false },
   });
 
   const productBConfig: ProductSchemaConfig = {
@@ -392,7 +490,7 @@ async function main(): Promise<void> {
   const existingAuditCount = await prisma.auditLog.count();
   if (existingAuditCount === 0) {
     const normalizedPayload = normalizeAuditPayload({
-      products: ['PROD_A_CUNENE', 'PROD_B_EXCESSO'],
+      products: [...cuanzaSulProducts.map((p) => p.code), 'PROD_B_EXCESSO'],
       dataSourcesCount: dataSources.length,
       clockMode: 'REAL',
     });

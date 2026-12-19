@@ -1,3 +1,4 @@
+import { FarmsModule } from '../farms/farms.module';
 import { Module } from '@nestjs/common';
 import { EvaluationModule } from '../evaluation/evaluation.module';
 import { ObservationsModule } from '../observations/observations.module';
@@ -7,7 +8,7 @@ import { DemoController } from './demo.controller';
 import { DemoService } from './demo.service';
 
 @Module({
-  imports: [SourcesModule, ObservationsModule, EvaluationModule],
+  imports: [SourcesModule, ObservationsModule, EvaluationModule, FarmsModule],
   controllers: [DemoController],
   providers: [DemoService, DemoModeGuard],
   exports: [DemoService],

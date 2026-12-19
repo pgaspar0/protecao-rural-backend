@@ -2,7 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
 export class RegisterDto {
-  @ApiProperty({ example: 'Dona Ndapandula' })
+  @ApiProperty({ example: 'Dona Esperança' })
   @IsString()
   @IsNotEmpty()
   name!: string;
@@ -17,7 +17,7 @@ export class RegisterDto {
   @IsNotEmpty()
   documentId!: string;
 
-  @ApiPropertyOptional({ example: 'ndapandula@rural.ao' })
+  @ApiPropertyOptional({ example: 'esperanca@rural.ao' })
   @IsOptional()
   @IsString()
   email?: string;
@@ -27,7 +27,7 @@ export class RegisterDto {
   @IsString()
   password?: string;
 
-  @ApiPropertyOptional({ example: 'Cooperativa FRESAN Ombadja' })
+  @ApiPropertyOptional({ example: 'Cooperativa Agrícola da Cela' })
   @IsOptional()
   @IsString()
   cooperativeName?: string;

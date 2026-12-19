@@ -1,6 +1,11 @@
 import { ConfigService } from '@nestjs/config';
 import { CampaignMode, ProductVersionStatus, QuoteStatus, UserRole } from '@prisma/client';
-import { ProductSchemaConfig } from '@shared/engine';
+import {
+  ANNEX_A5_DROUGHT_TIERS,
+  PCT_OF_NORMAL_PLACEHOLDER,
+  ProductSchemaConfig,
+} from '@shared/engine';
+import * as path from 'path';
 import { AngolaClimateDataService } from '../farms/angola-climate-data.service';
 import { QuotesService } from './quotes.service';
 
@@ -8,21 +13,22 @@ describe('QuotesService', () => {
   const clientUser = {
     id: 'client-1',
     role: UserRole.CLIENT,
-    name: 'Dona Ndapandula',
+    name: 'Dona Esperança',
   };
 
+  // CS-MILHO: limites em % da normal (Anexo A.5) e prémio em 4 camadas (Anexo A.3).
   const productAConfig: ProductSchemaConfig = {
-    productCode: 'PROD_A_CUNENE',
+    productCode: 'CS-MILHO',
     version: 1,
     inametParams: {
-      regionName: 'Cunene — Ombadja e Cuanhama',
-      climateZoneCode: 'R5',
-      crop: 'Massango',
-      agriculturalCalendar: 'Out–Mai',
-      cycleDurationDays: 120,
+      regionName: 'Cuanza Sul (Cela, Amboim, Mussende)',
+      climateZoneCode: 'R3',
+      crop: 'Milho',
+      agriculturalCalendar: 'Nov–Mar',
+      cycleDurationDays: 151,
       phenologicalPhases: ['Germinação', 'Floração', 'Maturação'],
       climateRisk: 'Seca',
-      relevantIndex: 'Precipitação Acumulada',
+      relevantIndex: 'Chuva acumulada em % da normal',
       mostSensitivePhase: 'Floração',
     },
     settlementModel: 'PARAMETRIC_AUTOMATIC',
@@ -30,36 +36,46 @@ describe('QuotesService', () => {
     subscriptionEndMonthDay: '10-31',
     minCapitalKz: '50000',
     maxCapitalKz: '100000',
-    loadingPct: '30',
-    minRatePct: '5',
-    maxRatePct: '20',
+    loadingPct: '25',
+    minRatePct: '0',
+    maxRatePct: '100',
     defaultSubsidyPct: '60',
+    pricingParams: {
+      version: 'tarifa-anexo-a-v1',
+      lambda: '0.30',
+      lambdaUncertain: '0.40',
+      minYearsForBaseLambda: 30,
+      minSeriesYears: 20,
+      managementPct: '10',
+      distributionPct: '10',
+      marginPct: '5',
+      taxesPct: '0',
+      minPremiumKz: '0',
+      maxCommercialRatePct: '12',
+    },
     windows: [
       {
-        windowId: 'JANELA_UNICA',
-        label: 'Dez–Mar',
-        startMonthDay: '12-01',
+        windowId: 'MILHO_NOV_MAR',
+        label: 'Milho (1 Nov – 31 Mar)',
+        startMonthDay: '11-01',
         endMonthDay: '03-31',
         weightPct: '100',
         direction: 'SECA',
-        triggerT: '310.0',
-        exitE: '185.0',
-        curveMode: 'LINEAR',
-        breakpoints: [
-          { rainfallMm: '310.0', payoutPct: '0', severity: 'SEM_EVENTO' },
-          { rainfallMm: '279.0', payoutPct: '24.8', severity: 'LEVE' },
-          { rainfallMm: '248.0', payoutPct: '49.6', severity: 'MODERADA' },
-          { rainfallMm: '216.0', payoutPct: '75.2', severity: 'SEVERA' },
-          { rainfallMm: '185.0', payoutPct: '100', severity: 'MAXIMA' },
-        ],
+        triggerT: PCT_OF_NORMAL_PLACEHOLDER,
+        exitE: PCT_OF_NORMAL_PLACEHOLDER,
+        curveMode: 'ESCALOES',
+        breakpoints: [],
+        pctOfNormal: { tiers: ANNEX_A5_DROUGHT_TIERS },
       },
     ],
-    earlyPayout: { enabled: true, percentileKey: 'P95_RESTANTE', minElapsedDekads: 3 },
+    earlyPayout: { enabled: false, percentileKey: 'P95_RESTANTE', minElapsedDekads: 3 },
   };
+
+  const DATA_DIR = path.resolve(__dirname, '../../../../data');
 
   function makeService(nowIso = '2026-10-15T10:00:00.000Z', replayActive = false, replaySeason: string | null = null) {
     const climateData = new AngolaClimateDataService({
-      get: jest.fn().mockReturnValue('/non-existent'),
+      get: jest.fn().mockReturnValue(DATA_DIR),
     } as unknown as ConfigService);
     const nowDate = new Date(nowIso);
     const clockService: any = {
@@ -84,11 +100,11 @@ describe('QuotesService', () => {
         findUnique: jest.fn().mockResolvedValue({
           id: 'farm-1',
           ownerId: 'client-1',
-          province: 'Cunene',
-          municipality: 'Ombadja',
-          climateZone: 'R5',
-          pixelId: 'AO-CUN-OMBADJA-01',
-          declaredCrop: 'massango',
+          province: 'Cuanza Sul',
+          municipality: 'Cela',
+          climateZone: 'R3',
+          pixelId: 'AO-CSU-CELA-EEAC',
+          declaredCrop: 'milho',
         }),
       },
       productVersion: {
@@ -97,14 +113,14 @@ describe('QuotesService', () => {
             id: 'pv-prod-a',
             status: ProductVersionStatus.PUBLISHED,
             configJson: productAConfig,
-            product: { id: 'prod-a', code: 'PROD_A_CUNENE', active: true, isPilot: true },
+            product: { id: 'prod-a', code: 'CS-MILHO', active: true, isPilot: true },
           },
         ]),
         findUnique: jest.fn().mockResolvedValue({
           id: 'pv-prod-a',
           status: ProductVersionStatus.PUBLISHED,
           configJson: productAConfig,
-          product: { id: 'prod-a', code: 'PROD_A_CUNENE', active: true, isPilot: true },
+          product: { id: 'prod-a', code: 'CS-MILHO', active: true, isPilot: true },
         }),
       },
       quote: {
@@ -125,32 +141,60 @@ describe('QuotesService', () => {
     return { service, prisma, auditService };
   }
 
-  it('computes exact Product A reference pricing for C = 100 000 Kz (10620 / 6372 / 4248, 7/44)', async () => {
-    const { service } = makeService('2026-10-15T10:00:00.000Z');
+  it('CS-MILHO em Cela EEAC, C = 100 000 Kz: 4/34 secas, taxa 7,14%, prémio 7 143 (4 285 + 2 858)', async () => {
+    // PE = 4 × 25 ÷ 34 = 2,94% · σ = 8,05% · PR = 5 357,6 · PC = 5 357,6 ÷ 0,75 = 7 143,5 → 7 143
+    // Subsídio 60%: 7 143 × 0,60 = 4 285,8 → 4 285 (para baixo); agricultor 7 143 − 4 285 = 2 858
+    const { service, prisma } = makeService('2026-10-15T10:00:00.000Z');
     const quote = await service.create(clientUser, {
       farmId: 'farm-1',
       capitalKz: 100000,
     });
 
-    expect(quote.totalPremiumKz).toBe(10620);
-    expect(quote.sponsorShareKz).toBe(6372);
-    expect(quote.farmerShareKz).toBe(4248);
-    expect(quote.historicalTriggerCount).toBe(7);
-    expect(quote.historicalTotalYears).toBe(44);
+    expect(quote.totalPremiumKz).toBe(7143);
+    expect(quote.sponsorShareKz).toBe(4285);
+    expect(quote.farmerShareKz).toBe(2858);
+    expect(quote.historicalTriggerCount).toBe(4);
+    expect(quote.historicalTotalYears).toBe(34);
     expect(quote.severityTable[0]).toHaveProperty('payoutKz');
     expect(quote.summary.toLowerCase()).not.toMatch(/limiar|indicador|sinistro|evento/);
+
+    // RN-23: limite em mm da estação e normal congelada na cotação
+    const data = prisma.quote.create.mock.calls[0][0].data;
+    expect(data.triggerT).toBe('552.75');
+    expect(data.exitE).toBe('331.65');
+    expect(data.pricingBreakdownJson.normalsByWindowId).toEqual({ MILHO_NOV_MAR: '737' });
+    expect(data.pricingBreakdownJson.referenceStation).toBe('Cela EEAC');
+    expect(data.pricingBreakdownJson.commercialRatePct).toBe('7.14');
   });
 
-  it('scales proportionally for C = 50 000 Kz (5310 / 3186 / 2124)', async () => {
+  it('C = 50 000 Kz: prémio 3 571 (2 142 + 1 429)', async () => {
+    // PC = 50 000 × 7,1435% = 3 571,7 → 3 571 · 3 571 × 0,60 = 2 142,6 → 2 142 · agricultor 1 429
     const { service } = makeService('2026-10-15T10:00:00.000Z');
     const quote = await service.create(clientUser, {
       farmId: 'farm-1',
       capitalKz: 50000,
     });
 
-    expect(quote.totalPremiumKz).toBe(5310);
-    expect(quote.sponsorShareKz).toBe(3186);
-    expect(quote.farmerShareKz).toBe(2124);
+    expect(quote.totalPremiumKz).toBe(3571);
+    expect(quote.sponsorShareKz).toBe(2142);
+    expect(quote.farmerShareKz).toBe(1429);
+  });
+
+  it('Anexo A.1/A.4: lavra sem estação INAMET a menos de 20 km não é coberta', async () => {
+    const { service, prisma } = makeService('2026-10-15T10:00:00.000Z');
+    prisma.farm.findUnique.mockResolvedValueOnce({
+      id: 'farm-longe',
+      ownerId: 'client-1',
+      province: 'Cuanza Sul',
+      municipality: 'Sumbe',
+      climateZone: 'R3',
+      pixelId: 'AO-CSU-01',
+      declaredCrop: 'milho',
+    });
+
+    await expect(
+      service.create(clientUser, { farmId: 'farm-longe', capitalKz: 100000 }),
+    ).rejects.toMatchObject({ code: 'REGION_NOT_COVERED', rule: 'RN-02' });
   });
 
   it('enforces RN-07 capital bounds and RN-03 crop mismatch', async () => {
@@ -167,10 +211,10 @@ describe('QuotesService', () => {
     prisma.farm.findUnique.mockResolvedValueOnce({
       id: 'farm-cafe',
       ownerId: 'client-1',
-      province: 'Cunene',
-      municipality: 'Ombadja',
-      climateZone: 'R5',
-      pixelId: 'AO-CUN-OMBADJA-01',
+      province: 'Cuanza Sul',
+      municipality: 'Cela',
+      climateZone: 'R3',
+      pixelId: 'AO-CSU-CELA-EEAC',
       declaredCrop: 'cafe',
     });
 

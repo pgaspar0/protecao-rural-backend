@@ -56,7 +56,7 @@ export class VerifyReceiptDto {
   @IsOptional()
   policyNumber?: string;
 
-  @ApiPropertyOptional({ example: 'PROD_A_CUNENE' })
+  @ApiPropertyOptional({ example: 'CS-MILHO' })
   @Allow()
   @IsOptional()
   productCode?: string;

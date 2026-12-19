@@ -91,27 +91,38 @@ export interface ParamsPilotConfig {
   productA: {
     productCode: string;
     province: string;
+    pixelId?: string;
+    stationName?: string;
     climateZones: string[];
+    municipalities?: string[];
     crop: string;
     curveMode: string;
     direction: string;
+    normalMm?: string;
+    limitsPctOfNormal?: string[];
     triggerTMm: string;
     exitEMm: string;
     pureRatePct: string;
+    sigmaPct?: string;
+    lambda?: string;
     commercialRatePct: string;
     loadingPct: string;
     defaultSubsidyPct: string;
     conflictToleranceDeltaMm: string;
-    conflictRatePct: string;
-    uncertaintyBandMinMm: string;
-    uncertaintyBandMaxMm: string;
+    conflictToleranceIndexPp?: string;
+    conflictRatePct: string | null;
+    conflictCount?: number | null;
+    uncertaintyBandMinMm?: string;
+    uncertaintyBandMaxMm?: string;
     p95RemainingByDekad: string[];
+    /** Null enquanto não houver segunda fonte (ERA5-Land) nas estações de referência. */
     quadrants: {
       Q1: number;
       Q2: number;
       Q3: number;
       Q4: number;
-    };
+    } | null;
+    quadrantsNote?: string;
     totalSeasons: number;
     triggerCount: number;
     window: {

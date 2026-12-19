@@ -36,7 +36,7 @@ export interface ConflictDetectionResult {
   reason: string;
 }
 
-interface CuneneComparisonCache {
+interface HighresComparisonCache {
   productACalibration?: {
     conflictToleranceDeltaMm?: string;
     conflictCount?: number;
@@ -266,46 +266,43 @@ export class SourcesService {
   }
 
   async getComparison(query: SourceComparisonQuery = {}) {
-    const pixel = query.pixel?.trim() || 'AO-CUN-CUANHAMA-01';
-    const cuneneCache =
-      this.cacheAdapter.readCacheJsonWithManifestCheck<CuneneComparisonCache>(
-        'cunene_highres_1981_2025.json',
-      );
-    const toleranceDeltaMm =
-      cuneneCache.data.productACalibration?.conflictToleranceDeltaMm ?? '25.0';
-    const toleranceDelta = new Decimal(toleranceDeltaMm);
+    const pixel = query.pixel?.trim() || 'AO-HUI-01';
 
-    let sha256 = cuneneCache.sha256;
-    let primarySourceCode = 'FONTE_COMBINADA_NACIONAL';
-    let isCuneneCalibration = false;
-    let seasons: NormalizedComparisonSeason[] | null = null;
-
-    const cunenePixels = cuneneCache.data.pixels;
-    const cunenePixel =
-      cunenePixels && Object.prototype.hasOwnProperty.call(cunenePixels, pixel)
-        ? cunenePixels[pixel]
-        : undefined;
-    if (cunenePixel) {
-      isCuneneCalibration = true;
-      primarySourceCode =
-        cunenePixel.seasons?.[0]?.decisionSourceCode ?? 'FONTE_COMBINADA_NACIONAL';
-      seasons = (cunenePixel.seasons ?? []).map((s) => {
-        const dec = new Decimal(s.decisionRainfallMm);
-        const qm = new Decimal(s.era5QmRainfallMm);
-        return {
-          season: s.season,
-          decisionRainfallMm: s.decisionRainfallMm,
-          era5QmRainfallMm: s.era5QmRainfallMm,
-          conflictDetected:
-            s.conflictDetected ?? dec.minus(qm).abs().gt(toleranceDelta),
-        };
-      });
+    // Estações do Cuanza Sul: ainda sem fonte de confirmação (ERA5-Land) extraída para elas.
+    const cuanza = this.cacheAdapter.readCacheJsonWithManifestCheck<{
+      pixels?: Record<string, { stationName: string }>;
+    }>('cuanza_sul_inamet_1991_2025.json');
+    const cuanzaPixels = cuanza.data.pixels ?? {};
+    const station = Object.prototype.hasOwnProperty.call(cuanzaPixels, pixel)
+      ? cuanzaPixels[pixel]
+      : undefined;
+    if (station) {
+      return {
+        pixelId: pixel,
+        status: 'PENDENTE',
+        note: `Sem fonte de confirmação (ERA5-Land) para a estação ${station.stationName}: comparação por fazer.`,
+        primarySourceCode: 'FONTE_COMBINADA_NACIONAL',
+        confirmationSourceCode: 'ERA5_LAND',
+        datasetSha256: cuanza.sha256,
+        totalSeasons: 0,
+        conflictCount: 0,
+        conflictRatePct: null,
+        conflicts: [],
+        ruleCode: 'RN-36',
+      };
     }
+
+    // Tolerância genérica em mm (herdada) para os píxeis CHIRPS/ERA5 sem calibração própria.
+    let toleranceDelta = new Decimal('75.0');
+    let sha256 = '';
+    let primarySourceCode = 'FONTE_COMBINADA_NACIONAL';
+    let calibrationConflictCount: number | undefined;
+    let seasons: NormalizedComparisonSeason[] | null = null;
 
     if (seasons === null) {
       try {
         const huilaCache =
-          this.cacheAdapter.readCacheJsonWithManifestCheck<CuneneComparisonCache>(
+          this.cacheAdapter.readCacheJsonWithManifestCheck<HighresComparisonCache>(
             'huila_benguela_highres_1981_2025.json',
           );
         const huilaPixels = huilaCache.data.pixels;
@@ -315,6 +312,10 @@ export class SourcesService {
             : undefined;
         if (huilaPixel) {
           sha256 = huilaCache.sha256;
+          toleranceDelta = new Decimal(
+            huilaCache.data.productACalibration?.conflictToleranceDeltaMm ?? toleranceDelta,
+          );
+          calibrationConflictCount = huilaCache.data.productACalibration?.conflictCount;
           primarySourceCode =
             huilaPixel.seasons?.[0]?.decisionSourceCode ?? 'CHIRPS_V3_FINAL';
           seasons = (huilaPixel.seasons ?? []).map((s) => {
@@ -453,9 +454,9 @@ export class SourcesService {
 
     const isFiltered = Boolean(seasonFilter || fromFilter || toFilter);
     const conflictCount =
-      isFiltered || !isCuneneCalibration || conflicts.length > 0
+      isFiltered || calibrationConflictCount === undefined || conflicts.length > 0
         ? conflicts.length
-        : (cuneneCache.data.productACalibration?.conflictCount ?? conflicts.length);
+        : calibrationConflictCount;
 
     const conflictRatePct =
       total > 0
@@ -475,7 +476,7 @@ export class SourcesService {
       seasonsCompared: total,
       correlation,
       meanBiasMm,
-      toleranceDeltaMm,
+      toleranceDeltaMm: toleranceDelta.toString(),
       conflictCount,
       conflictRatePct,
       conflicts,
@@ -556,8 +557,8 @@ export class SourcesService {
     return this.cacheAdapter.readParamsPilot();
   }
 
-  getP95RemainingByDekad(pixelId: string): string[] {
-    return this.cacheAdapter.getP95RemainingByDekad(pixelId);
+  getP95RemainingByDekad(pixelId: string, windowId?: string): string[] {
+    return this.cacheAdapter.getP95RemainingByDekad(pixelId, windowId);
   }
 
   loadCacheObservations(

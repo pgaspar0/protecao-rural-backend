@@ -13,12 +13,12 @@ import {
 } from 'class-validator';
 
 export class ObservationItemDto {
-  @ApiProperty({ example: 'AO-CUN-OMBADJA-01' })
+  @ApiProperty({ example: 'AO-CSU-CELA-EEAC' })
   @IsString()
   @IsNotEmpty()
   pixelId!: string;
 
-  @ApiPropertyOptional({ example: 'INAMET-ONDJIVA-01' })
+  @ApiPropertyOptional({ example: 'INAMET-CELA-EEAC' })
   @IsOptional()
   @IsString()
   stationId?: string;
@@ -66,7 +66,7 @@ export class IngestObservationsDto {
   @IsString()
   datasetVersion?: string;
 
-  @ApiPropertyOptional({ example: 'AO-CUN-OMBADJA-01' })
+  @ApiPropertyOptional({ example: 'AO-CSU-CELA-EEAC' })
   @IsOptional()
   @IsString()
   pixelId?: string;

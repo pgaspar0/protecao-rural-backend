@@ -1,3 +1,4 @@
+import { AngolaClimateDataService } from '../farms/angola-climate-data.service';
 import { HttpStatus, Injectable } from '@nestjs/common';
 import {
   Claim,
@@ -139,6 +140,7 @@ export class OpsService {
     private readonly observationsService: ObservationsService,
     private readonly paymentsService: PaymentsService,
     private readonly notificationsService: NotificationsService,
+    private readonly climateData: AngolaClimateDataService,
   ) { }
 
   async findAll(query: QueryExceptionsDto = {}) {
@@ -201,6 +203,7 @@ export class OpsService {
             productVersion: {
               include: { product: true },
             },
+            quote: { select: { pricingBreakdownJson: true } },
           },
         },
         claim: true,
@@ -266,6 +269,7 @@ export class OpsService {
             productVersion: {
               include: { product: true },
             },
+            quote: { select: { pricingBreakdownJson: true } },
           },
         },
         claim: true,
@@ -326,8 +330,10 @@ export class OpsService {
       existing.claim &&
       existing.claim.status === ClaimStatus.EM_ANALISE
     ) {
-      const config = existing.policy.productVersion
-        .configJson as unknown as ProductSchemaConfig;
+      const config = this.climateData.resolveForContract(
+        existing.policy.productVersion.configJson as unknown as ProductSchemaConfig,
+        existing.policy,
+      );
       const windowCfg =
         config.windows.find((w) => w.windowId === existing.claim!.windowId) ??
         config.windows[0];

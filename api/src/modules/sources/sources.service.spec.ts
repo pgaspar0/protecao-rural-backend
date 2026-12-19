@@ -87,20 +87,27 @@ describe('SourcesService & GenericCacheAdapter', () => {
     const manifest = service.getManifest();
     expect(manifest.artifacts.length).toBeGreaterThanOrEqual(4);
 
-    const replay2018 = service.readReplayCsv('2018/19');
-    expect(replay2018).toHaveLength(12);
-    expect(replay2018[11].accumulatedMm).toBe('193.0');
+    // CS-MILHO em Cela EEAC, 2016/17: 15 décadas de 1/11 a 31/3, 445,1 mm (I = 60,4% → 25%)
+    const replay = service.readReplayCsv('2016/17');
+    expect(replay).toHaveLength(15);
+    expect(replay[0].dekadKey).toBe('2016-11-D1');
+    expect(replay[14].accumulatedMm).toBe('445.1');
 
     const so = service.readSecondOpinionConfig();
     expect(so.ruleCode).toBe('RN-85');
     expect(so.decisionRule.kThreshold).toBe(3);
 
     const pilot = service.readParamsPilot();
-    expect(pilot.productA.triggerTMm).toBe('310.0');
+    expect(pilot.productA.productCode).toBe('CS-MILHO');
+    expect(pilot.productA.triggerTMm).toBe('552.75');
 
-    const p95 = service.getP95RemainingByDekad('AO-CUN-CUANHAMA-01');
-    expect(p95).toHaveLength(12);
-    expect(p95[0]).toBe('637.0');
+    // P95 da janela do produto na estação (15 décadas; a última é 0)
+    const p95 = service.getP95RemainingByDekad('AO-CSU-CELA-EEAC', 'MILHO_NOV_MAR');
+    expect(p95).toHaveLength(15);
+    expect(p95[0]).toBe('835.6');
+    expect(p95[14]).toBe('0.0');
+    // Píxeis nacionais continuam com as 12 décadas Dez–Mar
+    expect(service.getP95RemainingByDekad('AO-HUI-01')).toHaveLength(12);
   });
 
   it('throws DATA_MANIFEST_SHA256_MISMATCH (RN-30) if cache file checksum does not match manifest', () => {
@@ -185,27 +192,26 @@ describe('SourcesService & GenericCacheAdapter', () => {
     }
   });
 
-  it('deduplicates loadCacheObservations across cache files preserving Cunene 2023/24 sum 445.7 mm', () => {
+  it('loadCacheObservations devolve as décadas da demo do Cuanza Sul (2016/17 soma 445,1 mm)', () => {
     const { adapter } = makeDeps();
     const records = adapter.loadCacheObservations(
-      'CHIRPS_V3_FINAL',
-      'AO-CUN-CUANHAMA-01',
-      '2023-12-01',
-      '2024-03-31',
+      'FONTE_COMBINADA_NACIONAL',
+      'AO-CSU-CELA-EEAC',
+      '2016-11-01',
+      '2017-03-31',
     );
-    expect(records).toHaveLength(12);
-    const mar31 = records.find((r) => r.observedDate === '2024-03-31');
-    expect(mar31?.valueDecimal).toBe('11.04');
+    expect(records).toHaveLength(15);
     const sum = records.reduce((acc, r) => acc.plus(r.valueDecimal), new Decimal(0));
-    expect(sum.toFixed(1)).toBe('445.7');
+    expect(sum.toFixed(1)).toBe('445.1');
   });
 
   it('never exposes raw INAMET_STATION daily series in loadCacheObservations (RN-35)', async () => {
     const { service } = makeDeps();
     expect(service.loadCacheObservations('INAMET_STATION')).toEqual([]);
-    const chirps = await service.fetch('AO-CUN-CUANHAMA-01', '2018-12-01', '2019-03-31', 'CHIRPS_V3_FINAL');
-    expect(chirps.length).toBeGreaterThan(0);
-    expect(chirps.every((obs) => obs.sourceCode === 'CHIRPS_V3_FINAL')).toBe(true);
+    // Só somas por década (uma por década), nunca dias: 2 épocas × 15 décadas
+    const station = service.loadCacheObservations('FONTE_COMBINADA_NACIONAL', 'AO-CSU-CELA-EEAC');
+    expect(station).toHaveLength(30);
+    expect(station.every((obs) => obs.sourceCode === 'FONTE_COMBINADA_NACIONAL')).toBe(true);
   });
 
   it('marks injected FONTE_INDISPONIVEL sources degraded across single and array failure shapes', async () => {
@@ -233,10 +239,18 @@ describe('SourcesService & GenericCacheAdapter', () => {
 
   it('computes source comparison, bias correction, and RN-36 conflict detection with Decimal', async () => {
     const { service } = makeDeps();
-    const cmp = await service.getComparison();
-    expect(cmp.conflictCount).toBe(4);
-    expect(cmp.conflictRatePct).toBe('9.09');
-    expect(cmp.toleranceDeltaMm).toBe('75.0');
+    // Por omissão: Huíla (CHIRPS v3 vs ERA5-Land QM), 18 de 44 épocas com |diferença| > 75 mm
+    const cmp: any = await service.getComparison();
+    expect(cmp.pixelId).toBe('AO-HUI-01');
+    expect(cmp.seasonsCompared).toBe(44);
+    expect(cmp.conflictCount).toBe(18);
+    expect(cmp.conflictRatePct).toBe('40.91');
+    expect(cmp.toleranceDeltaMm).toBe('75');
+
+    // Estações do Cuanza Sul: comparação pendente (sem ERA5-Land extraído para elas)
+    const station: any = await service.getComparison({ pixel: 'AO-CSU-CELA-EEAC' });
+    expect(station.status).toBe('PENDENTE');
+    expect(station.conflictRatePct).toBeNull();
 
     expect(service.biasCorrectConfirmation('100.0', '0.96', '0')).toBe('96.0');
 
@@ -270,7 +284,7 @@ describe('SourcesService & GenericCacheAdapter', () => {
     expect(cab.seasonsCompared).toBe(44);
 
     const singleSeason = await service.getComparison({
-      pixel: 'AO-CUN-CUANHAMA-01',
+      pixel: 'AO-HUI-01',
       from: '2018-12-01',
       to: '2019-03-31',
     });
@@ -279,7 +293,7 @@ describe('SourcesService & GenericCacheAdapter', () => {
     expect(singleSeason.conflictCount).toBe(0);
 
     const twoSeasons = await service.getComparison({
-      pixel: 'AO-CUN-CUANHAMA-01',
+      pixel: 'AO-HUI-01',
       from: '2018-12-01',
       to: '2020-03-31',
     });

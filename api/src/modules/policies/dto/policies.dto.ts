@@ -55,7 +55,7 @@ export class CooperativeMemberDto {
 }
 
 export class CooperativeEnrollDto {
-  @ApiProperty({ example: 'COOP_OMBADJA_UNIDA' })
+  @ApiProperty({ example: 'COOP_CELA_UNIDA' })
   @IsString()
   @IsNotEmpty()
   cooperativeName!: string;

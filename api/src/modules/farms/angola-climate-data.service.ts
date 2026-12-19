@@ -1,7 +1,12 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ClimateZoneCode } from '@prisma/client';
-import { ProductSchemaConfig } from '@shared/engine';
+import {
+  EngineRuleError,
+  ProductSchemaConfig,
+  isUnresolvedPctWindow,
+  resolveConfigForNormals,
+} from '@shared/engine';
 import { createHash } from 'crypto';
 import Decimal from 'decimal.js';
 import * as fs from 'fs';
@@ -49,13 +54,74 @@ export interface ResolvedFarmLocation {
 export interface SeasonRainfallPoint {
   season: string;
   rainfallMm: string;
+  /** Chuva de cada janela do produto, quando as janelas têm datas diferentes (Cuanza Sul). */
+  rainfallByWindowId?: Record<string, string>;
 }
 
 export interface QuoteSeriesResult {
   seasons: SeasonRainfallPoint[];
   sourceCode: string;
   datasetHash: string;
+  /** Anexo A.3: série de estação virtual (satélite) → λ agravado. Se ausente, decide pelo sourceCode. */
+  seriesFilledBySatellite?: boolean;
+  /** Estação INAMET de referência (Cuanza Sul). */
+  referenceStation?: string;
 }
+
+/** Estação de referência do Cuanza Sul (cache INAMET), com as janelas de cada produto. */
+export interface ReferenceStation {
+  pixelId: string;
+  stationName: string;
+  municipality: string;
+  lat: string;
+  lon: string;
+  sourceType: string;
+  seriesFilledBySatellite: boolean;
+  distanceKm: string;
+}
+
+export type CropSuitability = 'MUITO_BOA' | 'BOA' | 'SATISFATORIA' | 'NAO_SATISFATORIA' | 'SEM_MAPA';
+
+interface CuanzaSulWindow {
+  productCode: string;
+  crop: string;
+  startMonthDay: string;
+  endMonthDay: string;
+  normalMm: string;
+  validSeasons: number;
+  p95RemainingByDekad: string[];
+  seasons: Array<{ season: string; rainfallMm: string | null; valid: boolean }>;
+}
+
+interface CuanzaSulPixel {
+  pixelId: string;
+  stationName: string;
+  sourceType: string;
+  seriesFilledBySatellite: boolean;
+  municipality: string;
+  lat: string;
+  lon: string;
+  altitudeM: string;
+  suitability: Record<string, CropSuitability>;
+  windows: Record<string, CuanzaSulWindow>;
+}
+
+export interface CuanzaSulCache {
+  referenceRadiusKm: number;
+  pixels: Record<string, CuanzaSulPixel>;
+  suitabilityGrid: {
+    lonMin: string;
+    latMax: string;
+    stepDeg: string;
+    cols: number;
+    rows: number;
+    codes: Record<string, CropSuitability>;
+    crops: Record<string, string[]>;
+  };
+}
+
+export const CUANZA_SUL_CACHE_FILE = 'cuanza_sul_inamet_1991_2025.json';
+const CUANZA_SUL_SOURCE_CODE = 'FONTE_COMBINADA_NACIONAL';
 
 interface ManifestArtifact {
   sourceCode: string;
@@ -387,12 +453,12 @@ const PROVINCES_18: ProvinceMetadata[] = [
     code: 'CUN',
     name: 'Cunene',
     defaultZoneCode: ClimateZoneCode.R6,
-    climateZones: [ClimateZoneCode.R5, ClimateZoneCode.R6],
-    capitalOrHub: 'Ondjiva (Cuanhama) / Xangongo (Ombadja)',
-    pixelId: 'AO-CUN-CUANHAMA-01',
+    climateZones: [ClimateZoneCode.R6],
+    capitalOrHub: 'Ondjiva',
+    pixelId: 'AO-CUN-01',
     lat: '-17.0667',
     lon: '15.7333',
-    nearestInametStationId: 'INAMET-ONDJIVA-01',
+    nearestInametStationId: 'INAMET-CUN-01',
     ggpenCultivatedAreaHa: '15362.10',
     ggpenAreaPrecision: 'EXACT',
     primaryCrops: ['Massango', 'Sorgo', 'Feijão-frade'],
@@ -448,30 +514,10 @@ const PROVINCE_ALIASES: Record<string, string> = {
   'kuando kubango': 'cuando cubango',
 };
 
-const MUNICIPALITY_ALIASES: Record<string, string> = {
-  ondjiva: 'cuanhama',
-  kwanyama: 'cuanhama',
-  xangongo: 'ombadja',
-  humbe: 'ombadja',
-};
-
-const CUNENE_OMBADJA_MUNIS = new Set(['ombadja', 'curoca', 'cahama']);
-const CUNENE_CUANHAMA_MUNIS = new Set(['cuanhama', 'cuvelai', 'namacunde']);
-
 const SEASONS_44: string[] = Array.from({ length: 44 }, (_, i) => {
   const y = 1981 + i;
   return `${y}/${String((y + 1) % 100).padStart(2, '0')}`;
 });
-
-const CUNENE_TRIGGER_SEASONS: Record<string, string> = {
-  '1986/87': '250.1',
-  '1987/88': '266.5',
-  '1992/93': '261.2',
-  '2012/13': '226.6',
-  '2018/19': '193.0',
-  '2020/21': '304.4',
-  '2022/23': '218.8',
-};
 
 const BENGUELA_FLOOD_SEASONS: Record<string, string> = {
   '1985/86': '625.0',
@@ -490,12 +536,7 @@ export class AngolaClimateDataService {
   constructor(private readonly configService: ConfigService) {
     PROVINCES_18.forEach((p, idx) => {
       this.provinceByNorm.set(normalizeToken(p.name), p);
-      if (p.code === 'CUN') {
-        this.pixelIndexOrder.set('AO-CUN-OMBADJA-01', idx);
-        this.pixelIndexOrder.set('AO-CUN-CUANHAMA-01', idx + 1);
-      } else {
-        this.pixelIndexOrder.set(p.pixelId, idx);
-      }
+      this.pixelIndexOrder.set(p.pixelId, idx);
     });
   }
 
@@ -611,13 +652,6 @@ export class AngolaClimateDataService {
     );
 
     const normProv = normalizeToken(provMeta.name);
-    const normMuniRaw = normalizeToken(input.municipality);
-    const normMuni = Object.prototype.hasOwnProperty.call(
-      MUNICIPALITY_ALIASES,
-      normMuniRaw,
-    )
-      ? MUNICIPALITY_ALIASES[normMuniRaw]
-      : normMuniRaw;
 
     let climateZone = provMeta.defaultZoneCode;
     let pixelId = provMeta.pixelId;
@@ -628,31 +662,25 @@ export class AngolaClimateDataService {
     let baselineNdvi = cachedProv?.baselineNdvi ?? provMeta.baselineNdvi;
     let normalDecMarRainfallMm = provMeta.normalDecMarRainfallMm;
 
-    if (normProv === 'cunene') {
-      const isOmbadja =
-        CUNENE_OMBADJA_MUNIS.has(normMuni) ||
-        (!CUNENE_CUANHAMA_MUNIS.has(normMuni) && input.climateZone === ClimateZoneCode.R5);
-
-      if (isOmbadja) {
-        climateZone = ClimateZoneCode.R5;
-        pixelId = 'AO-CUN-OMBADJA-01';
-        nearestInametStationId = 'FRESAN-OMBADJA-01';
-        slopePct = '1.4';
-        elevationM = '1092';
-        drainageClass = 'SEMI_ARID_ALLUVIAL';
-        baselineNdvi = '0.36';
-        normalDecMarRainfallMm = '489.8';
-      } else {
-        climateZone = ClimateZoneCode.R6;
-        pixelId = 'AO-CUN-CUANHAMA-01';
-        nearestInametStationId = 'INAMET-ONDJIVA-01';
-        slopePct = '1.5';
-        elevationM = '1108';
-        drainageClass = 'SEMI_ARID_SANDY_LOAM';
-        baselineNdvi = '0.38';
-        normalDecMarRainfallMm = '440.2';
+    if (normProv === 'cuanza sul') {
+      // Anexo A.1/A.4: a lavra usa a estação INAMET mais próxima, até ao raio de referência.
+      // Fora do raio fica no pixel provincial e os produtos do Cuanza Sul não a cobrem.
+      const station = this.findReferenceStation(lat, lon);
+      if (station) {
+        const cache = this.loadCuanzaSulCache();
+        const px = this.stationPixel(station.pixelId);
+        pixelId = station.pixelId;
+        nearestInametStationId = `INAMET-${station.pixelId.replace(/^AO-CSU-/, '')}`;
+        if (px?.altitudeM) {
+          elevationM = px.altitudeM;
+        }
+        const milho = px?.windows['MILHO_NOV_MAR'];
+        if (milho) {
+          normalDecMarRainfallMm = milho.normalMm;
+        }
       }
-    } else if (input.climateZone && provMeta.climateZones.includes(input.climateZone)) {
+    }
+    if (input.climateZone && provMeta.climateZones.includes(input.climateZone)) {
       climateZone = input.climateZone;
     }
 
@@ -681,8 +709,9 @@ export class AngolaClimateDataService {
   doesProductCoverLocation(
     config: ProductSchemaConfig,
     province: string,
-    municipality: string,
+    _municipality: string,
     _climateZone: string,
+    pixelId?: string,
   ): boolean {
     let regionNorm = normalizeToken(config.inametParams?.regionName ?? '');
     if (!regionNorm) {
@@ -702,23 +731,9 @@ export class AngolaClimateDataService {
       return false;
     }
 
-    if (provNorm === 'cunene') {
-      const muniRaw = normalizeToken(municipality);
-      const muniNorm = Object.prototype.hasOwnProperty.call(
-        MUNICIPALITY_ALIASES,
-        muniRaw,
-      )
-        ? MUNICIPALITY_ALIASES[muniRaw]
-        : muniRaw;
-      const mentionsOmbadja = regionNorm.includes('ombadja');
-      const mentionsCuanhama = regionNorm.includes('cuanhama') || regionNorm.includes('ondjiva');
-
-      if (mentionsOmbadja && !mentionsCuanhama && CUNENE_CUANHAMA_MUNIS.has(muniNorm)) {
-        return false;
-      }
-      if (mentionsCuanhama && !mentionsOmbadja && CUNENE_OMBADJA_MUNIS.has(muniNorm)) {
-        return false;
-      }
+    // Limites em % da normal: só cobre lavras com estação de referência e normal para todas as janelas.
+    if (pixelId !== undefined && config.windows?.some((w) => Boolean(w.pctOfNormal))) {
+      return this.getWindowNormals(pixelId, config) !== null;
     }
 
     return true;
@@ -740,72 +755,24 @@ export class AngolaClimateDataService {
     return tokens.includes(declNorm);
   }
 
-  get44SeasonSeriesForQuote(
+  getSeasonSeriesForQuote(
     pixelId: string,
     province: string,
-    productCode: string,
+    _productCode: string,
+    config?: ProductSchemaConfig,
   ): QuoteSeriesResult {
     const provMeta = this.getProvinceMeta(province);
-    const normProv = provMeta ? normalizeToken(provMeta.name) : normalizeToken(province);
 
-    // Product A in Cunene (both Ombadja & Cuanhama) uses the real 44-year CHIRPS v3.0
-    // Ondjiva/Cunene baseline (7/44 triggers -> 8.17% pure -> 10.62% commercial).
-    if (productCode === 'PROD_A_CUNENE' || normProv === 'cunene') {
-      const cuneneCache = this.readCacheJsonWithManifestCheck<{
-        pixels: Record<
-          string,
-          {
-            seasons: Array<{ season: string; decisionRainfallMm: string }>;
-          }
-        >;
-      }>('cunene_highres_1981_2025.json');
-
-      const cunenePixels = cuneneCache?.data.pixels;
-      const cuanhamaSeasons =
-        cunenePixels &&
-          Object.prototype.hasOwnProperty.call(cunenePixels, 'AO-CUN-CUANHAMA-01')
-          ? cunenePixels['AO-CUN-CUANHAMA-01']?.seasons
-          : undefined;
-      if (cuneneCache && cuanhamaSeasons && cuanhamaSeasons.length === 44) {
-        return {
-          seasons: cuanhamaSeasons.map((s) => ({
-            season: s.season,
-            rainfallMm: s.decisionRainfallMm,
-          })),
-          sourceCode: 'CHIRPS_V3_FINAL',
-          datasetHash: cuneneCache.sha256,
-        };
-      }
-
-      const seasons = SEASONS_44.map((season, idx) => {
-        if (CUNENE_TRIGGER_SEASONS[season]) {
-          return { season, rainfallMm: CUNENE_TRIGGER_SEASONS[season] };
-        }
-        if (season === '2010/11') {
-          return { season, rainfallMm: '707.4' };
-        }
-        if (season === '2023/24') {
-          return { season, rainfallMm: '445.7' };
-        }
-        const offset = new Decimal((idx * 37) % 280);
-        return {
-          season,
-          rainfallMm: new Decimal('365.0')
-            .plus(offset)
-            .toDecimalPlaces(1, Decimal.ROUND_HALF_EVEN)
-            .toFixed(1),
-        };
-      });
-
-      const datasetHash = createHash('sha256')
-        .update(JSON.stringify(seasons))
-        .digest('hex');
-
-      return {
-        seasons,
-        sourceCode: 'CHIRPS_V3_FINAL',
-        datasetHash,
-      };
+    // Produtos do Cuanza Sul: épocas válidas (A.7) da estação de referência, por janela.
+    if (config?.windows?.some((w) => Boolean(w.pctOfNormal))) {
+      return this.getStationSeries(pixelId, config);
+    }
+    const stationPixel = this.stationPixel(pixelId);
+    if (stationPixel) {
+      const firstWindowId = Object.keys(stationPixel.windows)[0];
+      return this.getStationSeries(pixelId, {
+        windows: [{ windowId: firstWindowId, pctOfNormal: { tiers: [] } }],
+      } as unknown as ProductSchemaConfig);
     }
 
     // Huíla / Benguela high-resolution cache if present
@@ -930,11 +897,13 @@ export class AngolaClimateDataService {
     vegetationHistory: Array<{ season: string; ndvi: string; ndviTier: string }>;
     rainfallHistory: SeasonRainfallPoint[];
   } {
-    const series = this.get44SeasonSeriesForQuote(pixelId, province, '');
+    const series = this.getSeasonSeriesForQuote(pixelId, province, '');
     const recentSeasons = series.seasons.slice(-10);
     const baselineNdvi = new Decimal(baselineNdviStr);
     const provMeta = this.getProvinceMeta(province);
-    const normal = new Decimal(provMeta?.normalDecMarRainfallMm ?? '460.0');
+    const stationWindows = this.stationPixel(pixelId)?.windows;
+    const stationNormal = stationWindows ? Object.values(stationWindows)[0]?.normalMm : undefined;
+    const normal = new Decimal(stationNormal ?? provMeta?.normalDecMarRainfallMm ?? '460.0');
 
     const vegetationHistory = recentSeasons.map((item) => {
       const ratio = new Decimal(item.rainfallMm).div(normal);
@@ -955,4 +924,246 @@ export class AngolaClimateDataService {
       rainfallHistory: recentSeasons,
     };
   }
+
+  // ------------------------------------------------------------------ Cuanza Sul (estações INAMET)
+
+  loadCuanzaSulCache(): { data: CuanzaSulCache; sha256: string } | null {
+    return this.readCacheJsonWithManifestCheck<CuanzaSulCache>(CUANZA_SUL_CACHE_FILE);
+  }
+
+  /** Estação do Cuanza Sul por pixelId (só chaves próprias: nunca 'constructor' & companhia). */
+  private stationPixel(pixelId: string): CuanzaSulPixel | undefined {
+    const cache = this.loadCuanzaSulCache();
+    return cache ? ownValue(cache.data.pixels, pixelId) : undefined;
+  }
+
+  /** Estação de referência mais próxima (Anexo A.1/A.4), dentro do raio da cache (20 km). */
+  findReferenceStation(lat: number, lon: number): ReferenceStation | null {
+    const cache = this.loadCuanzaSulCache();
+    if (!cache) {
+      return null;
+    }
+    const radius = new Decimal(cache.data.referenceRadiusKm ?? 20);
+    let best: ReferenceStation | null = null;
+    let bestKm: Decimal | null = null;
+    for (const px of Object.values(cache.data.pixels)) {
+      const km = haversineKm(lat, lon, Number(px.lat), Number(px.lon));
+      if (km.gt(radius)) {
+        continue;
+      }
+      if (bestKm === null || km.lt(bestKm)) {
+        bestKm = km;
+        best = {
+          pixelId: px.pixelId,
+          stationName: px.stationName,
+          municipality: px.municipality,
+          lat: px.lat,
+          lon: px.lon,
+          sourceType: px.sourceType,
+          seriesFilledBySatellite: px.seriesFilledBySatellite,
+          distanceKm: km.toDecimalPlaces(1, Decimal.ROUND_HALF_EVEN).toFixed(1),
+        };
+      }
+    }
+    return best;
+  }
+
+  /** Aptidão da cultura no ponto (mapas oficiais de aptidão, grelha de 0,05°). */
+  getCropSuitability(lat: number, lon: number, crop: string): CropSuitability {
+    const grid = this.loadCuanzaSulCache()?.data.suitabilityGrid;
+    if (!grid) {
+      return 'SEM_MAPA';
+    }
+    const cropNorm = normalizeToken(crop);
+    const key = Object.keys(grid.crops).find((k) => {
+      const kn = normalizeToken(k);
+      return kn === cropNorm || cropNorm.startsWith(kn) || kn.startsWith(cropNorm);
+    });
+    if (!key) {
+      return 'SEM_MAPA';
+    }
+    const step = new Decimal(grid.stepDeg);
+    const col = new Decimal(lon).minus(grid.lonMin).div(step).toDecimalPlaces(0, Decimal.ROUND_HALF_EVEN).toNumber();
+    const row = new Decimal(grid.latMax).minus(lat).div(step).toDecimalPlaces(0, Decimal.ROUND_HALF_EVEN).toNumber();
+    if (col < 0 || row < 0 || col >= grid.cols || row >= grid.rows) {
+      return 'SEM_MAPA';
+    }
+    return grid.codes[grid.crops[key][row].charAt(col)] ?? 'SEM_MAPA';
+  }
+
+  /** Normais (mm) da estação para cada janela em % da normal; null se faltar alguma. */
+  getWindowNormals(pixelId: string, config: ProductSchemaConfig): Record<string, string> | null {
+    const px = this.stationPixel(pixelId);
+    if (!px) {
+      return null;
+    }
+    const normals: Record<string, string> = {};
+    for (const w of config.windows ?? []) {
+      if (!w.pctOfNormal) {
+        continue;
+      }
+      const win = Object.prototype.hasOwnProperty.call(px.windows, w.windowId)
+        ? px.windows[w.windowId]
+        : undefined;
+      if (!win) {
+        return null;
+      }
+      normals[w.windowId] = win.normalMm;
+    }
+    return normals;
+  }
+
+  /**
+   * Converte os limites em % da normal (Anexo A.5) em mm da estação de referência da lavra.
+   * Um produto sem janelas em % da normal volta igual. Sem estação ou sem normal: REGION_NOT_COVERED.
+   */
+  resolveProductConfig(config: ProductSchemaConfig, pixelId: string): ProductSchemaConfig {
+    if (!config.windows?.some((w) => Boolean(w.pctOfNormal))) {
+      return config;
+    }
+    if (!config.windows.some((w) => isUnresolvedPctWindow(w))) {
+      return config;
+    }
+    const normals = this.getWindowNormals(pixelId, config);
+    if (!normals) {
+      throw new RuleException(
+        'REGION_NOT_COVERED',
+        'A lavra não tem estação INAMET de referência a menos de 20 km com série para este produto.',
+        'RN-02',
+        HttpStatus.UNPROCESSABLE_ENTITY,
+      );
+    }
+    try {
+      return resolveConfigForNormals(config, normals);
+    } catch (err) {
+      if (err instanceof EngineRuleError) {
+        throw new RuleException(err.code, err.message, err.rule, HttpStatus.UNPROCESSABLE_ENTITY);
+      }
+      throw err;
+    }
+  }
+
+  /**
+   * RN-23: um contrato (cotação/apólice) usa sempre as normais congeladas na cotação
+   * (`pricingBreakdownJson.normalsByWindowId`); só sem elas recorre à estação da lavra.
+   */
+  resolveForContract(
+    config: ProductSchemaConfig,
+    contract: {
+      farm?: { pixelId: string } | null;
+      quote?: { pricingBreakdownJson?: unknown } | null;
+      pricingBreakdownJson?: unknown;
+    },
+  ): ProductSchemaConfig {
+    if (!config.windows?.some((w) => isUnresolvedPctWindow(w))) {
+      return config;
+    }
+    const frozen = frozenNormalsOf(contract.pricingBreakdownJson ?? contract.quote?.pricingBreakdownJson);
+    if (frozen) {
+      try {
+        return resolveConfigForNormals(config, frozen);
+      } catch (err) {
+        if (!(err instanceof EngineRuleError)) {
+          throw err;
+        }
+      }
+    }
+    if (!contract.farm?.pixelId) {
+      throw new RuleException(
+        'NORMAL_INDISPONIVEL',
+        'Contrato sem normais congeladas nem lavra para as obter.',
+        'R26',
+        HttpStatus.UNPROCESSABLE_ENTITY,
+      );
+    }
+    return this.resolveProductConfig(config, contract.farm.pixelId);
+  }
+
+  /** P95 da chuva restante por década, da janela da estação (adiantamento opcional). */
+  getStationP95RemainingByDekad(pixelId: string, windowId: string): string[] | null {
+    const px = this.stationPixel(pixelId);
+    const win = px && Object.prototype.hasOwnProperty.call(px.windows, windowId) ? px.windows[windowId] : undefined;
+    return win ? [...win.p95RemainingByDekad] : null;
+  }
+
+  private getStationSeries(pixelId: string, config: ProductSchemaConfig): QuoteSeriesResult {
+    const cache = this.loadCuanzaSulCache();
+    const px = cache ? ownValue(cache.data.pixels, pixelId) : undefined;
+    if (!cache || !px) {
+      throw new RuleException(
+        'REGION_NOT_COVERED',
+        'A lavra não tem estação INAMET de referência a menos de 20 km.',
+        'RN-02',
+        HttpStatus.UNPROCESSABLE_ENTITY,
+      );
+    }
+    const windowIds = (config.windows ?? []).filter((w) => w.pctOfNormal).map((w) => w.windowId);
+    const perWindow = windowIds.map((id) => {
+      const win = Object.prototype.hasOwnProperty.call(px.windows, id) ? px.windows[id] : undefined;
+      if (!win) {
+        throw new RuleException(
+          'REGION_NOT_COVERED',
+          `A estação ${px.stationName} não tem série para a janela ${id}.`,
+          'RN-02',
+          HttpStatus.UNPROCESSABLE_ENTITY,
+        );
+      }
+      return new Map(
+        win.seasons.filter((s) => s.valid && s.rainfallMm !== null).map((s) => [s.season, s.rainfallMm as string]),
+      );
+    });
+    // A.7: só épocas válidas em todas as janelas do produto.
+    const seasons: SeasonRainfallPoint[] = [...perWindow[0].keys()]
+      .filter((season) => perWindow.every((m) => m.has(season)))
+      .map((season) => {
+        const rainfallByWindowId: Record<string, string> = {};
+        windowIds.forEach((id, i) => {
+          rainfallByWindowId[id] = perWindow[i].get(season) as string;
+        });
+        return { season, rainfallMm: rainfallByWindowId[windowIds[0]], rainfallByWindowId };
+      });
+    return {
+      seasons,
+      sourceCode: CUANZA_SUL_SOURCE_CODE,
+      datasetHash: cache.sha256,
+      seriesFilledBySatellite: px.seriesFilledBySatellite,
+      referenceStation: px.stationName,
+    };
+  }
+}
+
+/** Distância em km entre dois pontos (fórmula de Haversine, raio médio da Terra 6371 km). */
+export function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number): Decimal {
+  const toRad = (d: number) => (d * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return new Decimal(6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+}
+
+/** Normais por janela guardadas na cotação (RN-23), se existirem. */
+export function frozenNormalsOf(pricingBreakdownJson: unknown): Record<string, string> | null {
+  if (!pricingBreakdownJson || typeof pricingBreakdownJson !== 'object') {
+    return null;
+  }
+  const normals = (pricingBreakdownJson as { normalsByWindowId?: unknown }).normalsByWindowId;
+  if (!normals || typeof normals !== 'object') {
+    return null;
+  }
+  return normals as Record<string, string>;
+}
+
+/** Normais (mm) de uma configuração já resolvida, para congelar na cotação. */
+export function normalsOfResolvedConfig(config: ProductSchemaConfig): Record<string, string> | null {
+  const out: Record<string, string> = {};
+  for (const w of config.windows ?? []) {
+    if (w.pctOfNormal && w.normalMm) {
+      out[w.windowId] = w.normalMm;
+    }
+  }
+  return Object.keys(out).length > 0 ? out : null;
+}
+
+function ownValue<T>(obj: Record<string, T> | undefined, key: string): T | undefined {
+  return obj && Object.prototype.hasOwnProperty.call(obj, key) ? obj[key] : undefined;
 }

@@ -1,3 +1,4 @@
+import { historicalPayoutPcts, seriesFilledBySatellite } from '../farms/historical-payouts';
 import {
   ForbiddenException,
   HttpStatus,
@@ -206,6 +207,7 @@ export class PoliciesService {
         policy: {
           select: { id: true },
         },
+        farm: { select: { pixelId: true } },
       },
     });
 
@@ -236,7 +238,10 @@ export class PoliciesService {
 
     // Check order strictly required: RN-04 BEFORE RN-12 BEFORE RN-05
     const now = await this.clockService.now();
-    const config = quote.productVersion.configJson as unknown as ProductSchemaConfig;
+    const config = this.climateData.resolveForContract(
+      quote.productVersion.configJson as unknown as ProductSchemaConfig,
+      quote,
+    );
     const subWindow = computeSubscriptionWindowTimestamps(
       now,
       config.subscriptionStartMonthDay,
@@ -662,7 +667,10 @@ export class PoliciesService {
       });
     }
 
-    const config = policy.productVersion.configJson as unknown as ProductSchemaConfig;
+    const config = this.climateData.resolveForContract(
+      policy.productVersion.configJson as unknown as ProductSchemaConfig,
+      policy,
+    );
     const primaryWin = config.windows[0];
     const explanation = policy.quote.explanationJson as unknown as TwoLayerExplanation;
     assertPlainLanguage(explanation.summary);
@@ -770,7 +778,10 @@ export class PoliciesService {
     }
 
     // RN-23: Always read frozen ProductVersion config, never later product versions
-    const config = policy.productVersion.configJson as unknown as ProductSchemaConfig;
+    const config = this.climateData.resolveForContract(
+      policy.productVersion.configJson as unknown as ProductSchemaConfig,
+      policy,
+    );
     const primaryWin = config.windows[0];
     const latestReading =
       policy.indexReadings.length > 0
@@ -836,7 +847,10 @@ export class PoliciesService {
       return stored;
     }
 
-    const config = policy.productVersion.configJson as unknown as ProductSchemaConfig;
+    const config = this.climateData.resolveForContract(
+      policy.productVersion.configJson as unknown as ProductSchemaConfig,
+      policy,
+    );
     const primaryWin = config.windows[0];
     return buildExplanation({
       mode: 'MONITORING',
@@ -858,6 +872,8 @@ export class PoliciesService {
       where: { id: policyId },
       include: {
         productVersion: true,
+        farm: { select: { pixelId: true } },
+        quote: { select: { pricingBreakdownJson: true } },
         claims: {
           include: { paymentOrder: true },
           orderBy: { evaluatedAt: 'desc' },
@@ -879,7 +895,10 @@ export class PoliciesService {
       });
     }
 
-    const config = policy.productVersion.configJson as unknown as ProductSchemaConfig;
+    const config = this.climateData.resolveForContract(
+      policy.productVersion.configJson as unknown as ProductSchemaConfig,
+      policy,
+    );
     const primaryWin = config.windows[0];
 
     return policy.claims.map((c) => {
@@ -1140,6 +1159,7 @@ export class PoliciesService {
                 farm.province,
                 farm.municipality,
                 farm.climateZone,
+                farm.pixelId,
               ) &&
               this.climateData.doesCropMatch(
                 farm.declaredCrop,
@@ -1158,15 +1178,16 @@ export class PoliciesService {
         );
       }
 
-      const config = productVersion.configJson as unknown as ProductSchemaConfig;
+      const rawConfig = productVersion.configJson as unknown as ProductSchemaConfig;
 
       // RN-02: Region compatibility (enforced even when dto.productVersionId is provided)
       if (
         !this.climateData.doesProductCoverLocation(
-          config,
+          rawConfig,
           farm.province,
           farm.municipality,
           farm.climateZone,
+          farm.pixelId,
         )
       ) {
         throw new RuleException(
@@ -1176,6 +1197,8 @@ export class PoliciesService {
           HttpStatus.UNPROCESSABLE_ENTITY,
         );
       }
+      // Anexo A.5: limites em mm da estação de referência da lavra.
+      const config = this.climateData.resolveProductConfig(rawConfig, farm.pixelId);
 
       // RN-03: Crop compatibility (enforced even when dto.productVersionId is provided)
       if (
@@ -1229,39 +1252,20 @@ export class PoliciesService {
         );
       }
 
-      const series = this.climateData.get44SeasonSeriesForQuote(
+      const series = this.climateData.getSeasonSeriesForQuote(
         farm.pixelId,
         farm.province,
         productVersion.product.code,
+        config,
       );
-      const historicalPayoutPcts = series.seasons.map((s) => {
-        let weightedPct = new Decimal(0);
-        for (const win of config.windows) {
-          const evalRes = evaluateWindow(
-            win,
-            [{ valueMm: s.rainfallMm, valid: true }],
-            '100000',
-            '0',
-            undefined,
-            {
-              settlementModel: config.settlementModel,
-              deductiblePct: config.deductiblePct,
-            },
-          );
-          const weight = new Decimal(win.weightPct).div(100);
-          weightedPct = weightedPct.plus(
-            new Decimal(evalRes.payoutPct).mul(weight),
-          );
-        }
-        return weightedPct.toDecimalPlaces(2, Decimal.ROUND_HALF_EVEN).toFixed(2);
-      });
+      const historicalPayouts = historicalPayoutPcts(config, series);
 
       const pricing = calculatePremium(
         config,
-        historicalPayoutPcts,
+        historicalPayouts,
         new Decimal(String(member.capitalKz)).toString(),
         undefined,
-        { seriesFilledBySatellite: isSatelliteSeries(series.sourceCode) },
+        { seriesFilledBySatellite: seriesFilledBySatellite(series) },
       );
       // R18: acima da taxa comercial máxima não se emite.
       if (!pricing.sellable) {
@@ -1512,7 +1516,11 @@ export class PoliciesService {
   async assertCancellationAllowed(policyId: string): Promise<void> {
     const policy = await this.prisma.policy.findUnique({
       where: { id: policyId },
-      include: { productVersion: true },
+      include: {
+        productVersion: true,
+        farm: { select: { pixelId: true } },
+        quote: { select: { pricingBreakdownJson: true } },
+      },
     });
     if (!policy) {
       throw new NotFoundException({
@@ -1522,7 +1530,10 @@ export class PoliciesService {
       });
     }
     const now = await this.clockService.now();
-    const config = policy.productVersion.configJson as unknown as ProductSchemaConfig;
+    const config = this.climateData.resolveForContract(
+      policy.productVersion.configJson as unknown as ProductSchemaConfig,
+      policy,
+    );
     const startMd = config.windows[0]?.startMonthDay ?? '12-01';
     const [startM, startD] = startMd.split('-').map(Number);
     const seasonStartYear = Number.parseInt(policy.season.split('/')[0], 10);

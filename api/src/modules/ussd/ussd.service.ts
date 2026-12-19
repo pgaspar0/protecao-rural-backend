@@ -1,3 +1,5 @@
+import { ProductSchemaConfig } from '@shared/engine';
+import { AngolaClimateDataService } from '../farms/angola-climate-data.service';
 import { Injectable } from '@nestjs/common';
 import {
   CampaignMode,
@@ -75,6 +77,7 @@ export class UssdService {
     private readonly clockService: ClockService,
     private readonly notificationsService: NotificationsService,
     private readonly sourcesService: SourcesService,
+    private readonly climateData: AngolaClimateDataService,
   ) { }
 
   private pruneExpiredSessions(nowMs: number): void {
@@ -93,13 +96,13 @@ export class UssdService {
   } {
     let ratePct = new Decimal('12.9');
     let subsidyPct = new Decimal('60.0');
-    let triggerMm = '310';
+    let triggerMm = '0';
 
     try {
       const pilot = this.sourcesService.readParamsPilot();
       ratePct = new Decimal(pilot.productA?.commercialRatePct ?? '12.9');
       subsidyPct = new Decimal(pilot.productA?.defaultSubsidyPct ?? '60.0');
-      triggerMm = new Decimal(pilot.productA?.triggerTMm ?? '310.0').toFixed(0);
+      triggerMm = new Decimal(pilot.productA?.triggerTMm ?? '0').toFixed(0);
     } catch {
       // Fallback to calibrated Product A pilot constants if data dir absent in unit test
     }
@@ -273,9 +276,7 @@ export class UssdService {
             take: 1,
             orderBy: { createdAt: 'desc' },
             include: {
-              productVersion: {
-                select: { configJson: true },
-              },
+              quote: { select: { triggerT: true } },
               indexReadings: {
                 take: 1,
                 orderBy: { asOfDate: 'desc' },
@@ -286,10 +287,10 @@ export class UssdService {
       });
 
       const activePolicy = user?.policies?.[0];
-      let policyConfig = activePolicy?.productVersion?.configJson as
-        | { windows?: Array<{ triggerT?: string }> }
-        | undefined;
-      if (!policyConfig && user?.farms?.[0]) {
+      // Limite congelado na cotação da apólice (mm da estação de referência da lavra).
+      let triggerRaw: string | undefined = activePolicy?.quote?.triggerT?.toString();
+      const farm = user?.farms?.[0];
+      if (!triggerRaw && farm) {
         const fallbackVersion = await this.prisma.productVersion?.findFirst?.({
           where: {
             status: ProductVersionStatus.PUBLISHED,
@@ -298,15 +299,23 @@ export class UssdService {
           orderBy: [{ product: { isPilot: 'desc' } }, { version: 'desc' }],
           select: { configJson: true },
         });
-        policyConfig = fallbackVersion?.configJson as
-          | { windows?: Array<{ triggerT?: string }> }
-          | undefined;
+        if (fallbackVersion?.configJson) {
+          try {
+            triggerRaw = this.climateData.resolveProductConfig(
+              fallbackVersion.configJson as unknown as ProductSchemaConfig,
+              farm.pixelId,
+            ).windows[0]?.triggerT;
+          } catch {
+            triggerRaw = undefined;
+          }
+        }
       }
-      const triggerT = policyConfig?.windows?.[0]?.triggerT
-        ? new Decimal(policyConfig.windows[0].triggerT).toFixed(0)
-        : '310';
+      const triggerT =
+        triggerRaw && /^\d+(\.\d+)?$/.test(triggerRaw)
+          ? new Decimal(triggerRaw).toFixed(0)
+          : this.computePilotQuoteSummary(0).triggerMm;
       const safeMuni = sanitizePlainTextForClient(
-        user?.farms?.[0]?.municipality ?? 'Cunene',
+        farm?.municipality ?? 'Cuanza Sul',
         32,
       );
       const latestReading = activePolicy?.indexReadings?.[0];

@@ -1,3 +1,4 @@
+import { seriesFilledBySatellite } from '../farms/historical-payouts';
 import { HttpStatus, Injectable } from '@nestjs/common';
 import {
   CampaignMode,
@@ -10,7 +11,6 @@ import {
 } from '@prisma/client';
 import {
   calculatePremium,
-  isSatelliteSeries,
   evaluateWindow,
   ProductSchemaConfig,
 } from '@shared/engine';
@@ -58,7 +58,7 @@ const PROVINCE_STRESS_TARGETS: Array<{
     { norm: 'bie', province: 'Bié', pixelId: 'AO-BIE-01', zones: ['R4'] },
     { norm: 'moxico', province: 'Moxico', pixelId: 'AO-MOX-01', zones: ['R4'] },
     { norm: 'namibe', province: 'Namibe', pixelId: 'AO-NAM-01', zones: ['R5'] },
-    { norm: 'cunene', province: 'Cunene', pixelId: 'AO-CUN-CUANHAMA-01', zones: ['R5', 'R6'] },
+    { norm: 'cunene', province: 'Cunene', pixelId: 'AO-CUN-01', zones: ['R6'] },
     { norm: 'huila', province: 'Huíla', pixelId: 'AO-HUI-01', zones: ['R6'] },
     { norm: 'cuando cubango', province: 'Cuando Cubango', pixelId: 'AO-CCU-01', zones: ['R7'] },
   ];
@@ -68,17 +68,21 @@ const ZONE_DEFAULT_TARGETS: Record<string, { pixelId: string; province: string }
   R2: { pixelId: 'AO-MAL-01', province: 'Malanje' },
   R3: { pixelId: 'AO-BGU-01', province: 'Benguela' },
   R4: { pixelId: 'AO-BIE-01', province: 'Bié' },
-  R5: { pixelId: 'AO-CUN-OMBADJA-01', province: 'Cunene' },
+  R5: { pixelId: 'AO-NAM-01', province: 'Namibe' },
   R6: { pixelId: 'AO-HUI-01', province: 'Huíla' },
   R7: { pixelId: 'AO-CCU-01', province: 'Cuando Cubango' },
 };
 
+const CUANZA_SUL_PILOT_PIXEL = 'AO-CSU-CELA-EEAC';
+
 function resolveStressTargetPixel(
-  productCode: string,
+  _productCode: string,
   config?: ProductSchemaConfig,
+  pilotPixelId?: string,
 ): { pixelId: string; province: string } {
-  if (productCode === 'PROD_A_CUNENE') {
-    return { pixelId: 'AO-CUN-CUANHAMA-01', province: 'Cunene' };
+  // Produtos do Cuanza Sul (limites em % da normal): estação de referência do piloto.
+  if (config?.windows?.some((w) => Boolean(w.pctOfNormal))) {
+    return { pixelId: pilotPixelId ?? CUANZA_SUL_PILOT_PIXEL, province: 'Cuanza Sul' };
   }
 
   const rawRegion = config?.inametParams?.regionName ?? '';
@@ -100,13 +104,6 @@ function resolveStressTargetPixel(
       ? matches.find((m) => m.zones.includes(zoneCode))
       : undefined;
     const chosen = zoneMatched ?? matches[0];
-    if (
-      chosen.norm === 'cunene' &&
-      normRegion.includes('ombadja') &&
-      !normRegion.includes('cuanhama')
-    ) {
-      return { pixelId: 'AO-CUN-OMBADJA-01', province: 'Cunene' };
-    }
     return { pixelId: chosen.pixelId, province: chosen.province };
   }
 
@@ -114,26 +111,7 @@ function resolveStressTargetPixel(
     return ZONE_DEFAULT_TARGETS[zoneCode];
   }
 
-  return { pixelId: 'AO-CUN-CUANHAMA-01', province: 'Cunene' };
-}
-
-interface CuneneCacheShape {
-  productACalibration?: {
-    conflictRatePct?: string;
-    totalSeasons?: number;
-  };
-  pixels?: Record<
-    string,
-    {
-      seasons?: Array<{
-        season: string;
-        decisionRainfallMm: string;
-        era5QmRainfallMm: string;
-        payoutPct: string;
-        conflictDetected?: boolean;
-      }>;
-    }
-  >;
+  return { pixelId: CUANZA_SUL_PILOT_PIXEL, province: 'Cuanza Sul' };
 }
 
 @Injectable()
@@ -434,16 +412,22 @@ export class PortfolioService {
       );
     }
 
-    const config = productVersion?.configJson as unknown as
+    const rawConfig = productVersion?.configJson as unknown as
       | ProductSchemaConfig
       | undefined;
-    const productCode = productVersion?.product?.code ?? 'PROD_A_CUNENE';
-    const target = resolveStressTargetPixel(productCode, config);
+    const productCode = productVersion?.product?.code ?? 'CS-MILHO';
+    const pilotPixel = this.sourcesService.readParamsPilot().productA?.pixelId;
+    const target = resolveStressTargetPixel(productCode, rawConfig, pilotPixel);
+    // Anexo A.5: limites em mm da estação de referência do cenário.
+    const config = rawConfig
+      ? this.climateData.resolveProductConfig(rawConfig, target.pixelId)
+      : undefined;
 
-    const series = this.climateData.get44SeasonSeriesForQuote(
+    const series = this.climateData.getSeasonSeriesForQuote(
       target.pixelId,
       target.province,
       productCode,
+      config,
     );
 
     let worstSeason = '2020/21';
@@ -455,7 +439,7 @@ export class PortfolioService {
       for (const s of series.seasons) {
         const res = evaluateWindow(
           win,
-          [{ valueMm: s.rainfallMm, valid: true }],
+          [{ valueMm: s.rainfallByWindowId?.[win.windowId] ?? s.rainfallMm, valid: true }],
           '100000',
           '0',
           undefined,
@@ -518,7 +502,7 @@ export class PortfolioService {
           historicalPayoutPcts,
           exposedCapital.toFixed(0),
           defaultSubsidy,
-          { seriesFilledBySatellite: isSatelliteSeries(series.sourceCode) },
+          { seriesFilledBySatellite: seriesFilledBySatellite(series) },
         );
         totalPremiums = new Decimal(pricing.totalPremiumKz);
         farmerPremiums = new Decimal(pricing.farmerShareKz);
@@ -585,66 +569,41 @@ export class PortfolioService {
 
   async getQuadrants(query: QuadrantsQueryDto = {}) {
     const pilot = this.sourcesService.readParamsPilot();
-    const q = pilot.productA.quadrants;
+    const q = pilot.productA?.quadrants ?? null;
+    const empty = { Q1: 0, Q2: 0, Q3: 0, Q4: 0 };
 
-    let seasonsCount = pilot.productA.totalSeasons;
-    let conflictRatePct = pilot.productA.conflictRatePct;
-    let truePositive = q.Q1;
-    let falseNegative = q.Q2;
-    let falsePositive = q.Q3;
-    let trueNegative = q.Q4;
-
-    if (query.season && query.season.trim().length > 0) {
-      const targetSeason = query.season.trim();
-      const cunene =
-        this.sourcesService.readCacheJsonWithManifestCheck<CuneneCacheShape>(
-          'cunene_highres_1981_2025.json',
-        );
-      const seasons =
-        cunene.data.pixels?.['AO-CUN-CUANHAMA-01']?.seasons ?? [];
-      const found = seasons.find((s) => s.season === targetSeason);
-      if (!found) {
-        return {
-          productId: query.product_id ?? null,
-          season: targetSeason,
-          totalSeasons: 0,
-          truePositive: 0,
-          falsePositive: 0,
-          falseNegative: 0,
-          trueNegative: 0,
-          quadrants: { Q1: 0, Q2: 0, Q3: 0, Q4: 0 },
-          conflictRatePct: '0.00',
-          ruleCode: 'RN-88',
-        };
-      }
-
-      const decHit = new Decimal(found.payoutPct).gt(0);
-      const era5Hit = new Decimal(found.era5QmRainfallMm).lt(
-        pilot.productA.triggerTMm,
-      );
-      truePositive = decHit && era5Hit ? 1 : 0;
-      falseNegative = !decHit && era5Hit ? 1 : 0;
-      falsePositive = decHit && !era5Hit ? 1 : 0;
-      trueNegative = !decHit && !era5Hit ? 1 : 0;
-      seasonsCount = 1;
-      conflictRatePct = found.conflictDetected ? '100.00' : '0.00';
+    // RN-88: os quadrantes exigem uma segunda fonte (ERA5-Land) nas estações do Cuanza Sul.
+    // Enquanto não houver, devolve-se o estado PENDENTE em vez de números inventados.
+    if (!q || (query.season && query.season.trim().length > 0)) {
+      return {
+        productId: query.product_id ?? null,
+        season: query.season?.trim() || 'ALL',
+        status: 'PENDENTE',
+        note:
+          pilot.productA?.quadrantsNote ??
+          'Pendente: falta a fonte de confirmação (ERA5-Land) para as estações de referência.',
+        totalSeasons: 0,
+        truePositive: 0,
+        falsePositive: 0,
+        falseNegative: 0,
+        trueNegative: 0,
+        quadrants: empty,
+        conflictRatePct: null,
+        ruleCode: 'RN-88',
+      };
     }
 
     return {
       productId: query.product_id ?? null,
-      season: query.season?.trim() || 'ALL',
-      totalSeasons: seasonsCount,
-      truePositive,
-      falsePositive,
-      falseNegative,
-      trueNegative,
-      quadrants: {
-        Q1: truePositive,
-        Q2: falseNegative,
-        Q3: falsePositive,
-        Q4: trueNegative,
-      },
-      conflictRatePct,
+      season: 'ALL',
+      status: 'CALCULADO',
+      totalSeasons: pilot.productA.totalSeasons,
+      truePositive: q.Q1,
+      falsePositive: q.Q3,
+      falseNegative: q.Q2,
+      trueNegative: q.Q4,
+      quadrants: { Q1: q.Q1, Q2: q.Q2, Q3: q.Q3, Q4: q.Q4 },
+      conflictRatePct: pilot.productA.conflictRatePct,
       ruleCode: 'RN-88',
     };
   }

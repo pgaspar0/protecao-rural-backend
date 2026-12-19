@@ -8,7 +8,9 @@ import { Prisma, ProductVersionStatus, SettlementModel } from '@prisma/client';
 import {
   assertPlainLanguage,
   evaluateCurveAtRainfall,
+  PCT_OF_NORMAL_PLACEHOLDER,
   parseStrictDecimal,
+  resolveWindowForNormal,
   ProductSchemaConfig,
 } from '@shared/engine';
 import Decimal from 'decimal.js';
@@ -155,9 +157,26 @@ export class ProductsService {
 
     let totalWeight = new Decimal(0);
     for (const win of cfg.windows) {
-      const triggerDec = parseStrictDecimal(win.triggerT, 'triggerT', 'RN-56', 'CONFIG_INVALIDA');
-      parseStrictDecimal(win.exitE, 'exitE', 'RN-56', 'CONFIG_INVALIDA');
       const weight = parseStrictDecimal(win.weightPct, 'weightPct', 'RN-56', 'CONFIG_INVALIDA');
+      if (win.pctOfNormal) {
+        // Anexo A.5: limites em % da normal. Valida a tabela convertendo-a com uma normal de teste
+        // (100 mm); os mm reais saem da estação de referência de cada lavra.
+        if (win.triggerT !== PCT_OF_NORMAL_PLACEHOLDER || win.exitE !== PCT_OF_NORMAL_PLACEHOLDER) {
+          throw new RuleException(
+            'CONFIG_INVALIDA',
+            `Janela ${win.windowId}: com pctOfNormal, triggerT e exitE têm de ser "${PCT_OF_NORMAL_PLACEHOLDER}".`,
+            'R26',
+            HttpStatus.UNPROCESSABLE_ENTITY,
+          );
+        }
+        const probe = resolveWindowForNormal(win, '100');
+        evaluateCurveAtRainfall(probe, parseStrictDecimal(probe.triggerT, 'triggerT', 'R28', 'CONFIG_INVALIDA'));
+      } else {
+        const triggerDec = parseStrictDecimal(win.triggerT, 'triggerT', 'RN-56', 'CONFIG_INVALIDA');
+        parseStrictDecimal(win.exitE, 'exitE', 'RN-56', 'CONFIG_INVALIDA');
+        // Validates curve direction, exitE vs triggerT, and breakpoints through pure engine
+        evaluateCurveAtRainfall(win, triggerDec);
+      }
       if (weight.lte(0) || weight.gt(100)) {
         throw new RuleException(
           'INVALID_WINDOW_WEIGHT',
@@ -167,8 +186,6 @@ export class ProductsService {
         );
       }
       totalWeight = totalWeight.plus(weight);
-      // Validates curve direction, exitE vs triggerT, and breakpoints through pure engine
-      evaluateCurveAtRainfall(win, triggerDec);
     }
 
     if (!totalWeight.eq(100)) {
@@ -275,6 +292,7 @@ export class ProductsService {
       municipality: string;
       climateZone: string;
       declaredCrop: string;
+      pixelId: string;
     } | null = null;
 
     if (farmId) {
@@ -287,6 +305,7 @@ export class ProductsService {
           municipality: true,
           climateZone: true,
           declaredCrop: true,
+          pixelId: true,
         },
       });
       if (!farm) {
@@ -322,6 +341,7 @@ export class ProductsService {
         farm.province,
         farm.municipality,
         farm.climateZone,
+        farm.pixelId,
       );
       if (!coversLocation) return false;
       return this.climateData.doesCropMatch(farm.declaredCrop, cfg.inametParams?.crop ?? '');

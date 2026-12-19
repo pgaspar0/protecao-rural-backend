@@ -1,3 +1,8 @@
+import {
+  AngolaClimateDataService,
+  normalsOfResolvedConfig,
+} from '../farms/angola-climate-data.service';
+import { historicalPayoutPcts, seriesFilledBySatellite } from '../farms/historical-payouts';
 import { HttpStatus, Injectable } from '@nestjs/common';
 import {
   CampaignMode,
@@ -14,7 +19,7 @@ import {
   SponsorReceivableStatus,
   UserRole,
 } from '@prisma/client';
-import { buildExplanation, ProductSchemaConfig } from '@shared/engine';
+import { buildExplanation, calculatePremium, ProductSchemaConfig } from '@shared/engine';
 import { createHash } from 'crypto';
 import Decimal from 'decimal.js';
 import { AuditService } from '../../common/audit/audit.service';
@@ -37,6 +42,11 @@ export interface DemoActor {
   role: string;
 }
 
+/** Demonstração: CS-MILHO na estação INAMET de Cela EEAC (Cuanza Sul). */
+const DEMO_PRODUCT_CODE = 'CS-MILHO';
+const DEMO_PIXEL_ID = 'AO-CSU-CELA-EEAC';
+const DEMO_CAPITAL_KZ = '100000';
+
 @Injectable()
 export class DemoService {
   constructor(
@@ -46,6 +56,7 @@ export class DemoService {
     private readonly sourcesService: SourcesService,
     private readonly observationsService: ObservationsService,
     private readonly evaluationService: EvaluationService,
+    private readonly climateData: AngolaClimateDataService,
   ) { }
 
   async getClock() {
@@ -202,7 +213,7 @@ export class DemoService {
     const productVersion = await this.prisma.productVersion.findFirst({
       where: {
         status: ProductVersionStatus.PUBLISHED,
-        product: { code: 'PROD_A_CUNENE' },
+        product: { code: DEMO_PRODUCT_CODE },
       },
       include: { product: true },
       orderBy: { version: 'desc' },
@@ -211,7 +222,18 @@ export class DemoService {
     if (!productVersion) {
       throw new RuleException(
         'DEMO_PRODUCT_A_MISSING',
-        'Produto piloto PROD_A_CUNENE não encontrado.',
+        `Produto piloto ${DEMO_PRODUCT_CODE} não encontrado.`,
+        'RN-91',
+        HttpStatus.INTERNAL_SERVER_ERROR,
+      );
+    }
+
+    // Lavra de demonstração junto à estação INAMET de Cela EEAC (Cuanza Sul).
+    const station = this.climateData.loadCuanzaSulCache()?.data.pixels[DEMO_PIXEL_ID];
+    if (!station) {
+      throw new RuleException(
+        'DEMO_STATION_MISSING',
+        `Estação de referência ${DEMO_PIXEL_ID} não encontrada na cache do Cuanza Sul.`,
         'RN-91',
         HttpStatus.INTERNAL_SERVER_ERROR,
       );
@@ -220,38 +242,62 @@ export class DemoService {
     let farm = await this.prisma.farm.findFirst({
       where: {
         ownerId: demoClient.id,
-        pixelId: 'AO-CUN-OMBADJA-01',
+        pixelId: DEMO_PIXEL_ID,
       },
     });
 
     if (!farm) {
+      const location = this.climateData.resolveFarmLocation({
+        province: 'Cuanza Sul',
+        municipality: station.municipality,
+        lat: Number(station.lat),
+        lon: Number(station.lon),
+      });
       farm = await this.prisma.farm.create({
         data: {
           ownerId: demoClient.id,
-          name: 'Lavra Piloto Ombadja (Demo)',
-          province: 'Cunene',
-          municipality: 'Ombadja',
-          climateZone: ClimateZoneCode.R5,
-          lat: -16.73,
-          lon: 14.98,
-          pixelId: 'AO-CUN-OMBADJA-01',
-          nearestInametStationId: 'FRESAN-OMBADJA-01',
+          name: 'Lavra Piloto da Cela (Demo)',
+          province: location.province,
+          municipality: location.municipality,
+          climateZone: location.climateZone,
+          lat: Number(station.lat),
+          lon: Number(station.lon),
+          pixelId: location.pixelId,
+          nearestInametStationId: location.nearestInametStationId,
           declaredAreaHa: '1.50',
-          declaredCrop: 'massango',
-          ggpenEstimatedAreaHa: '15362.10',
-          ggpenCropType: 'Massango / Sorgo',
-          ggpenLandUseClass: 'AGRICULTURA_SEQUEIRO_FAMILIAR',
-          ggpenNdviBaseline: '0.360',
-          ggpenNdviTier: 'MODERADAMENTE_SAUDAVEL',
-          slopePct: '1.40',
-          elevationM: '1092.0',
-          drainageClass: 'SEMI_ARID_ALLUVIAL',
+          declaredCrop: 'milho',
+          ggpenEstimatedAreaHa: location.ggpenEstimatedAreaHa,
+          ggpenCropType: location.ggpenCropType,
+          ggpenLandUseClass: location.ggpenLandUseClass,
+          ggpenNdviBaseline: location.ggpenNdviBaseline,
+          ggpenNdviTier: location.ggpenNdviTier,
+          slopePct: location.slopePct,
+          elevationM: location.elevationM,
+          drainageClass: location.drainageClass,
         },
       });
     }
 
-    const config = productVersion.configJson as unknown as ProductSchemaConfig;
+    // Prémio calculado pelo motor (Anexo A), com as normais da estação de referência.
+    const config = this.climateData.resolveProductConfig(
+      productVersion.configJson as unknown as ProductSchemaConfig,
+      farm.pixelId,
+    );
     const primaryWin = config.windows[0];
+    const series = this.climateData.getSeasonSeriesForQuote(
+      farm.pixelId,
+      farm.province,
+      productVersion.product.code,
+      config,
+    );
+    const pricing = calculatePremium(
+      config,
+      historicalPayoutPcts(config, series),
+      DEMO_CAPITAL_KZ,
+      config.defaultSubsidyPct,
+      { seriesFilledBySatellite: seriesFilledBySatellite(series) },
+    );
+    const normalsByWindowId = normalsOfResolvedConfig(config);
     const now = await this.clockService.now();
     const seasonSlug = season.replace('/', '');
     const policyNumber = `NS-PAR-REP-${seasonSlug}-000001`;
@@ -264,12 +310,12 @@ export class DemoService {
       triggerMm: primaryWin.triggerT,
       exitMm: primaryWin.exitE,
       indemnityKz: '0',
-      capitalKz: '100000',
-      historicalTriggerCount: 7,
-      historicalTotalYears: 44,
-      totalPremiumKz: '10620',
-      farmerShareKz: '4248',
-      sponsorShareKz: '6372',
+      capitalKz: pricing.capitalKz,
+      historicalTriggerCount: pricing.historicalTriggerCount,
+      historicalTotalYears: pricing.historicalTotalYears,
+      totalPremiumKz: pricing.totalPremiumKz,
+      farmerShareKz: pricing.farmerShareKz,
+      sponsorShareKz: pricing.sponsorShareKz,
       ruleCodes: ['RN-91', 'RN-92'],
       sourceCode: 'REPLAY_SOURCE',
       datasetHash: createHash('sha256').update(`REPLAY-${season}`).digest('hex'),
@@ -283,19 +329,24 @@ export class DemoService {
           productVersionId: productVersion.id,
           campaignMode: CampaignMode.REPLAY,
           season,
-          capitalKz: 100000,
-          pureRatePct: '8.17',
-          commercialRatePct: '10.62',
-          finalRatePct: '10.62',
-          totalPremiumKz: 10620,
-          sponsorShareKz: 6372,
-          farmerShareKz: 4248,
-          subsidyPct: '60.00',
+          capitalKz: Number(pricing.capitalKz),
+          pureRatePct: pricing.pureRatePct,
+          commercialRatePct: pricing.commercialRatePct,
+          finalRatePct: pricing.finalRatePct,
+          totalPremiumKz: Number(pricing.totalPremiumKz),
+          sponsorShareKz: Number(pricing.sponsorShareKz),
+          farmerShareKz: Number(pricing.farmerShareKz),
+          subsidyPct: pricing.subsidyPct,
           triggerT: primaryWin.triggerT,
           exitE: primaryWin.exitE,
-          historicalTriggerCount: 7,
-          historicalTotalYears: 44,
-          severityTableJson: [] as Prisma.InputJsonValue,
+          historicalTriggerCount: pricing.historicalTriggerCount,
+          historicalTotalYears: pricing.historicalTotalYears,
+          severityTableJson: pricing.severityTable as unknown as Prisma.InputJsonValue,
+          pricingBreakdownJson: {
+            ...(pricing.breakdown ?? {}),
+            normalsByWindowId,
+            referenceStation: series.referenceStation ?? null,
+          } as unknown as Prisma.InputJsonValue,
           explanationJson: explanation as unknown as Prisma.InputJsonValue,
           expiresAt: now,
           status: QuoteStatus.ACCEPTED,
@@ -312,9 +363,9 @@ export class DemoService {
           campaignMode: CampaignMode.REPLAY,
           season,
           status: PolicyStatus.ACTIVA,
-          capitalKz: 100000,
-          farmerShareKz: 4248,
-          sponsorShareKz: 6372,
+          capitalKz: Number(pricing.capitalKz),
+          farmerShareKz: Number(pricing.farmerShareKz),
+          sponsorShareKz: Number(pricing.sponsorShareKz),
           sponsorReceivableStatus: SponsorReceivableStatus.A_RECEBER,
           acceptedAt: now,
           acceptedTermsVersion: 'v1.0',
@@ -347,9 +398,13 @@ export class DemoService {
     }
 
     const policy = await this.ensureReplayPolicyForSeason(dto.season);
-    const config = policy.productVersion
-      .configJson as unknown as ProductSchemaConfig;
+    const config = this.climateData.resolveForContract(
+      policy.productVersion.configJson as unknown as ProductSchemaConfig,
+      policy,
+    );
     const windowCfg = config.windows[0];
+    // Normal da janela distribuída pelas décadas (só para o gráfico "normal até à data").
+    const normalMm = new Decimal(windowCfg.normalMm ?? '0');
 
     let targetCount = rows.length;
     if (dto.dekadKey) {
@@ -445,8 +500,9 @@ export class DemoService {
       });
 
       const asOfIso = `${row.dekadEnd}T00:00:00.000Z`;
-      const normalToDate = new Decimal(i + 1)
-        .mul('38.3')
+      const normalToDate = normalMm
+        .mul(i + 1)
+        .div(rows.length)
         .toDecimalPlaces(1, Decimal.ROUND_HALF_EVEN)
         .toFixed(1);
 

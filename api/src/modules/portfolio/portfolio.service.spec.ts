@@ -30,12 +30,12 @@ describe('PortfolioService', () => {
             sponsorShareKz: 7740,
             sponsorReceivableStatus: 'A_RECEBER',
             user: { id: 'u1', name: 'Ndapandula', phone: '+244900000003', cooperativeName: 'FRESAN' },
-            farm: { id: 'f1', name: 'Lavra', province: 'Cunene', municipality: 'Ombadja', climateZone: 'R5', pixelId: 'AO-CUN-OMBADJA-01', declaredCrop: 'massango' },
+            farm: { id: 'f1', name: 'Lavra', province: 'Cuanza Sul', municipality: 'Cela', climateZone: 'R3', pixelId: 'AO-CSU-CELA-EEAC', declaredCrop: 'milho' },
             productVersion: {
               id: 'pv1',
               version: 1,
               settlementModel: 'PARAMETRIC_AUTOMATIC',
-              product: { id: 'prod-a', code: 'PROD_A_CUNENE', name: 'Produto A' },
+              product: { id: 'prod-a', code: 'CS-MILHO', name: 'Produto A' },
             },
             issuedAt: new Date('2026-10-15T10:00:00Z'),
             createdAt: new Date('2026-10-15T10:00:00Z'),
@@ -76,7 +76,7 @@ describe('PortfolioService', () => {
       productVersion: {
         findFirst: jest.fn().mockResolvedValue({
           productId: 'prod-a',
-          product: { code: 'PROD_A_CUNENE' },
+          product: { code: 'CS-MILHO' },
           configJson: {
             settlementModel: 'PARAMETRIC_AUTOMATIC',
             windows: [
@@ -130,7 +130,7 @@ describe('PortfolioService', () => {
 
     observationsService = {
       getEvidenceSnapshot: jest.fn().mockResolvedValue({
-        pixelId: 'AO-CUN-OMBADJA-01',
+        pixelId: 'AO-CSU-CELA-EEAC',
         ndvi: '0.24',
         spi3: '-1.60',
         soilMoistureAnomaly: '-1.45',
@@ -140,7 +140,8 @@ describe('PortfolioService', () => {
     };
 
     climateData = {
-      get44SeasonSeriesForQuote: jest.fn().mockReturnValue({
+      resolveProductConfig: jest.fn((cfg: unknown) => cfg),
+      getSeasonSeriesForQuote: jest.fn().mockReturnValue({
         seasons: [
           { season: '2010/11', rainfallMm: '724.0' },
           { season: '2020/21', rainfallMm: '178.0' },
@@ -217,7 +218,7 @@ describe('PortfolioService', () => {
       id: 'pol-prod-1',
       season: '2026/27',
       farm: {
-        pixelId: 'AO-CUN-OMBADJA-01',
+        pixelId: 'AO-CSU-CELA-EEAC',
         ggpenNdviBaseline: '0.35',
         ggpenNdviTier: 'VEGETACAO_SPARSA_VULNERAVEL',
         slopePct: '1.4',
@@ -230,7 +231,7 @@ describe('PortfolioService', () => {
         id: `${sourceCode}-${idx}`,
         sourceCode,
         datasetVersion: 'v3.0',
-        pixelId: 'AO-CUN-OMBADJA-01',
+        pixelId: 'AO-CSU-CELA-EEAC',
         stationId: null,
         observedDate: new Date(startMs + idx * 86_400_000).toISOString().slice(0, 10),
         variable: 'PRECIP_MM',
@@ -245,7 +246,7 @@ describe('PortfolioService', () => {
     const primary = makeRows('FONTE_COMBINADA_NACIONAL', '2.5000');
     const era5 = makeRows('ERA5_LAND', '4.0000');
     observationsService.getEvidenceSnapshot.mockResolvedValue({
-      pixelId: 'AO-CUN-OMBADJA-01',
+      pixelId: 'AO-CSU-CELA-EEAC',
       ndvi: '0.28',
       spi3: '-1.30',
       soilMoistureAnomaly: '-1.10',
@@ -295,7 +296,7 @@ describe('PortfolioService', () => {
         ],
       },
     });
-    climateData.get44SeasonSeriesForQuote.mockReturnValue({
+    climateData.getSeasonSeriesForQuote.mockReturnValue({
       seasons: [
         { season: '2010/11', rainfallMm: '490.0' },
         { season: '2021/22', rainfallMm: '800.0' },
@@ -303,10 +304,11 @@ describe('PortfolioService', () => {
     });
 
     const res = await service.getStress({ product_id: 'prod-b', scenario: 'worst_year' });
-    expect(climateData.get44SeasonSeriesForQuote).toHaveBeenCalledWith(
+    expect(climateData.getSeasonSeriesForQuote).toHaveBeenCalledWith(
       'AO-BGU-01',
       'Benguela',
       'PROD_B_EXCESSO',
+      expect.objectContaining({ productCode: 'PROD_B_EXCESSO' }),
     );
     expect(res.productCode).toBe('PROD_B_EXCESSO');
     expect(res.worstSeason).toBe('2021/22');

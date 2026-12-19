@@ -47,6 +47,7 @@ describe('UssdService', () => {
       clockService,
       notificationsService,
       sourcesService,
+      { resolveProductConfig: jest.fn((cfg: unknown) => cfg) } as any,
     );
   });
 
@@ -139,15 +140,13 @@ describe('UssdService', () => {
     expect(nextRes.startsWith('CON NOSSA')).toBe(true);
   });
 
-  it('option 4 reads triggerT from the farmer active policy configJson when present', async () => {
+  it('option 4 reads triggerT frozen in the farmer active policy quote when present', async () => {
     prisma.user.findUnique.mockResolvedValue({
       id: 'u-2',
       farms: [{ municipality: 'Catumbela' }],
       policies: [
         {
-          productVersion: {
-            configJson: { windows: [{ triggerT: '600.0' }] },
-          },
+          quote: { triggerT: '600.0' },
           indexReadings: [{ accumulatedMm: '420.5' }],
         },
       ],
