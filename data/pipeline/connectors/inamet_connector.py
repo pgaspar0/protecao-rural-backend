@@ -18,7 +18,7 @@ from connectors.base import (
     sha256_text,
     to_decimal,
 )
-from connectors.chirps_connector import _CUNENE_DEKADAL_PROFILES
+from connectors.chirps_connector import _FALLBACK_DEKADAL_PROFILES
 
 
 def assert_no_public_inamet_exposure(payload: Any, context_is_public: bool = False) -> None:
@@ -77,10 +77,10 @@ class INAMETConnector(BaseSourceConnector):
         return self._read_raw_csv_or_json(raw_path, default_unit="mm")
 
     def generate_calibrated_records(self, **kwargs: object) -> list[CanonicalObservation]:
-        pixel_id = str(kwargs.get("pixel_id", "AO-CUN-CUANHAMA-01"))
-        station_id = str(kwargs.get("station_id", "INAMET-ONDJIVA-01"))
+        pixel_id = str(kwargs.get("pixel_id", "AO-CSU-CELA-EEAC"))
+        station_id = str(kwargs.get("station_id", "INAMET-CELA-EEAC"))
         season = str(kwargs.get("season", "2018/19"))
-        profile = _CUNENE_DEKADAL_PROFILES.get(season, _CUNENE_DEKADAL_PROFILES["2018/19"])
+        profile = _FALLBACK_DEKADAL_PROFILES.get(season, _FALLBACK_DEKADAL_PROFILES["2018/19"])
 
         raw_ref = f"private://inamet/restricted/{station_id}_{season.replace('/', '_')}.csv"
         raw_sha = sha256_text(f"{self.source_code}:{self.dataset_version}:{raw_ref}")
@@ -129,7 +129,7 @@ class INAMETConnector(BaseSourceConnector):
             Decimal("0"),
         )
         bias_ratio = (inamet_sum / chirps_sum) if chirps_sum > Decimal("0") else Decimal("1")
-        station_id = inamet_records[0].stationId or "INAMET-ONDJIVA-01"
+        station_id = inamet_records[0].stationId or "INAMET-CELA-EEAC"
         raw_sha = sha256_text(f"FONTE_COMBINADA_NACIONAL:{station_id}:{chirps_records[0].rawFileSha256}")
 
         combined: list[CanonicalObservation] = []

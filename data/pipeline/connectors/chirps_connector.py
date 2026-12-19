@@ -17,8 +17,8 @@ from connectors.base import (
 
 _SOURCES_CHIRPS_CSV = Path(__file__).resolve().parents[2] / "sources" / "chirps_v3_pilot_dekads_1981_2025.csv"
 
-# Fallback Cunene Ondjiva (AO-CUN-CUANHAMA-01) Dec-Mar dekadal profiles (mm) if CSV absent
-_CUNENE_DEKADAL_PROFILES: dict[str, list[tuple[str, Decimal]]] = {
+# Perfis sintéticos de reserva (Dez–Mar, mm por década), usados só se o CSV real não existir.
+_FALLBACK_DEKADAL_PROFILES: dict[str, list[tuple[str, Decimal]]] = {
     "2010/11": [
         ("2010-12-10", Decimal("42.0")),
         ("2010-12-20", Decimal("54.0")),
@@ -101,7 +101,7 @@ class CHIRPSConnector(BaseSourceConnector):
         return self._read_raw_csv_or_json(raw_path, default_unit="mm")
 
     def generate_calibrated_records(self, **kwargs: object) -> list[CanonicalObservation]:
-        pixel_id = str(kwargs.get("pixel_id", "AO-CUN-CUANHAMA-01"))
+        pixel_id = str(kwargs.get("pixel_id", "AO-HUI-01"))
         season = str(kwargs.get("season", "2018/19"))
 
         if _SOURCES_CHIRPS_CSV.exists():
@@ -129,11 +129,11 @@ class CHIRPSConnector(BaseSourceConnector):
             if real_rows:
                 return real_rows
 
-        profile = _CUNENE_DEKADAL_PROFILES.get(season, _CUNENE_DEKADAL_PROFILES["2018/19"])
+        profile = _FALLBACK_DEKADAL_PROFILES.get(season, _FALLBACK_DEKADAL_PROFILES["2018/19"])
         raw_ref = f"chirps-v3.0.{season.replace('/', '_')}.{pixel_id}.cog"
         raw_sha = sha256_text(f"{self.source_code}:{self.dataset_version}:{raw_ref}")
 
-        scale = Decimal("0.95") if pixel_id == "AO-CUN-OMBADJA-01" and season not in ("2010/11", "2012/13", "2018/19") else Decimal("1.00")
+        scale = Decimal("1.00")
         observations: list[CanonicalObservation] = []
         for obs_date, amount in profile:
             val = quantize_rainfall(to_decimal(amount) * scale)

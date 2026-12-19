@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.EngineRuleError = void 0;
+exports.PCT_OF_NORMAL_PLACEHOLDER = exports.EngineRuleError = void 0;
 class EngineRuleError extends Error {
     code;
     rule;
@@ -13,4 +13,5 @@ class EngineRuleError extends Error {
     }
 }
 exports.EngineRuleError = EngineRuleError;
+exports.PCT_OF_NORMAL_PLACEHOLDER = 'POR_LOCALIZACAO';
 //# sourceMappingURL=types.js.map

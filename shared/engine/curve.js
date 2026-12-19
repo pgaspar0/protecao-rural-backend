@@ -78,7 +78,7 @@ function deriveLinearSeverity(payoutPct, sortedBps) {
     }
     return 'SEVERA';
 }
-function evaluateDirectionalSide(r, side, triggerT, exitE, curveMode, rawBreakpoints) {
+function evaluateDirectionalSide(r, side, triggerT, exitE, curveMode, rawBreakpoints, strictBoundaries = false) {
     if (side === 'SECA') {
         if (exitE.gte(triggerT)) {
             throw new types_1.EngineRuleError('CONFIG_INVALIDA', 'Para direcção SECA, exitE deve ser estritamente inferior a triggerT.', 'RN-86');
@@ -87,7 +87,7 @@ function evaluateDirectionalSide(r, side, triggerT, exitE, curveMode, rawBreakpo
         if (curveMode === 'ESCALOES') {
             let matched = null;
             for (const bp of sortedDesc) {
-                if (r.lte(bp.rainfallMm)) {
+                if (strictBoundaries ? r.lt(bp.rainfallMm) : r.lte(bp.rainfallMm)) {
                     matched = bp;
                 }
             }
@@ -143,7 +143,7 @@ function evaluateDirectionalSide(r, side, triggerT, exitE, curveMode, rawBreakpo
     if (curveMode === 'ESCALOES') {
         let matched = null;
         for (const bp of sortedAsc) {
-            if (r.gte(bp.rainfallMm)) {
+            if (strictBoundaries ? r.gt(bp.rainfallMm) : r.gte(bp.rainfallMm)) {
                 matched = bp;
             }
         }
@@ -198,13 +198,13 @@ function evaluateCurveAtRainfall(windowCfg, r) {
         const triggerT = parseStrictDecimal(windowCfg.triggerT, 'triggerT', 'RN-56', 'CONFIG_INVALIDA');
         const exitE = parseStrictDecimal(windowCfg.exitE, 'exitE', 'RN-56', 'CONFIG_INVALIDA');
         const secaBps = allBps.filter((bp) => bp.directionSide !== 'EXCESSO');
-        return evaluateDirectionalSide(r, 'SECA', triggerT, exitE, windowCfg.curveMode, secaBps);
+        return evaluateDirectionalSide(r, 'SECA', triggerT, exitE, windowCfg.curveMode, secaBps, windowCfg.strictBoundaries === true);
     }
     if (windowCfg.direction === 'EXCESSO') {
         const triggerT = parseStrictDecimal(windowCfg.triggerT, 'triggerT', 'RN-56', 'CONFIG_INVALIDA');
         const exitE = parseStrictDecimal(windowCfg.exitE, 'exitE', 'RN-56', 'CONFIG_INVALIDA');
         const excessBps = allBps.filter((bp) => bp.directionSide !== 'SECA');
-        return evaluateDirectionalSide(r, 'EXCESSO', triggerT, exitE, windowCfg.curveMode, excessBps);
+        return evaluateDirectionalSide(r, 'EXCESSO', triggerT, exitE, windowCfg.curveMode, excessBps, windowCfg.strictBoundaries === true);
     }
     if (!windowCfg.excessTriggerT || !windowCfg.excessExitE) {
         throw new types_1.EngineRuleError('CONFIG_INVALIDA', 'Janela com direcção AMBOS requer excessTriggerT e excessExitE.', 'RN-86');
@@ -220,8 +220,8 @@ function evaluateCurveAtRainfall(windowCfg, r) {
     const excessBps = hasExplicitSides
         ? allBps.filter((bp) => bp.directionSide === 'EXCESSO')
         : allBps.filter((bp) => bp.rainfallMm.gte(excT));
-    const dryOutcome = evaluateDirectionalSide(r, 'SECA', dryT, dryE, windowCfg.curveMode, secaBps);
-    const excessOutcome = evaluateDirectionalSide(r, 'EXCESSO', excT, excE, windowCfg.curveMode, excessBps);
+    const dryOutcome = evaluateDirectionalSide(r, 'SECA', dryT, dryE, windowCfg.curveMode, secaBps, windowCfg.strictBoundaries === true);
+    const excessOutcome = evaluateDirectionalSide(r, 'EXCESSO', excT, excE, windowCfg.curveMode, excessBps, windowCfg.strictBoundaries === true);
     if (excessOutcome.payoutPct.gt(dryOutcome.payoutPct)) {
         return excessOutcome;
     }
@@ -404,7 +404,7 @@ function evaluateEarlyAdvance(windowCfg, accumulatedMm, p95RemainingMm, capitalK
     const secaBps = windowCfg.direction === 'AMBOS' && allBps.some((bp) => bp.directionSide !== undefined)
         ? allBps.filter((bp) => bp.directionSide === 'SECA')
         : allBps.filter((bp) => bp.directionSide !== 'EXCESSO');
-    const outcome = evaluateDirectionalSide(maxPossible, 'SECA', triggerT, exitE, windowCfg.curveMode, secaBps);
+    const outcome = evaluateDirectionalSide(maxPossible, 'SECA', triggerT, exitE, windowCfg.curveMode, secaBps, windowCfg.strictBoundaries === true);
     const weight = parseStrictDecimal(windowCfg.weightPct, 'weightPct', 'RN-56', 'CONFIG_INVALIDA');
     const weightedCap = capital.mul(weight).div(HUNDRED);
     const grossGuaranteed = weightedCap

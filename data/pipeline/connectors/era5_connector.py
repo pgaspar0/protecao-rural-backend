@@ -14,7 +14,7 @@ from connectors.base import (
     sha256_text,
     to_decimal,
 )
-from connectors.chirps_connector import _CUNENE_DEKADAL_PROFILES
+from connectors.chirps_connector import _FALLBACK_DEKADAL_PROFILES
 
 _SOURCES_ERA5_CSV = Path(__file__).resolve().parents[2] / "sources" / "era5_land_pilot_monthly_1981_2025.csv"
 
@@ -111,7 +111,7 @@ class ERA5LandConnector(BaseSourceConnector):
         raise ValueError(f"Unsupported conflict direction: {direction!r}")
 
     def generate_calibrated_records(self, **kwargs: object) -> list[CanonicalObservation]:
-        pixel_id = str(kwargs.get("pixel_id", "AO-CUN-CUANHAMA-01"))
+        pixel_id = str(kwargs.get("pixel_id", "AO-HUI-01"))
         season = str(kwargs.get("season", "2018/19"))
 
         if _SOURCES_ERA5_CSV.exists():
@@ -172,7 +172,7 @@ class ERA5LandConnector(BaseSourceConnector):
                     )
                 return precip_rows
 
-        profile = _CUNENE_DEKADAL_PROFILES.get(season, _CUNENE_DEKADAL_PROFILES["2018/19"])
+        profile = _FALLBACK_DEKADAL_PROFILES.get(season, _FALLBACK_DEKADAL_PROFILES["2018/19"])
         raw_ref = f"era5_land_cds_{season.replace('/', '_')}_{pixel_id}.nc"
         raw_sha = sha256_text(f"{self.source_code}:{self.dataset_version}:{raw_ref}")
 

@@ -49,6 +49,34 @@ export interface ProductWindowConfig {
   settlementModel?: SettlementModel;
   deductiblePct?: string;
   earlyPayout?: EarlyPayoutConfig;
+  /**
+   * Anexo A.5 (R26–R28): limites em % da normal histórica da janela.
+   * O produto guarda só a tabela em %; `triggerT`, `exitE` e `breakpoints` ficam com
+   * `PCT_OF_NORMAL_PLACEHOLDER` até `resolveWindowForNormal` os converter em mm com a
+   * normal da localização de referência. Uma janela por resolver falha no motor (CONFIG_INVALIDA).
+   */
+  pctOfNormal?: PctOfNormalTable;
+  /** Normal (média histórica) da janela na localização de referência, em mm. Só depois de resolver. */
+  normalMm?: string;
+  /**
+   * ESCALOES com limites estritos, como no Anexo A.5: seca quando I < limite,
+   * excesso quando I > limite. Sem esta opção o limite conta como atingido (≤ / ≥).
+   */
+  strictBoundaries?: boolean;
+}
+
+/** Marcador dos campos em mm de uma janela em % da normal ainda por resolver. */
+export const PCT_OF_NORMAL_PLACEHOLDER = 'POR_LOCALIZACAO';
+
+/** Um escalão da tabela A.5. Seca: paga se I < limitPct. Excesso: paga se I > limitPct. */
+export interface PctOfNormalTier {
+  limitPct: string;
+  payoutPct: string;
+  severity: SeverityLabel;
+}
+
+export interface PctOfNormalTable {
+  tiers: PctOfNormalTier[];
 }
 
 export interface ProductSchemaConfig {

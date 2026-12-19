@@ -1,13 +1,13 @@
 """Comprehensive pytest suite for M2 Decoupled Python Data Engine.
 
 Covers all 8 test groups:
-1. 18 Angolan provinces, 7 INAMET climate zones (R1-R7), Cunene dual municipalities, Slide 16 areas.
+1. 18 Angolan provinces, 7 INAMET climate zones (R1-R7), Slide 16 areas.
 2. data/cache/manifest.json camelCase contract & exact SHA-256 verification against disk bytes.
 3. RN-32 (0..300 mm/day) & RN-57 (Decimal ROUND_HALF_EVEN/ROUND_DOWN, zero floats) + AST no-float check.
 4. INAMET license guard (assert_no_public_inamet_exposure) & FONTE_COMBINADA_NACIONAL (RN-35).
-5. Cunene 44-season calibration (8/44 triggers, 436.48% sum, 9.92% pure / 12.9% commercial, RN-36 <= 10%).
+5. Cuanza Sul INAMET cache: normals, Anexo A.5 limits (75/60/45), burning cost (A.2/A.3), A.7 quality.
 6. Huíla/Benguela Product B (EXCESSO/ESCALOES, 720.0 mm -> 50%).
-7. All 4 replay CSVs (12 dekads, leap year 2024-02-29, exact totals, RN-95 advance only in 2018_19.csv).
+7. Replay CSVs of the CS-MILHO demo seasons (Cela EEAC, 15 dekads Nov-Mar, totals match the cache).
 8. ML second_opinion.json + params_pilot.json + build_all idempotency.
 """
 
@@ -36,7 +36,7 @@ from angola_zones import (  # noqa: E402
     ANGOLA_18_PROVINCES,
     GGPEN_PROVINCE_AREAS,
     INAMET_ZONES,
-    get_all_19_pixels,
+    get_all_pixels,
     resolve_climate_zone,
 )
 from build_all import build_all  # noqa: E402
@@ -59,7 +59,7 @@ from connectors.inamet_connector import (  # noqa: E402
 
 
 # ---------------------------------------------------------------------------
-# Group 1: 18 Provinces, 7 INAMET Zones (R1-R7), Cunene Dual Municipalities
+# Group 1: 18 Provinces, 7 INAMET Zones (R1-R7)
 # ---------------------------------------------------------------------------
 def test_angola_18_provinces_and_7_inamet_zones() -> None:
     assert len(INAMET_ZONES) == 7
@@ -79,12 +79,7 @@ def test_angola_18_provinces_and_7_inamet_zones() -> None:
     covered_zones = {z for p in ANGOLA_18_PROVINCES for z in p.climate_zones}
     assert covered_zones == {"R1", "R2", "R3", "R4", "R5", "R6", "R7"}
 
-    # Cunene dual municipality resolution
     assert resolve_climate_zone("Cunene").code == "R6"
-    assert resolve_climate_zone("Cunene", "Ombadja").code == "R5"
-    assert resolve_climate_zone("Cunene", "Cuanhama").code == "R6"
-    assert resolve_climate_zone("Cunene", "Ondjiva").code == "R6"
-    assert GGPEN_PROVINCE_AREAS["Cunene"]["climateZoneCode"] == "R6"
     assert resolve_climate_zone("Huíla").code == "R6"
     assert resolve_climate_zone("Benguela").code == "R3"
     assert resolve_climate_zone("Cuando Cubango").code == "R7"
@@ -93,11 +88,10 @@ def test_angola_18_provinces_and_7_inamet_zones() -> None:
     with pytest.raises(ValueError):
         resolve_climate_zone("Atlantis")
 
-    # 19 representative pixels (18 provinces + Cunene dual split)
-    pixels = get_all_19_pixels()
-    assert len(pixels) == 19
-    cunene_pixels = [px for px in pixels if px["province"] == "Cunene"]
-    assert {px["climateZoneCode"] for px in cunene_pixels} == {"R5", "R6"}
+    # 18 representative pixels (one per province)
+    pixels = get_all_pixels()
+    assert len(pixels) == 18
+    assert len({px["province"] for px in pixels}) == 18
 
     # Slide 16 cultivated areas: 14 EXACT, 3 APPROXIMATE_SLIDE_16, Cabinda CALIBRATED_ESTIMATE
     precisions = [v["precision"] for v in GGPEN_PROVINCE_AREAS.values()]
@@ -123,7 +117,7 @@ def test_manifest_camelcase_and_sha256_integrity() -> None:
     disk_json_files = {p.name for p in CACHE_DIR.glob("*.json") if p.name != "manifest.json"}
     assert disk_json_files == {
         "angola_18provinces_chirps_era5.json",
-        "cunene_highres_1981_2025.json",
+        "cuanza_sul_inamet_1991_2025.json",
         "huila_benguela_highres_1981_2025.json",
         "ggpen_tech_agro_provinces.json",
     }
@@ -157,7 +151,7 @@ def test_rn32_daily_bounds_and_rn57_decimal_precision() -> None:
     dummy_sha = "a" * 64
 
     obs_zero = connector.build_observation(
-        pixel_id="AO-CUN-CUANHAMA-01",
+        pixel_id="AO-HUI-01",
         observed_date="2023-12-01",
         variable="PRECIP_MM",
         value=Decimal("0.0"),
@@ -165,7 +159,7 @@ def test_rn32_daily_bounds_and_rn57_decimal_precision() -> None:
         raw_file_sha256=dummy_sha,
     )
     obs_max = connector.build_observation(
-        pixel_id="AO-CUN-CUANHAMA-01",
+        pixel_id="AO-HUI-01",
         observed_date="2023-12-02",
         variable="PRECIP_MM",
         value=Decimal("300.0"),
@@ -173,7 +167,7 @@ def test_rn32_daily_bounds_and_rn57_decimal_precision() -> None:
         raw_file_sha256=dummy_sha,
     )
     obs_neg = connector.build_observation(
-        pixel_id="AO-CUN-CUANHAMA-01",
+        pixel_id="AO-HUI-01",
         observed_date="2023-12-03",
         variable="PRECIP_MM",
         value=Decimal("-0.1"),
@@ -181,7 +175,7 @@ def test_rn32_daily_bounds_and_rn57_decimal_precision() -> None:
         raw_file_sha256=dummy_sha,
     )
     obs_spike = connector.build_observation(
-        pixel_id="AO-CUN-CUANHAMA-01",
+        pixel_id="AO-HUI-01",
         observed_date="2023-12-04",
         variable="PRECIP_MM",
         value=Decimal("300.1"),
@@ -261,9 +255,9 @@ def test_load_from_raw_csv_and_json(tmp_path: Path) -> None:
     csv_path = tmp_path / "sample_chirps.csv"
     csv_path.write_text(
         "pixelId,observedDate,variable,valueDecimal,unit,qualityFlag\n"
-        "AO-CUN-CUANHAMA-01,2023-12-01,PRECIP_MM,15.5,mm,VALID\n"
-        "AO-CUN-CUANHAMA-01,2023-12-02,PRECIP_MM,-1.0,mm,VALID\n"
-        "AO-CUN-CUANHAMA-01,2023-12-03,PRECIP_MM,301.0,mm,VALID\n",
+        "AO-HUI-01,2023-12-01,PRECIP_MM,15.5,mm,VALID\n"
+        "AO-HUI-01,2023-12-02,PRECIP_MM,-1.0,mm,VALID\n"
+        "AO-HUI-01,2023-12-03,PRECIP_MM,301.0,mm,VALID\n",
         encoding="utf-8",
     )
     csv_sha = hashlib.sha256(csv_path.read_bytes()).hexdigest()
@@ -278,14 +272,14 @@ def test_load_from_raw_csv_and_json(tmp_path: Path) -> None:
             {
                 "observations": [
                     {
-                        "pixelId": "AO-CUN-OMBADJA-01",
+                        "pixelId": "AO-BGU-01",
                         "observedDate": "2023-12-01",
                         "variable": "PRECIP_MM",
                         "valueDecimal": "22.4",
                         "unit": "mm",
                     },
                     {
-                        "pixelId": "AO-CUN-OMBADJA-01",
+                        "pixelId": "AO-BGU-01",
                         "observedDate": "2023-12-02",
                         "variable": "PRECIP_MM",
                         "valueDecimal": "305.0",
@@ -349,7 +343,7 @@ def test_inamet_license_guard_and_combined_source() -> None:
         )
 
     chirps = CHIRPSConnector()
-    chirps_obs = chirps.generate_calibrated_records(pixel_id="AO-CUN-CUANHAMA-01", season="2018/19")
+    chirps_obs = chirps.generate_calibrated_records(pixel_id="AO-HUI-01", season="2018/19")
     combined = inamet.build_combined_national_observations(
         inamet_records=sample_inamet,
         chirps_records=chirps_obs,
@@ -389,66 +383,80 @@ def test_inamet_license_guard_and_combined_source() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Group 5: Cunene 44-Season Calibration (7/44, 8.17% -> 10.62%, RN-36 <= 10%)
+# Group 5: Cuanza Sul INAMET cache (Anexo A.2, A.3, A.5, A.7)
 # ---------------------------------------------------------------------------
-def test_cunene_44_season_calibration_and_conflict_rate() -> None:
-    data = json.loads((CACHE_DIR / "cunene_highres_1981_2025.json").read_text(encoding="utf-8"))
-    seasons = data["pixels"]["AO-CUN-CUANHAMA-01"]["seasons"]
-    assert len(seasons) == 44
-    assert seasons[0]["season"] == "1981/82"
-    assert seasons[-1]["season"] == "2024/25"
-
-    by_season = {s["season"]: s for s in seasons}
-    assert Decimal(by_season["2010/11"]["decisionRainfallMm"]) == Decimal("707.4")
-    assert Decimal(by_season["2012/13"]["decisionRainfallMm"]) == Decimal("226.6")
-    assert Decimal(by_season["2018/19"]["decisionRainfallMm"]) == Decimal("193.0")
-    assert Decimal(by_season["2023/24"]["decisionRainfallMm"]) == Decimal("445.7")
-
-    # Verify exact Product A curve math on all 44 real CHIRPS v3.0 seasons
-    t_mm = Decimal("310.0")
-    e_mm = Decimal("185.0")
-    span = t_mm - e_mm
-    delta_mm = Decimal(data["productACalibration"]["conflictToleranceDeltaMm"])
-    era5 = ERA5LandConnector()
-
-    trigger_count = 0
-    conflict_count = 0
-    payout_sum = Decimal("0")
-    for s in seasons:
-        r_mm = Decimal(s["decisionRainfallMm"])
-        if r_mm <= e_mm:
-            pct = Decimal("100.00")
-            trigger_count += 1
-        elif r_mm < t_mm:
-            pct = ((t_mm - r_mm) / span * Decimal("100")).quantize(Decimal("0.01"), rounding=ROUND_HALF_EVEN)
-            trigger_count += 1
-        else:
-            pct = Decimal("0.00")
-
-        assert Decimal(s["payoutPct"]) == pct
-        payout_sum += pct
-
-        conf_qm = Decimal(s["era5QmRainfallMm"])
-        if era5.detect_conflict(r_mm, conf_qm, t_mm, delta_mm, direction="SECA"):
-            conflict_count += 1
-
-    assert trigger_count == 7
-    pure_rate = (payout_sum / Decimal("44")).quantize(Decimal("0.01"), rounding=ROUND_HALF_EVEN)
-    assert pure_rate == Decimal("8.17")
-    commercial_rate = (pure_rate * Decimal("1.30")).quantize(Decimal("0.01"), rounding=ROUND_HALF_EVEN)
-    assert commercial_rate == Decimal("10.62")
-
-    # Reference Kz payouts (ROUND_DOWN)
-    assert (Decimal("100000") * Decimal(by_season["2010/11"]["payoutPct"]) / Decimal("100")).quantize(Decimal("1"), rounding=ROUND_DOWN) == Decimal("0")
-    assert (Decimal("100000") * Decimal(by_season["2012/13"]["payoutPct"]) / Decimal("100")).quantize(Decimal("1"), rounding=ROUND_DOWN) == Decimal("66720")
-    assert (Decimal("100000") * Decimal(by_season["2018/19"]["payoutPct"]) / Decimal("100")).quantize(Decimal("1"), rounding=ROUND_DOWN) == Decimal("93600")
-
-    # RN-36 conflict rate <= 10%
-    conflict_rate = Decimal(conflict_count) / Decimal("44")
-    assert conflict_rate <= Decimal("0.10")
+def _cuanza() -> dict:
+    return json.loads((CACHE_DIR / "cuanza_sul_inamet_1991_2025.json").read_text(encoding="utf-8"))
 
 
-def test_era5_detect_conflict_boundary_and_chirps_ombadja_consistency() -> None:
+def test_cuanza_sul_cela_eeac_milho_burning_cost() -> None:
+    data = _cuanza()
+    assert set(data["pixels"]) == {
+        "AO-CSU-CELA-EEAC", "AO-CSU-CELA-BAMBUCA", "AO-CSU-GABELA", "AO-CSU-MUSSENDE",
+    }
+    assert "CaculoVS.csv" in data["dataSourcesProvenance"]["excludedStations"]
+    w = data["pixels"]["AO-CSU-CELA-EEAC"]["windows"]["MILHO_NOV_MAR"]
+    assert w["productCode"] == "CS-MILHO"
+    valid = [s for s in w["seasons"] if s["valid"]]
+    assert len(valid) == w["validSeasons"] == 34
+
+    # A.2: normal = média das épocas válidas, 0,1 mm
+    totals = [Decimal(s["rainfallMm"]) for s in valid]
+    normal = (sum(totals, Decimal("0")) / Decimal(len(totals))).quantize(Decimal("0.1"), rounding=ROUND_HALF_EVEN)
+    assert normal == Decimal(w["normalMm"]) == Decimal("737.0")
+
+    # A.5: limites 75/60/45% da normal
+    assert w["limitsMm"] == {"75": "552.75", "60": "442.20", "45": "331.65"}
+
+    # A.5 estrito → r(ano); A.2 PE e σ populacional; A.3 λ 0,30 e carga 25%
+    def pay(r: Decimal) -> Decimal:
+        i = r / normal * Decimal("100")
+        return Decimal("100") if i < 45 else Decimal("50") if i < 60 else Decimal("25") if i < 75 else Decimal("0")
+
+    r = [pay(t) for t in totals]
+    assert sum(1 for x in r if x > 0) == 4
+    pe = sum(r, Decimal("0")) / Decimal(len(r))
+    sd = (sum(((x - pe) ** 2 for x in r), Decimal("0")) / Decimal(len(r))).sqrt()
+    rate = (pe + Decimal("0.30") * sd) / Decimal("0.75")
+    cal = w["calibration"]
+    assert cal["expectedLossPct"] == str(pe.quantize(Decimal("0.01"), rounding=ROUND_HALF_EVEN)) == "2.94"
+    assert cal["sigmaPct"] == str(sd.quantize(Decimal("0.01"), rounding=ROUND_HALF_EVEN)) == "8.05"
+    assert cal["commercialRatePct"] == str(rate.quantize(Decimal("0.01"), rounding=ROUND_HALF_EVEN)) == "7.14"
+    assert cal["lambda"] == "0.30"
+    assert cal["sellable"] is True
+
+    # Prémio comercial de 100 000 Kz (ROUND_DOWN)
+    assert quantize_kz(Decimal("100000") * rate / Decimal("100")) == Decimal("7143")
+
+
+def test_cuanza_sul_quality_lambda_and_licence() -> None:
+    data = _cuanza()
+    for pid, px in data["pixels"].items():
+        assert px["province"] == "Cuanza Sul"
+        for w in px["windows"].values():
+            # A.7: épocas inválidas não têm total e ficam listadas
+            for s in w["seasons"]:
+                if s["valid"]:
+                    assert Decimal(s["missingPct"]) <= Decimal("10") and s["maxGapDays"] <= 5
+                    assert s["rainfallMm"] is not None
+                else:
+                    assert s["rainfallMm"] is None
+                    assert s["season"] in w["excludedSeasons"]
+            assert w["p95RemainingByDekad"][-1] == "0.0"
+            # A.3: λ 0,40 para estação virtual (satélite); 0,30 para estação real com ≥ 30 épocas
+            expected = "0.40" if px["seriesFilledBySatellite"] or w["validSeasons"] < 30 else "0.30"
+            assert w["calibration"]["lambda"] == expected
+            # A.3: acima de 12% não se vende
+            assert w["calibration"]["sellable"] == (Decimal(w["calibration"]["commercialRatePct"]) <= Decimal("12"))
+    assert data["pixels"]["AO-CSU-MUSSENDE"]["seriesFilledBySatellite"] is True
+
+    # Licença INAMET: nada de séries diárias brutas, só somas por década
+    assert all(o["sourceCode"] == "FONTE_COMBINADA_NACIONAL" for o in data["observations"])
+    dates = [o["observedDate"] for o in data["observations"]]
+    assert len(dates) == len(set(dates)) == 30  # 2 épocas × 15 décadas
+
+
+def test_era5_detect_conflict_boundary() -> None:
     era5 = ERA5LandConnector()
     # SECA at exact R == T (310.0 mm -> 0% payout, does NOT trigger)
     assert era5.detect_conflict(Decimal("310.0"), Decimal("280.0"), Decimal("310.0"), Decimal("25.0"), "SECA") is True
@@ -458,17 +466,6 @@ def test_era5_detect_conflict_boundary_and_chirps_ombadja_consistency() -> None:
     assert era5.detect_conflict(Decimal("600.0"), Decimal("570.0"), Decimal("600.0"), Decimal("25.0"), "EXCESSO", curve_mode="ESCALOES") is True
     assert era5.detect_conflict(Decimal("600.0"), Decimal("570.0"), Decimal("600.0"), Decimal("25.0"), "EXCESSO", curve_mode="LINEAR") is False
     assert era5.detect_conflict(Decimal("600.0"), Decimal("630.0"), Decimal("600.0"), Decimal("25.0"), "EXCESSO", curve_mode="LINEAR") is True
-
-    # CHIRPSConnector Ombadja consistency with build_all.py (real CHIRPS v3.0)
-    chirps = CHIRPSConnector()
-    omb_2018, _, _ = chirps.compute_window_total(
-        chirps.generate_calibrated_records(pixel_id="AO-CUN-OMBADJA-01", season="2018/19")
-    )
-    omb_2023, _, _ = chirps.compute_window_total(
-        chirps.generate_calibrated_records(pixel_id="AO-CUN-OMBADJA-01", season="2023/24")
-    )
-    assert omb_2018 == Decimal("215.5")
-    assert omb_2023 == Decimal("433.0")
 
 
 # ---------------------------------------------------------------------------
@@ -494,65 +491,36 @@ def test_huila_benguela_product_b_calibration() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Group 7: Dekadal Replay CSVs & RN-95 Early Guaranteed Payout
+# Group 7: Replay CSVs of the CS-MILHO demo seasons (Cela EEAC)
 # ---------------------------------------------------------------------------
-def test_replay_csvs_leap_year_totals_and_rn95() -> None:
-    expected_totals = {
-        "2010_11.csv": Decimal("707.4"),
-        "2012_13.csv": Decimal("226.6"),
-        "2018_19.csv": Decimal("193.0"),
-        "2023_24.csv": Decimal("445.7"),
-    }
+def test_replay_csvs_match_cuanza_sul_cache() -> None:
     expected_headers = [
-        "season",
-        "dekad_key",
-        "dekad_start",
-        "dekad_end",
-        "rainfall_mm",
-        "accumulated_mm",
-        "p95_remaining_mm",
-        "ndvi",
-        "spi_3",
-        "cdd",
+        "season", "dekad_key", "dekad_start", "dekad_end", "rainfall_mm",
+        "accumulated_mm", "p95_remaining_mm", "ndvi", "spi_3", "cdd",
     ]
-    params = json.loads((ML_DIR / "params_pilot.json").read_text(encoding="utf-8"))
-    shared_p95 = [Decimal(x) for x in params["productA"]["p95RemainingByDekad"]]
-    assert len(shared_p95) == 12
+    data = _cuanza()
+    w = data["pixels"]["AO-CSU-CELA-EEAC"]["windows"]["MILHO_NOV_MAR"]
+    p95 = w["p95RemainingByDekad"]
+    by_season = {s["season"]: s for s in w["seasons"]}
+    demo = data["demo"]["seasons"]
+    assert [d["season"] for d in demo] == ["2016/17", "1999/00"]
+    assert [d["payoutPct"] for d in demo] == ["25", "0"]
+    assert {p.name for p in REPLAY_DIR.glob("*.csv")} == {d["replayFile"] for d in demo}
 
-    for fname, expected_sum in expected_totals.items():
-        path = REPLAY_DIR / fname
-        assert path.exists(), f"Missing replay CSV {fname}"
-        with path.open("r", encoding="utf-8", newline="") as fh:
+    for d in demo:
+        with (REPLAY_DIR / d["replayFile"]).open("r", encoding="utf-8", newline="") as fh:
             reader = csv.DictReader(fh)
             assert reader.fieldnames == expected_headers
             rows = list(reader)
-
-        assert len(rows) == 12
-        running_raw = Decimal("0")
-        early_triggers = []
+        assert len(rows) == 15  # 1/11 a 31/3 em décadas
+        assert rows[0]["dekad_start"].endswith("-11-01")
+        assert rows[-1]["dekad_end"].endswith("-03-31")
+        running = Decimal("0")
         for idx, row in enumerate(rows):
-            rain = Decimal(row["rainfall_mm"])
-            accum = Decimal(row["accumulated_mm"])
-            p95 = Decimal(row["p95_remaining_mm"])
-            running_raw = running_raw + rain
-            running = quantize_rainfall(running_raw)
-            assert accum == running
-            assert p95 == shared_p95[idx]
-            if idx >= 2 and (accum + p95) < Decimal("310.0") and idx < 11:
-                early_triggers.append(row["dekad_key"])
-
-        assert quantize_rainfall(running_raw) == expected_sum
-
-        if fname == "2023_24.csv":
-            feb_d3 = [r for r in rows if r["dekad_key"] == "2024-02-D3"][0]
-            assert feb_d3["dekad_end"] == "2024-02-29"
-        if fname == "2018_19.csv":
-            assert "2019-03-D2" in early_triggers
-            assert early_triggers[0] == "2019-03-D2"
-        elif fname == "2012_13.csv":
-            assert early_triggers == ["2013-03-D2"]
-        else:
-            assert early_triggers == []
+            running += Decimal(row["rainfall_mm"])
+            assert Decimal(row["accumulated_mm"]) == quantize_rainfall(running)
+            assert row["p95_remaining_mm"] == p95[idx]
+        assert quantize_rainfall(running) == Decimal(by_season[d["season"]]["rainfallMm"]) == Decimal(d["rainfallMm"])
 
 
 # ---------------------------------------------------------------------------
@@ -583,8 +551,12 @@ def test_ml_second_opinion_and_build_idempotency() -> None:
     with pytest.raises(ValueError):
         classify_ndvi_tier(Decimal("NaN"))
 
-    assert so["leaveOneSeasonOutValidation"]["precision"] == "0.73"
-    assert so["leaveOneSeasonOutValidation"]["recall"] == "0.73"
+    assert so["leaveOneSeasonOutValidation"]["status"] == "PENDENTE"
+
+    params = json.loads((ML_DIR / "params_pilot.json").read_text(encoding="utf-8"))
+    assert params["productA"]["productCode"] == "CS-MILHO"
+    assert params["productA"]["triggerTMm"] == "552.75"
+    assert params["productA"]["exitEMm"] == "331.65"
 
     ggpen = GGPENTechAgroConnector()
     assert len(ggpen.generate_calibrated_records()) == 18
@@ -592,25 +564,14 @@ def test_ml_second_opinion_and_build_idempotency() -> None:
     # Verify national 18-province cache & GGPEN province cache contents
     angola_cache = json.loads((CACHE_DIR / "angola_18provinces_chirps_era5.json").read_text(encoding="utf-8"))
     assert angola_cache["provinceCount"] == 18
-    assert angola_cache["pixelCount"] == 19
+    assert angola_cache["pixelCount"] == 18
     assert len(angola_cache["climateZones"]) == 7
     assert all(len(px["seasons"]) == 44 and len(px["p95RemainingByDekad"]) == 12 for px in angola_cache["pixels"])
     assert all(px["latestObservation"]["qualityFlag"] == "VALID" for px in angola_cache["pixels"])
 
     # Cross-artifact consistency for shared high-res pixels
-    cunene_hr = json.loads((CACHE_DIR / "cunene_highres_1981_2025.json").read_text(encoding="utf-8"))
     huila_bgu_hr = json.loads((CACHE_DIR / "huila_benguela_highres_1981_2025.json").read_text(encoding="utf-8"))
     angola_by_px = {px["pixelId"]: px for px in angola_cache["pixels"]}
-
-    cuanhama_nat = {s["season"]: s["chirpsV3FinalMm"] for s in angola_by_px["AO-CUN-CUANHAMA-01"]["seasons"]}
-    cuanhama_hr = {s["season"]: s["decisionRainfallMm"] for s in cunene_hr["pixels"]["AO-CUN-CUANHAMA-01"]["seasons"]}
-    assert cuanhama_nat == cuanhama_hr
-    assert cuanhama_nat["2018/19"] == "193.0"
-    assert cuanhama_nat["2023/24"] == "445.7"
-
-    ombadja_nat = {s["season"]: s["chirpsV3FinalMm"] for s in angola_by_px["AO-CUN-OMBADJA-01"]["seasons"]}
-    ombadja_hr = {s["season"]: s["decisionRainfallMm"] for s in cunene_hr["pixels"]["AO-CUN-OMBADJA-01"]["seasons"]}
-    assert ombadja_nat == ombadja_hr
 
     bgu_nat = {s["season"]: s["chirpsV3FinalMm"] for s in angola_by_px["AO-BGU-01"]["seasons"]}
     bgu_hr = {s["season"]: s["decisionRainfallMm"] for s in huila_bgu_hr["pixels"]["AO-BGU-01"]["seasons"]}
@@ -624,13 +585,12 @@ def test_ml_second_opinion_and_build_idempotency() -> None:
     assert ggpen_cache["provinceCount"] == 18
     assert len(ggpen_cache["observations"]) == 18
     cun_ggpen = [p for p in ggpen_cache["provinces"] if p["code"] == "CUN"][0]
-    assert cun_ggpen["pixelId"] == "AO-CUN-CUANHAMA-01"
+    assert cun_ggpen["pixelId"] == "AO-CUN-01"
     assert cun_ggpen["climateZoneCode"] == "R6"
 
     # Params pilot quadrants
     params = json.loads((ML_DIR / "params_pilot.json").read_text(encoding="utf-8"))
-    q = params["productA"]["quadrants"]
-    assert q["Q1"] + q["Q2"] + q["Q3"] + q["Q4"] == 44
+    assert params["productA"]["quadrants"] is None  # pendente: sem ERA5-Land nas estações do Cuanza Sul
 
     # Idempotency check
     before = json.loads((CACHE_DIR / "manifest.json").read_text(encoding="utf-8"))

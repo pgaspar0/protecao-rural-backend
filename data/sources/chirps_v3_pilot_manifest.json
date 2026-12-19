@@ -8,10 +8,10 @@
   "seasonsRange": "1981/82-2024/25",
   "seasonsCount": 44,
   "dekadsCount": 528,
-  "pixelsCount": 4,
-  "observationsCount": 2112,
+  "pixelsCount": 2,
+  "observationsCount": 1056,
   "csvFile": "chirps_v3_pilot_dekads_1981_2025.csv",
-  "csvSha256": "66d29e817dcc74283ff794be7ccb09a8642e3f8e57f1afb6c1edd75066947821",
+  "csvSha256": "aa1101564c4c38dcf3b238715d683a15e8ad4918ab3f3efccec4f92258b3ee22",
   "neighborFallbackPixels": {},
   "remoteFiles": [
     {

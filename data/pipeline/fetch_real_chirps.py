@@ -38,8 +38,6 @@ START_SEASON_YEAR = 1981
 END_SEASON_YEAR = 2024  # 2024/25 ends 2025-03-31 -> 44 seasons
 
 PILOT_PIXEL_IDS: tuple[str, ...] = (
-    "AO-CUN-CUANHAMA-01",
-    "AO-CUN-OMBADJA-01",
     "AO-BGU-01",
     "AO-HUI-01",
 )
@@ -94,17 +92,6 @@ def compute_empirical_p95(values: list[Decimal]) -> Decimal:
     frac = pos - Decimal(lo)
     val = ordered[lo] + (ordered[hi] - ordered[lo]) * frac
     return quantize_rainfall(val)
-
-
-def eval_product_a_payout_pct(r_mm: Decimal) -> Decimal:
-    """Exact Product A LINEAR SECA curve: T=310.0, E=185.0."""
-    t_val = Decimal("310.0")
-    e_val = Decimal("185.0")
-    if r_mm >= t_val:
-        return Decimal("0")
-    if r_mm <= e_val:
-        return Decimal("100")
-    return ((t_val - r_mm) / (t_val - e_val)) * Decimal("100")
 
 
 def main() -> int:
@@ -304,8 +291,6 @@ def main() -> int:
         print(f"3x3 coastal fallback used: {neighbor_fallback_pixels}")
 
     focus_pixels = [
-        ("AO-CUN-CUANHAMA-01", "Ondjiva (Cuanhama)"),
-        ("AO-CUN-OMBADJA-01", "Ombadja"),
         ("AO-BGU-01", "Benguela"),
         ("AO-HUI-01", "Huíla"),
     ]
@@ -322,44 +307,6 @@ def main() -> int:
             f"{str(seasonal_totals[px_id][s]):>7}" for s in ref_seasons
         )
         print(f"{px_id:<22} | {vals_str}")
-
-    # Product A real calibration diagnostics on Ondjiva (AO-CUN-CUANHAMA-01)
-    if "AO-CUN-CUANHAMA-01" in seasonal_totals:
-        ondjiva_totals = seasonal_totals["AO-CUN-CUANHAMA-01"]
-        trigger_seasons = [
-            (s, r) for s, r in sorted(ondjiva_totals.items()) if r < Decimal("310.0")
-        ]
-        payouts = [eval_product_a_payout_pct(r) for r in ondjiva_totals.values()]
-        pure_rate = (sum(payouts, Decimal("0")) / Decimal(len(payouts))).quantize(
-            Decimal("0.01"), rounding=ROUND_HALF_EVEN
-        )
-        commercial_rate = (pure_rate * Decimal("1.30")).quantize(
-            Decimal("0.01"), rounding=ROUND_HALF_EVEN
-        )
-        mean_44 = quantize_rainfall(
-            sum(ondjiva_totals.values(), Decimal("0")) / Decimal(len(ondjiva_totals))
-        )
-
-        p95_by_dekad: list[str] = []
-        ondjiva_dekads = seasonal_dekads["AO-CUN-CUANHAMA-01"]
-        for d_idx in range(12):
-            if d_idx == 11:
-                p95_by_dekad.append("0.0")
-                continue
-            rem_samples: list[Decimal] = []
-            for s_vals in ondjiva_dekads.values():
-                rem = [v for v in s_vals[d_idx + 1 :] if v is not None]
-                rem_samples.append(sum(rem, Decimal("0")))
-            p95_by_dekad.append(str(compute_empirical_p95(rem_samples)))
-
-        print("\n=== Ondjiva (AO-CUN-CUANHAMA-01) Real CHIRPS v3.0 vs Product A (T=310, E=185) ===")
-        print(f"44-year mean Dec-Mar : {mean_44} mm")
-        print(f"Trigger seasons (<310): {len(trigger_seasons)}/44")
-        for s, r in trigger_seasons:
-            print(f"  - {s}: {r} mm -> payout {eval_product_a_payout_pct(r).quantize(Decimal('0.01'))}%")
-        print(f"Real pureRatePct      : {pure_rate}%")
-        print(f"Real commercialRatePct: {commercial_rate}% (x 1.30 loading)")
-        print(f"Real P95 remaining D1..D12: {p95_by_dekad}")
 
     return 0
 

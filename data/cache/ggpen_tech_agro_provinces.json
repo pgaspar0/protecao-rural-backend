@@ -214,7 +214,7 @@
     {
       "datasetVersion": "tech-agro-v1-2026",
       "observedDate": "2024-02-29",
-      "pixelId": "AO-CUN-CUANHAMA-01",
+      "pixelId": "AO-CUN-01",
       "qualityFlag": "VALID",
       "rawFileRef": "ggpen_tech_agro_provinces_2018_2025.geojson",
       "rawFileSha256": "539b2afd56a58f67b4ded9ee16e3eef00935537f5bd23a0feea6ea2043bdf4c3",
@@ -614,7 +614,6 @@
       "baselineNdvi": "0.38",
       "climateZoneCode": "R6",
       "climateZones": [
-        "R5",
         "R6"
       ],
       "code": "CUN",
@@ -624,14 +623,14 @@
       "lat": "-17.0667",
       "lon": "15.7333",
       "ndviTier": "MODERADAMENTE_SAUDAVEL",
-      "pixelId": "AO-CUN-CUANHAMA-01",
+      "pixelId": "AO-CUN-01",
       "precision": "EXACT",
       "primaryCrops": [
         "Massango",
         "Sorgo",
         "Feijão-frade"
       ],
-      "provenanceNote": "GGPEN Tech-Agro Slide 16 exact 2018-2021 average (Produto A pilot)",
+      "provenanceNote": "GGPEN Tech-Agro Slide 16 exact 2018-2021 average",
       "province": "Cunene",
       "slopePct": "1.5"
     },

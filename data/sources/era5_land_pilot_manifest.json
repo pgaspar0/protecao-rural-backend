@@ -9,13 +9,13 @@
   "ncFile": "data_stream-moda.nc",
   "ncSha256": "f0cc81c8f1d491856e7d06f5e1ca4184c7f6eebb44d174c37875b81f6ec39145",
   "csvFile": "era5_land_pilot_monthly_1981_2025.csv",
-  "csvSha256": "975b986781d3e4afb4404b2aeb76f7226de6bae4e8e90923ce110133cea350be",
+  "csvSha256": "4db4a1af2ab09142170bf7c52786c73fd03fc2b9e4aaffcc138ee99f1e17226a",
   "seasonsRange": "1981/82-2024/25",
   "seasonsCount": 44,
-  "pixelsCount": 4,
+  "pixelsCount": 2,
   "variables": [
     "PRECIP_MM",
     "SOIL_MOISTURE"
   ],
-  "observationsCount": 1408
+  "observationsCount": 704
 }

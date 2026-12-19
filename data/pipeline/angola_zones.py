@@ -410,7 +410,7 @@ ANGOLA_18_PROVINCES: tuple[ProvinceSpec, ...] = (
         drainage_class="MODERATE",
         baseline_ndvi=Decimal("0.58"),
     ),
-    # R5 Southwest (Namibe + Cunene Ombadja)
+    # R5 Southwest (Namibe)
     ProvinceSpec(
         code="NAM",
         name="Namibe",
@@ -435,15 +435,15 @@ ANGOLA_18_PROVINCES: tuple[ProvinceSpec, ...] = (
         code="CUN",
         name="Cunene",
         default_zone_code="R6",
-        climate_zones=("R5", "R6"),
-        capital_or_hub="Ondjiva (Cuanhama) / Xangongo (Ombadja)",
-        pixel_id="AO-CUN-CUANHAMA-01",
+        climate_zones=("R6",),
+        capital_or_hub="Ondjiva",
+        pixel_id="AO-CUN-01",
         lat=Decimal("-17.0667"),
         lon=Decimal("15.7333"),
-        nearest_inamet_station_id="INAMET-ONDJIVA-01",
+        nearest_inamet_station_id="INAMET-CUN-01",
         ggpen_cultivated_area_ha=Decimal("15362.10"),
         ggpen_area_precision="EXACT",
-        ggpen_area_note="GGPEN Tech-Agro Slide 16 exact 2018-2021 average (Produto A pilot)",
+        ggpen_area_note="GGPEN Tech-Agro Slide 16 exact 2018-2021 average",
         primary_crops=("Massango", "Sorgo", "Feijão-frade"),
         normal_dec_mar_rainfall_mm=Decimal("460.0"),
         slope_pct=Decimal("1.5"),
@@ -451,7 +451,7 @@ ANGOLA_18_PROVINCES: tuple[ProvinceSpec, ...] = (
         drainage_class="SEMI_ARID_SANDY_LOAM",
         baseline_ndvi=Decimal("0.38"),
     ),
-    # R6 South Central (Huíla + Cunene Cuanhama)
+    # R6 South Central (Huíla, Cunene)
     ProvinceSpec(
         code="HUI",
         name="Huíla",
@@ -497,39 +497,7 @@ ANGOLA_18_PROVINCES: tuple[ProvinceSpec, ...] = (
 
 PROVINCES = ANGOLA_18_PROVINCES
 
-# 19 Representative Pixels (18 provinces + explicit Cunene dual-municipality split)
-PILOT_PIXELS: tuple[dict[str, object], ...] = (
-    {
-        "pixelId": "AO-CUN-OMBADJA-01",
-        "province": "Cunene",
-        "municipality": "Ombadja",
-        "climateZoneCode": "R5",
-        "hub": "Xangongo / Humbe",
-        "lat": Decimal("-16.7478"),
-        "lon": Decimal("14.9708"),
-        "nearestInametStationId": "FRESAN-OMBADJA-01",
-        "normalDecMarRainfallMm": Decimal("435.0"),
-        "slopePct": Decimal("1.4"),
-        "elevationM": Decimal("1092"),
-        "drainageClass": "SEMI_ARID_ALLUVIAL",
-        "baselineNdvi": Decimal("0.36"),
-    },
-    {
-        "pixelId": "AO-CUN-CUANHAMA-01",
-        "province": "Cunene",
-        "municipality": "Cuanhama",
-        "climateZoneCode": "R6",
-        "hub": "Ondjiva",
-        "lat": Decimal("-17.0667"),
-        "lon": Decimal("15.7333"),
-        "nearestInametStationId": "INAMET-ONDJIVA-01",
-        "normalDecMarRainfallMm": Decimal("460.0"),
-        "slopePct": Decimal("1.5"),
-        "elevationM": Decimal("1108"),
-        "drainageClass": "SEMI_ARID_SANDY_LOAM",
-        "baselineNdvi": Decimal("0.38"),
-    },
-)
+# Um píxel representativo por província (sem pilotos fora do Cuanza Sul).
 
 
 def _normalize_token(value: str) -> str:
@@ -548,21 +516,9 @@ _PROVINCE_BY_NORM: dict[str, ProvinceSpec] = {
     _normalize_token(p.name): p for p in ANGOLA_18_PROVINCES
 }
 
-_MUNICIPALITY_ALIASES: dict[str, str] = {
-    "ondjiva": "cuanhama",
-    "kwanyama": "cuanhama",
-    "xangongo": "ombadja",
-    "humbe": "ombadja",
-}
+_MUNICIPALITY_ALIASES: dict[str, str] = {}
 
-MUNICIPALITY_ZONE_OVERRIDES: dict[tuple[str, str], str] = {
-    ("cunene", "ombadja"): "R5",
-    ("cunene", "curoca"): "R5",
-    ("cunene", "cahama"): "R5",
-    ("cunene", "cuanhama"): "R6",
-    ("cunene", "cuvelai"): "R6",
-    ("cunene", "namacunde"): "R6",
-}
+MUNICIPALITY_ZONE_OVERRIDES: dict[tuple[str, str], str] = {}
 
 GGPEN_PROVINCE_AREAS: dict[str, dict[str, str]] = {
     p.name: {
@@ -600,27 +556,24 @@ def resolve_climate_zone(province: str, municipality: str | None = None) -> Clim
 get_zone_for_location = resolve_climate_zone
 
 
-def get_all_19_pixels() -> list[dict[str, object]]:
+def get_all_pixels() -> list[dict[str, object]]:
     pixels: list[dict[str, object]] = []
     for p in ANGOLA_18_PROVINCES:
-        if p.code == "CUN":
-            pixels.extend(dict(px) for px in PILOT_PIXELS)
-        else:
-            pixels.append(
-                {
-                    "pixelId": p.pixel_id,
-                    "province": p.name,
-                    "municipality": p.capital_or_hub,
-                    "climateZoneCode": p.default_zone_code,
-                    "hub": p.capital_or_hub,
-                    "lat": p.lat,
-                    "lon": p.lon,
-                    "nearestInametStationId": p.nearest_inamet_station_id,
-                    "normalDecMarRainfallMm": p.normal_dec_mar_rainfall_mm,
-                    "slopePct": p.slope_pct,
-                    "elevationM": p.elevation_m,
-                    "drainageClass": p.drainage_class,
-                    "baselineNdvi": p.baseline_ndvi,
-                }
-            )
+        pixels.append(
+            {
+                "pixelId": p.pixel_id,
+                "province": p.name,
+                "municipality": p.capital_or_hub,
+                "climateZoneCode": p.default_zone_code,
+                "hub": p.capital_or_hub,
+                "lat": p.lat,
+                "lon": p.lon,
+                "nearestInametStationId": p.nearest_inamet_station_id,
+                "normalDecMarRainfallMm": p.normal_dec_mar_rainfall_mm,
+                "slopePct": p.slope_pct,
+                "elevationM": p.elevation_m,
+                "drainageClass": p.drainage_class,
+                "baselineNdvi": p.baseline_ndvi,
+            }
+        )
     return pixels

@@ -26,8 +26,6 @@ RAW_ERA5_DIR = DATA_DIR / "raw" / "era5"
 DEFAULT_ZIP = RAW_ERA5_DIR / "67106e3d419719a69d285ceba5aa6fb9.zip"
 
 PILOT_PIXELS: tuple[tuple[str, str, str], ...] = (
-    ("AO-CUN-CUANHAMA-01", "-17.0667", "15.7333"),
-    ("AO-CUN-OMBADJA-01", "-16.7478", "14.9708"),
     ("AO-BGU-01", "-12.5763", "13.4055"),
     ("AO-HUI-01", "-14.7400", "15.0300"),
 )

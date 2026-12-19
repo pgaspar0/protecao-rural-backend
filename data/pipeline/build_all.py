@@ -30,7 +30,7 @@ if str(PIPELINE_DIR) not in sys.path:
 from angola_zones import (  # noqa: E402
     ANGOLA_18_PROVINCES,
     INAMET_ZONES,
-    get_all_19_pixels,
+    get_all_pixels,
     get_province_spec,
 )
 from connectors.base import quantize_kz, quantize_rainfall, sha256_text, to_decimal  # noqa: E402
@@ -47,9 +47,10 @@ GENERATED_AT_UTC = "2026-12-17T07:00:00Z"
 
 SEASONS_44: tuple[str, ...] = tuple(f"{y}/{(y + 1) % 100:02d}" for y in range(1981, 2025))
 
-PILOT_PIXEL_IDS: frozenset[str] = frozenset(
-    {"AO-CUN-CUANHAMA-01", "AO-CUN-OMBADJA-01", "AO-BGU-01", "AO-HUI-01"}
-)
+PILOT_PIXEL_IDS: frozenset[str] = frozenset({"AO-BGU-01", "AO-HUI-01"})
+
+# Cache do Cuanza Sul, gerada por build_cuanza_sul.py a partir das séries INAMET.
+CUANZA_SUL_CACHE = "cuanza_sul_inamet_1991_2025.json"
 
 
 def _write_json(path: Path, payload: Any) -> bytes:
@@ -70,30 +71,6 @@ def _season_from_iso_date(obs_date: str) -> str:
     mo = int(parts[1])
     sy = yr if mo == 12 else yr - 1
     return f"{sy}/{(sy + 1) % 100:02d}"
-
-
-def _dekad_calendar_for_season(season: str) -> list[tuple[str, str, str]]:
-    start_year = _season_start_year(season)
-    months = [(start_year, 12), (start_year + 1, 1), (start_year + 1, 2), (start_year + 1, 3)]
-    dekads: list[tuple[str, str, str]] = []
-    for yr, mo in months:
-        last_day = calendar.monthrange(yr, mo)[1]
-        dekads.append((f"{yr:04d}-{mo:02d}-D1", f"{yr:04d}-{mo:02d}-01", f"{yr:04d}-{mo:02d}-10"))
-        dekads.append((f"{yr:04d}-{mo:02d}-D2", f"{yr:04d}-{mo:02d}-11", f"{yr:04d}-{mo:02d}-20"))
-        dekads.append((f"{yr:04d}-{mo:02d}-D3", f"{yr:04d}-{mo:02d}-21", f"{yr:04d}-{mo:02d}-{last_day:02d}"))
-    return dekads
-
-
-def _eval_product_a_payout_pct(rainfall_mm: Decimal) -> Decimal:
-    t_mm = Decimal("310.0")
-    e_mm = Decimal("185.0")
-    if rainfall_mm >= t_mm:
-        return Decimal("0.00")
-    if rainfall_mm <= e_mm:
-        return Decimal("100.00")
-    return ((t_mm - rainfall_mm) / (t_mm - e_mm) * Decimal("100")).quantize(
-        Decimal("0.01"), rounding=ROUND_HALF_EVEN
-    )
 
 
 def _eval_product_b_excess_escaloes(rainfall_mm: Decimal) -> tuple[Decimal, str]:
@@ -297,253 +274,6 @@ def _build_pixel_indicators(
     return chirps_totals, era5_raw, era5_qm, spi_series, soil_z_series, cdd_series
 
 
-def _build_cunene_highres(
-    chirps_real: dict[str, dict[str, list[Decimal]]],
-    era5_precip_real: dict[str, dict[str, Decimal]],
-    era5_soil_real: dict[str, dict[str, Decimal]],
-    chirps_ref: str,
-    chirps_sha: str,
-    era5_ref: str,
-    era5_sha: str,
-) -> dict[str, Any]:
-    chirps = CHIRPSConnector()
-    era5 = ERA5LandConnector()
-
-    cua_id = "AO-CUN-CUANHAMA-01"
-    omb_id = "AO-CUN-OMBADJA-01"
-
-    cua_totals, cua_era5_raw, cua_era5_qm, cua_spi, cua_soil_z, cua_cdd = _build_pixel_indicators(
-        cua_id, chirps_real[cua_id], era5_precip_real[cua_id], era5_soil_real[cua_id], Decimal("1.5")
-    )
-    omb_totals, omb_era5_raw, omb_era5_qm, omb_spi, omb_soil_z, omb_cdd = _build_pixel_indicators(
-        omb_id, chirps_real[omb_id], era5_precip_real[omb_id], era5_soil_real[omb_id], Decimal("1.4")
-    )
-
-    # Calibrate RN-36 delta on real Ondjiva series to keep conflict rate <= 10%
-    candidate_deltas = [
-        Decimal("25.0"),
-        Decimal("40.0"),
-        Decimal("50.0"),
-        Decimal("60.0"),
-        Decimal("75.0"),
-        Decimal("80.0"),
-        Decimal("90.0"),
-        Decimal("100.0"),
-    ]
-    calibrated_delta = Decimal("75.0")
-    for cand in candidate_deltas:
-        cnt = sum(
-            1
-            for r_val, qm_val in zip(cua_totals, cua_era5_qm)
-            if era5.detect_conflict(r_val, qm_val, Decimal("310.0"), cand, "SECA")
-        )
-        if Decimal(cnt) / Decimal("44") <= Decimal("0.10"):
-            calibrated_delta = cand
-            break
-
-    cuanhama_seasons: list[dict[str, Any]] = []
-    ombadja_seasons: list[dict[str, Any]] = []
-    q_counts = {"Q1": 0, "Q2": 0, "Q3": 0, "Q4": 0}
-    conflict_count = 0
-    so_tp = 0
-    so_fp = 0
-    so_fn = 0
-
-    for idx, season in enumerate(SEASONS_44):
-        r_mm = cua_totals[idx]
-        e_raw = cua_era5_raw[idx]
-        e_qm = cua_era5_qm[idx]
-        spi3 = cua_spi[idx]
-        soil_anom = cua_soil_z[idx]
-        cdd = cua_cdd[idx]
-        deks = chirps_real[cua_id][season]
-        p30 = quantize_rainfall(min(deks[j] + deks[j + 1] + deks[j + 2] for j in range(10)))
-
-        payout_pct = _eval_product_a_payout_pct(r_mm)
-        is_conflict = era5.detect_conflict(r_mm, e_qm, Decimal("310.0"), calibrated_delta, "SECA")
-        if is_conflict:
-            conflict_count += 1
-
-        # Vegetation proxy derived deterministically from real soil moisture + SPI anomalies
-        ndvi_raw = Decimal("0.45") + soil_anom * Decimal("0.10") + spi3 * Decimal("0.08")
-        ndvi = max(Decimal("0.18"), min(Decimal("0.72"), ndvi_raw)).quantize(
-            Decimal("0.01"), rounding=ROUND_HALF_EVEN
-        )
-
-        # 4 Quadrants: CHIRPS trigger vs independent ERA5 stress (soil z <= -1.0 or ERA5 QM < 310)
-        chirps_triggers = r_mm < Decimal("310.0")
-        indep_stress = (soil_anom <= Decimal("-1.0")) or (e_qm < Decimal("310.0"))
-        if chirps_triggers and indep_stress:
-            quadrant = "Q1"
-        elif chirps_triggers and not indep_stress:
-            quadrant = "Q2"
-        elif (not chirps_triggers) and indep_stress:
-            quadrant = "Q3"
-        else:
-            quadrant = "Q4"
-        q_counts[quadrant] += 1
-
-        # Second opinion 6-indicator count (RN-85, k >= 3 of 6)
-        stress_count = sum(
-            [
-                ndvi <= Decimal("0.33"),
-                spi3 <= Decimal("-1.0"),
-                cdd >= 15,
-                p30 < Decimal("42.0"),
-                soil_anom <= Decimal("-1.0"),
-                False,  # Ondjiva slope 1.5% < 4.0%
-            ]
-        )
-        flagged_so = stress_count >= 3
-        if flagged_so and indep_stress:
-            so_tp += 1
-        elif flagged_so and not indep_stress:
-            so_fp += 1
-        elif (not flagged_so) and indep_stress:
-            so_fn += 1
-
-        cuanhama_seasons.append(
-            {
-                "season": season,
-                "decisionSourceCode": "CHIRPS_V3_FINAL",
-                "fallbackSourceCode": "ERA5_LAND",
-                "decisionRainfallMm": str(r_mm),
-                "era5RawRainfallMm": str(e_raw),
-                "era5QmRainfallMm": str(e_qm),
-                "conflictDetected": is_conflict,
-                "payoutPct": str(payout_pct),
-                "indemnityKz100k": str(quantize_kz(Decimal("100000") * payout_pct / Decimal("100"))),
-                "ndvi": str(ndvi),
-                "ndviTier": classify_ndvi_tier(ndvi),
-                "spi3": str(spi3),
-                "cdd": cdd,
-                "p30Mm": str(p30),
-                "soilMoistureAnomaly": str(soil_anom),
-                "secondOpinionStressCount": stress_count,
-                "quadrant": quadrant,
-                "rawFileRef": chirps_ref,
-                "rawFileSha256": chirps_sha,
-                "era5FileRef": era5_ref,
-                "era5FileSha256": era5_sha,
-            }
-        )
-
-        # Real Ombadja (AO-CUN-OMBADJA-01, R5)
-        omb_r = omb_totals[idx]
-        omb_pct = _eval_product_a_payout_pct(omb_r)
-        omb_ndvi_raw = Decimal("0.45") + omb_soil_z[idx] * Decimal("0.10") + omb_spi[idx] * Decimal("0.08")
-        omb_ndvi = max(Decimal("0.18"), min(Decimal("0.72"), omb_ndvi_raw)).quantize(
-            Decimal("0.01"), rounding=ROUND_HALF_EVEN
-        )
-        ombadja_seasons.append(
-            {
-                "season": season,
-                "decisionSourceCode": "CHIRPS_V3_FINAL",
-                "fallbackSourceCode": "ERA5_LAND",
-                "decisionRainfallMm": str(omb_r),
-                "era5RawRainfallMm": str(omb_era5_raw[idx]),
-                "era5QmRainfallMm": str(omb_era5_qm[idx]),
-                "conflictDetected": era5.detect_conflict(
-                    omb_r, omb_era5_qm[idx], Decimal("310.0"), calibrated_delta, "SECA"
-                ),
-                "payoutPct": str(omb_pct),
-                "indemnityKz100k": str(quantize_kz(Decimal("100000") * omb_pct / Decimal("100"))),
-                "ndvi": str(omb_ndvi),
-                "ndviTier": classify_ndvi_tier(omb_ndvi),
-                "soilMoistureAnomaly": str(omb_soil_z[idx]),
-                "rawFileRef": chirps_ref,
-                "rawFileSha256": chirps_sha,
-                "era5FileRef": era5_ref,
-                "era5FileSha256": era5_sha,
-            }
-        )
-
-    payouts_list = [Decimal(s["payoutPct"]) for s in cuanhama_seasons]
-    trigger_count = sum(1 for p in payouts_list if p > Decimal("0"))
-    pure_sum = sum(payouts_list, Decimal("0"))
-    pure_rate = (pure_sum / Decimal("44")).quantize(Decimal("0.01"), rounding=ROUND_HALF_EVEN)
-    commercial_rate = (pure_rate * Decimal("1.30")).quantize(Decimal("0.01"), rounding=ROUND_HALF_EVEN)
-    p95_remaining = _compute_p95_remaining_series(chirps_real[cua_id])
-    bootstrap_ci = _compute_bootstrap_95_ci(payouts_list)
-
-    assert Decimal(conflict_count) / Decimal("44") <= Decimal("0.10")
-
-    # Real canonical observations for key replay seasons (CHIRPS_V3_FINAL + ERA5_LAND)
-    canonical_observations = []
-    for s_key in ("2010/11", "2012/13", "2018/19", "2023/24"):
-        canonical_observations.extend(
-            o.to_dict() for o in chirps.generate_calibrated_records(pixel_id=cua_id, season=s_key)
-        )
-        canonical_observations.extend(
-            o.to_dict() for o in era5.generate_calibrated_records(pixel_id=cua_id, season=s_key)
-        )
-
-    so_prec = (Decimal(so_tp) / Decimal(so_tp + so_fp)).quantize(Decimal("0.01"), rounding=ROUND_HALF_EVEN) if (so_tp + so_fp) > 0 else Decimal("0.00")
-    so_rec = (Decimal(so_tp) / Decimal(so_tp + so_fn)).quantize(Decimal("0.01"), rounding=ROUND_HALF_EVEN) if (so_tp + so_fn) > 0 else Decimal("0.00")
-
-    payload = {
-        "schemaVersion": "1.0",
-        "generatedAtUtc": GENERATED_AT_UTC,
-        "province": "Cunene",
-        "window": {"startMonthDay": "12-01", "endMonthDay": "03-31"},
-        "productACalibration": {
-            "triggerTMm": "310.0",
-            "exitEMm": "185.0",
-            "curveMode": "LINEAR",
-            "direction": "SECA",
-            "triggerCount": trigger_count,
-            "totalSeasons": 44,
-            "triggerFrequencyPct": str((Decimal(trigger_count) / Decimal("44") * Decimal("100")).quantize(Decimal("0.01"), rounding=ROUND_HALF_EVEN)),
-            "pureRatePct": str(pure_rate),
-            "commercialRatePct": str(commercial_rate),
-            "conflictToleranceDeltaMm": str(calibrated_delta),
-            "conflictCount": conflict_count,
-            "conflictRatePct": str((Decimal(conflict_count) / Decimal("44") * Decimal("100")).quantize(Decimal("0.01"), rounding=ROUND_HALF_EVEN)),
-            "quadrants": q_counts,
-            "p95RemainingByDekad": [str(x) for x in p95_remaining],
-            "bootstrap95Ci": bootstrap_ci,
-            "secondOpinionEval": {
-                "truePositives": so_tp,
-                "falsePositivesFlagged": so_fp,
-                "falseNegativesMissed": so_fn,
-                "precision": str(so_prec),
-                "recall": str(so_rec),
-            },
-        },
-        "dataSourcesProvenance": {
-            "chirpsV3Csv": chirps_ref,
-            "chirpsV3CsvSha256": chirps_sha,
-            "era5LandCsv": era5_ref,
-            "era5LandCsvSha256": era5_sha,
-            "inametNote": (
-                "Validação regional INAMET/CHIRPS calculada localmente na zona R6 (Huíla); "
-                "séries diárias brutas do INAMET omitidas desta cache pública."
-            ),
-        },
-        "pixels": {
-            cua_id: {
-                "municipality": "Cuanhama",
-                "climateZoneCode": "R6",
-                "lat": "-17.0667",
-                "lon": "15.7333",
-                "p95RemainingByDekad": [str(x) for x in p95_remaining],
-                "seasons": cuanhama_seasons,
-            },
-            omb_id: {
-                "municipality": "Ombadja",
-                "climateZoneCode": "R5",
-                "lat": "-16.7478",
-                "lon": "14.9708",
-                "p95RemainingByDekad": [str(x) for x in _compute_p95_remaining_series(chirps_real[omb_id])],
-                "seasons": ombadja_seasons,
-            },
-        },
-        "observations": canonical_observations,
-    }
-    assert_no_public_inamet_exposure(payload, context_is_public=True)
-    return payload
-
-
 def _build_huila_benguela_highres(
     chirps_real: dict[str, dict[str, list[Decimal]]],
     era5_precip_real: dict[str, dict[str, Decimal]],
@@ -659,30 +389,30 @@ def _build_huila_benguela_highres(
 
 
 def _build_angola_18provinces(
-    cunene_hr: dict[str, Any],
     huila_bgu_hr: dict[str, Any],
     chirps_real: dict[str, dict[str, list[Decimal]]],
     chirps_ref: str,
     chirps_sha: str,
 ) -> dict[str, Any]:
     shared_highres_seasons: dict[str, list[dict[str, Any]]] = {
-        "AO-CUN-CUANHAMA-01": cunene_hr["pixels"]["AO-CUN-CUANHAMA-01"]["seasons"],
-        "AO-CUN-OMBADJA-01": cunene_hr["pixels"]["AO-CUN-OMBADJA-01"]["seasons"],
         "AO-BGU-01": huila_bgu_hr["pixels"]["AO-BGU-01"]["seasons"],
         "AO-HUI-01": huila_bgu_hr["pixels"]["AO-HUI-01"]["seasons"],
     }
     shared_p95: dict[str, list[str]] = {
-        "AO-CUN-CUANHAMA-01": cunene_hr["pixels"]["AO-CUN-CUANHAMA-01"]["p95RemainingByDekad"],
-        "AO-CUN-OMBADJA-01": cunene_hr["pixels"]["AO-CUN-OMBADJA-01"]["p95RemainingByDekad"],
         "AO-BGU-01": huila_bgu_hr["pixels"]["AO-BGU-01"]["p95RemainingByDekad"],
         "AO-HUI-01": huila_bgu_hr["pixels"]["AO-HUI-01"]["p95RemainingByDekad"],
     }
-    ondjiva_p95 = [Decimal(x) for x in shared_p95["AO-CUN-CUANHAMA-01"]]
+    # Píxeis sem série real: P95 restante escalado a partir do P95 real da Huíla (Dez–Mar).
+    reference_p95 = [Decimal(x) for x in shared_p95["AO-HUI-01"]]
+    reference_normal = quantize_rainfall(
+        sum((Decimal(s["decisionRainfallMm"]) for s in shared_highres_seasons["AO-HUI-01"]), Decimal("0"))
+        / Decimal(len(shared_highres_seasons["AO-HUI-01"]))
+    )
 
     pixels_out: list[dict[str, Any]] = []
     chirps = CHIRPSConnector()
 
-    for px_idx, px in enumerate(get_all_19_pixels()):
+    for px_idx, px in enumerate(get_all_pixels()):
         px_id = str(px["pixelId"])
         normal = to_decimal(px["normalDecMarRainfallMm"])  # type: ignore[arg-type]
         zone = INAMET_ZONES[str(px["climateZoneCode"])]
@@ -710,8 +440,8 @@ def _build_angola_18provinces(
             provenance = "CLIMATOLOGY_SYNTHETIC_PENDING_FULL_FETCH"
             px_ref = f"chirps-v3.0.1981-2025.{px_id}.cog"
             px_sha = sha256_text(f"CHIRPS_V3_FINAL:v3.0-2026:{px_ref}")
-            scale_vs_ondjiva = normal / Decimal("440.2")
-            p95_rem = [str(quantize_rainfall(val * scale_vs_ondjiva)) for val in ondjiva_p95]
+            scale_vs_reference = normal / reference_normal
+            p95_rem = [str(quantize_rainfall(val * scale_vs_reference)) for val in reference_p95]
             seasons_series = []
             for s_idx, season in enumerate(SEASONS_44):
                 factor_hundredths = Decimal(62 + ((s_idx * 17 + px_idx * 13) % 76)) / Decimal("100")
@@ -819,94 +549,23 @@ def _build_ggpen_tech_agro_provinces() -> dict[str, Any]:
     }
 
 
-def _build_replay_csvs(
-    chirps_real: dict[str, dict[str, list[Decimal]]],
-    cunene_hr: dict[str, Any],
-) -> None:
-    REPLAY_DIR.mkdir(parents=True, exist_ok=True)
-    headers = [
-        "season",
-        "dekad_key",
-        "dekad_start",
-        "dekad_end",
-        "rainfall_mm",
-        "accumulated_mm",
-        "p95_remaining_mm",
-        "ndvi",
-        "spi_3",
-        "cdd",
-    ]
-    cua_id = "AO-CUN-CUANHAMA-01"
-    p95_series = [Decimal(x) for x in cunene_hr["productACalibration"]["p95RemainingByDekad"]]
-    seasons_meta = {s["season"]: s for s in cunene_hr["pixels"][cua_id]["seasons"]}
-
-    replay_files = {
-        "2010/11": "2010_11.csv",
-        "2012/13": "2012_13.csv",
-        "2018/19": "2018_19.csv",
-        "2023/24": "2023_24.csv",
-    }
-
-    for season, fname in replay_files.items():
-        dekad_dates = _dekad_calendar_for_season(season)
-        deks = chirps_real[cua_id][season]
-        s_meta = seasons_meta[season]
-        target_ndvi = Decimal(s_meta["ndvi"])
-        target_spi = Decimal(s_meta["spi3"])
-        assert len(dekad_dates) == 12 and len(deks) == 12
-
-        out_path = REPLAY_DIR / fname
-        running_raw = Decimal("0")
-        dry_streak = 0
-        rows: list[list[str]] = []
-        for idx, (d_key, d_start, d_end) in enumerate(dekad_dates):
-            rain = deks[idx]
-            running_raw = running_raw + rain
-            accum = quantize_rainfall(running_raw)
-            p95 = p95_series[idx]
-
-            progress = Decimal(idx + 1) / Decimal("12")
-            ndvi_step = (Decimal("0.38") + (target_ndvi - Decimal("0.38")) * progress).quantize(
-                Decimal("0.01"), rounding=ROUND_HALF_EVEN
-            )
-            spi_step = (target_spi * progress).quantize(Decimal("0.01"), rounding=ROUND_HALF_EVEN)
-            if rain < Decimal("10.0"):
-                dry_streak += 1
-            else:
-                dry_streak = 0
-            cdd_step = dry_streak * 10
-
-            rows.append(
-                [
-                    season,
-                    d_key,
-                    d_start,
-                    d_end,
-                    str(rain),
-                    str(accum),
-                    str(p95),
-                    str(ndvi_step),
-                    str(spi_step),
-                    str(cdd_step),
-                ]
-            )
-
-        with out_path.open("w", encoding="utf-8", newline="") as fh:
-            writer = csv.writer(fh)
-            writer.writerow(headers)
-            writer.writerows(rows)
+def _load_cuanza_sul_cache() -> dict[str, Any]:
+    path = CACHE_DIR / CUANZA_SUL_CACHE
+    if not path.exists():
+        raise FileNotFoundError(
+            f"Falta {path}. Corra primeiro: python -I data/pipeline/build_cuanza_sul.py <Cuanza-Sul> <Culturas_agricolas>"
+        )
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def _build_ml_artifacts(
-    cunene_hr: dict[str, Any],
+    cuanza_sul: dict[str, Any],
     huila_bgu_hr: dict[str, Any],
 ) -> None:
-    cal_a = cunene_hr["productACalibration"]
     cal_b = huila_bgu_hr["productBCalibration"]["huilaExcessEscaloes"]
-    so_eval = cal_a["secondOpinionEval"]
 
     second_opinion = {
-        "modelVersion": "second-opinion-v1.1-real",
+        "modelVersion": "second-opinion-v2.0-cuanza-sul",
         "generatedAtUtc": GENERATED_AT_UTC,
         "ruleCode": "RN-85",
         "exceptionReason": "SEGUNDA_OPINIAO",
@@ -921,97 +580,81 @@ def _build_ml_artifacts(
             "description": "Opens SEGUNDA_OPINIAO ExceptionCase when >= 3 of 6 complementary indicators are in stress.",
         },
         "indicators": [
-            {
-                "id": "GGPEN_NDVI",
-                "name": "GGPEN Tech-Agro NDVI",
-                "operator": "<=",
-                "threshold": "0.33",
-                "unit": "index",
-                "source": "GGPEN_TECH_AGRO",
-            },
-            {
-                "id": "SPI_3",
-                "name": "Standardized Precipitation Index (3-month, WMO-No. 1090)",
-                "operator": "<=",
-                "threshold": "-1.0",
-                "unit": "z-score",
-                "source": "CHIRPS_V3_FINAL",
-            },
-            {
-                "id": "CDD",
-                "name": "Consecutive Dry Days (ETCCDI #23)",
-                "operator": ">=",
-                "threshold": "15",
-                "unit": "days",
-                "source": "CHIRPS_V3_FINAL",
-            },
-            {
-                "id": "P30",
-                "name": "30-Day Cumulative Rainfall vs Historical P20",
-                "operator": "<",
-                "threshold": "42.0",
-                "unit": "mm",
-                "source": "CHIRPS_V3_FINAL",
-            },
-            {
-                "id": "ERA5_SOIL_MOISTURE_ANOMALY",
-                "name": "ERA5-Land Root-Zone Soil Moisture Anomaly",
-                "operator": "<=",
-                "threshold": "-1.0",
-                "unit": "z-score",
-                "source": "ERA5_LAND",
-            },
-            {
-                "id": "RELIEF_RUNOFF_RISK",
-                "name": "SRTM Slope Surface Runoff Risk",
-                "operator": ">=",
-                "threshold": "4.0",
-                "unit": "pct",
-                "source": "SRTM_DEM",
-            },
+            {"id": "GGPEN_NDVI", "name": "GGPEN Tech-Agro NDVI", "operator": "<=", "threshold": "0.33",
+             "unit": "index", "source": "GGPEN_TECH_AGRO"},
+            {"id": "SPI_3", "name": "Standardized Precipitation Index (3-month, WMO-No. 1090)", "operator": "<=",
+             "threshold": "-1.0", "unit": "z-score", "source": "FONTE_COMBINADA_NACIONAL"},
+            {"id": "CDD", "name": "Consecutive Dry Days (ETCCDI #23)", "operator": ">=", "threshold": "15",
+             "unit": "days", "source": "FONTE_COMBINADA_NACIONAL"},
+            {"id": "P30", "name": "30-Day Cumulative Rainfall vs Historical P20", "operator": "<", "threshold": "42.0",
+             "unit": "mm", "source": "FONTE_COMBINADA_NACIONAL"},
+            {"id": "ERA5_SOIL_MOISTURE_ANOMALY", "name": "ERA5-Land Root-Zone Soil Moisture Anomaly", "operator": "<=",
+             "threshold": "-1.0", "unit": "z-score", "source": "ERA5_LAND"},
+            {"id": "RELIEF_RUNOFF_RISK", "name": "SRTM Slope Surface Runoff Risk", "operator": ">=", "threshold": "4.0",
+             "unit": "pct", "source": "SRTM_DEM"},
         ],
+        # A validação "deixa uma época de fora" precisa do NDVI do GGPEN e do ERA5 para o Cuanza Sul.
         "leaveOneSeasonOutValidation": {
-            "seasonsEvaluated": 44,
-            "truePositives": so_eval["truePositives"],
-            "falsePositivesFlagged": so_eval["falsePositivesFlagged"],
-            "falseNegativesMissed": so_eval["falseNegativesMissed"],
-            "precision": so_eval["precision"],
-            "recall": so_eval["recall"],
+            "status": "PENDENTE",
+            "note": "Por recalibrar no Cuanza Sul quando houver NDVI do GGPEN e ERA5-Land para as estações.",
         },
     }
     _write_json(ML_DIR / "second_opinion.json", second_opinion)
 
+    demo = cuanza_sul["demo"]
+    pixel = cuanza_sul["pixels"][demo["pixelId"]]
+    win = pixel["windows"][demo["windowId"]]
+    cal = win["calibration"]
+    normal = Decimal(win["normalMm"])
+    valid = [s for s in win["seasons"] if s["valid"]]
+    payouts = []
+    for s in valid:
+        idx = Decimal(s["rainfallMm"]) / normal * Decimal("100")
+        payouts.append(
+            Decimal("100") if idx < 45 else Decimal("50") if idx < 60 else Decimal("25") if idx < 75 else Decimal("0")
+        )
+
     params_pilot = {
-        "schemaVersion": "1.1",
+        "schemaVersion": "2.0",
         "generatedAtUtc": GENERATED_AT_UTC,
-        "dataSourcesProvenance": cunene_hr["dataSourcesProvenance"],
+        "dataSourcesProvenance": cuanza_sul["dataSourcesProvenance"],
         "productA": {
-            "productCode": "PROD_A_CUNENE",
-            "province": "Cunene",
-            "municipalities": ["Ombadja", "Cuanhama"],
-            "climateZones": ["R5", "R6"],
-            "crop": "Massango",
-            "window": {"startMonthDay": "12-01", "endMonthDay": "03-31"},
-            "triggerTMm": cal_a["triggerTMm"],
-            "exitEMm": cal_a["exitEMm"],
-            "curveMode": cal_a["curveMode"],
-            "direction": cal_a["direction"],
-            "totalSeasons": cal_a["totalSeasons"],
-            "triggerCount": cal_a["triggerCount"],
-            "triggerFrequencyPct": cal_a["triggerFrequencyPct"],
-            "pureRatePct": cal_a["pureRatePct"],
-            "loadingPct": "30.0",
-            "commercialRatePct": cal_a["commercialRatePct"],
+            "productCode": demo["productCode"],
+            "province": "Cuanza Sul",
+            "pixelId": demo["pixelId"],
+            "stationName": pixel["stationName"],
+            "municipalities": sorted({p["municipality"] for p in cuanza_sul["pixels"].values()}),
+            "climateZones": ["R3"],
+            "crop": win["crop"],
+            "window": {"startMonthDay": win["startMonthDay"], "endMonthDay": win["endMonthDay"]},
+            "normalMm": win["normalMm"],
+            "limitsPctOfNormal": ["75", "60", "45"],
+            "triggerTMm": win["limitsMm"]["75"],
+            "exitEMm": win["limitsMm"]["45"],
+            "curveMode": "ESCALOES",
+            "direction": "SECA",
+            "totalSeasons": win["validSeasons"],
+            "triggerCount": cal["activations"],
+            "triggerFrequencyPct": str(
+                (Decimal(cal["activations"]) * Decimal("100") / Decimal(win["validSeasons"])).quantize(
+                    Decimal("0.01"), rounding=ROUND_HALF_EVEN
+                )
+            ),
+            "pureRatePct": cal["expectedLossPct"],
+            "sigmaPct": cal["sigmaPct"],
+            "lambda": cal["lambda"],
+            "loadingPct": "25.0",
+            "commercialRatePct": cal["commercialRatePct"],
             "defaultSubsidyPct": "60.0",
-            "conflictToleranceDeltaMm": cal_a["conflictToleranceDeltaMm"],
-            "conflictCount": cal_a["conflictCount"],
-            "conflictRatePct": cal_a["conflictRatePct"],
-            "uncertaintyBandPct": "10.0",
-            "uncertaintyBandMinMm": "279.0",
-            "uncertaintyBandMaxMm": "341.0",
-            "p95RemainingByDekad": cal_a["p95RemainingByDekad"],
-            "quadrants": cal_a["quadrants"],
-            "bootstrap95Ci": cal_a["bootstrap95Ci"],
+            # A.6 / A.7: conflito entre fontes em pontos percentuais de I (não em mm).
+            "conflictToleranceIndexPp": "10",
+            "conflictToleranceDeltaMm": str(quantize_rainfall(normal * Decimal("0.10"))),
+            "conflictCount": None,
+            "conflictRatePct": None,
+            "p95RemainingByDekad": win["p95RemainingByDekad"],
+            "quadrants": None,
+            "quadrantsNote": "Pendente: falta a fonte de confirmação (ERA5-Land) para as estações do Cuanza Sul.",
+            "bootstrap95Ci": _compute_bootstrap_95_ci(payouts),
         },
         "productB": {
             "productCode": "PROD_B_EXCESSO",
@@ -1043,21 +686,12 @@ def _build_ml_artifacts(
 
 def build_all() -> dict[str, Any]:
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    REPLAY_DIR.mkdir(parents=True, exist_ok=True)
     ML_DIR.mkdir(parents=True, exist_ok=True)
 
     chirps_real, chirps_ref, chirps_sha = _load_real_chirps_pilot()
     era5_precip_real, era5_soil_real, era5_ref, era5_sha = _load_real_era5_pilot()
+    cuanza_sul = _load_cuanza_sul_cache()
 
-    cunene_hr = _build_cunene_highres(
-        chirps_real=chirps_real,
-        era5_precip_real=era5_precip_real,
-        era5_soil_real=era5_soil_real,
-        chirps_ref=chirps_ref,
-        chirps_sha=chirps_sha,
-        era5_ref=era5_ref,
-        era5_sha=era5_sha,
-    )
     huila_bgu_hr = _build_huila_benguela_highres(
         chirps_real=chirps_real,
         era5_precip_real=era5_precip_real,
@@ -1068,7 +702,6 @@ def build_all() -> dict[str, Any]:
         era5_sha=era5_sha,
     )
     angola_18 = _build_angola_18provinces(
-        cunene_hr=cunene_hr,
         huila_bgu_hr=huila_bgu_hr,
         chirps_real=chirps_real,
         chirps_ref=chirps_ref,
@@ -1085,18 +718,6 @@ def build_all() -> dict[str, Any]:
             "rawFileName": chirps_ref,
             "license": "CC BY 4.0 / Domínio Público UCSB CHC + Copernicus CDS",
             "recordCount": len(angola_18["pixels"]) * len(SEASONS_44),
-        },
-        {
-            "file": "cunene_highres_1981_2025.json",
-            "payload": cunene_hr,
-            "sourceCode": "CHIRPS_V3_FINAL",
-            "datasetVersion": "v3.0-2026+era5-cds-2026.1",
-            "rawFileName": chirps_ref,
-            "license": (
-                "CHIRPS v3 (CC BY 4.0) + ERA5-Land (Copernicus CDS) — validação agregada "
-                "INAMET sob licença exclusiva Hackathon NOSSA/ITEL"
-            ),
-            "recordCount": 2 * len(SEASONS_44) + len(cunene_hr["observations"]),
         },
         {
             "file": "huila_benguela_highres_1981_2025.json",
@@ -1135,6 +756,21 @@ def build_all() -> dict[str, Any]:
             }
         )
 
+    # A cache do Cuanza Sul é escrita por build_cuanza_sul.py: aqui só se volta a registar o SHA-256.
+    cuanza_path = CACHE_DIR / CUANZA_SUL_CACHE
+    manifest_artifacts.append(
+        {
+            "sourceCode": "FONTE_COMBINADA_NACIONAL",
+            "datasetVersion": "inamet-cuanza-sul-v1",
+            "file": CUANZA_SUL_CACHE,
+            "rawFileName": ",".join(sorted(p["stationFile"] for p in cuanza_sul["pixels"].values())),
+            "rawFileSha256": hashlib.sha256(cuanza_path.read_bytes()).hexdigest(),
+            "license": "INAMET (uso exclusivo Hackathon NOSSA/ITEL) — só agregados por época e década",
+            "recordCount": sum(len(w["seasons"]) for p in cuanza_sul["pixels"].values() for w in p["windows"].values()),
+        }
+    )
+    manifest_artifacts.sort(key=lambda a: a["file"])
+
     manifest = {
         "manifestVersion": "1.0",
         "generatedAtUtc": GENERATED_AT_UTC,
@@ -1142,11 +778,10 @@ def build_all() -> dict[str, Any]:
     }
     _write_json(CACHE_DIR / "manifest.json", manifest)
 
-    _build_replay_csvs(chirps_real=chirps_real, cunene_hr=cunene_hr)
-    _build_ml_artifacts(cunene_hr=cunene_hr, huila_bgu_hr=huila_bgu_hr)
+    _build_ml_artifacts(cuanza_sul=cuanza_sul, huila_bgu_hr=huila_bgu_hr)
     return manifest
 
 
 if __name__ == "__main__":
     result = build_all()
-    print(f"Built {len(result['artifacts'])} cache artifacts, 4 replay CSVs, and 2 ML artifacts from REAL CHIRPS v3.0 + ERA5-Land data.")
+    print(f"Built {len(result['artifacts'])} cache artifacts and 2 ML artifacts (Cuanza Sul INAMET + CHIRPS v3.0/ERA5-Land Huíla/Benguela).")

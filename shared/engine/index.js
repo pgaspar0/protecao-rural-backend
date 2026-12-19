@@ -14,7 +14,7 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
     for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports, p)) __createBinding(exports, m, p);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.verifyVerificationReceipt = exports.createVerificationReceipt = exports.canonicalJson = exports.buildExplanation = exports.assertPlainLanguage = exports.FORBIDDEN_CLIENT_TERMS = exports.isSatelliteSeries = exports.calculatePremium = exports.evaluateEarlyAdvance = exports.evaluateWindow = exports.evaluateTraditionalIndemnity = exports.evaluateCurveAtRainfall = exports.parseStrictDecimal = void 0;
+exports.verifyVerificationReceipt = exports.createVerificationReceipt = exports.canonicalJson = exports.buildExplanation = exports.assertPlainLanguage = exports.FORBIDDEN_CLIENT_TERMS = exports.resolveWindowForNormal = exports.resolveConfigForNormals = exports.isUnresolvedPctWindow = exports.indexPctOfNormal = exports.ANNEX_A5_EXCESS_TIERS = exports.ANNEX_A5_DROUGHT_TIERS = exports.isSatelliteSeries = exports.calculatePremium = exports.evaluateEarlyAdvance = exports.evaluateWindow = exports.evaluateTraditionalIndemnity = exports.evaluateCurveAtRainfall = exports.parseStrictDecimal = void 0;
 __exportStar(require("./types"), exports);
 var curve_1 = require("./curve");
 Object.defineProperty(exports, "parseStrictDecimal", { enumerable: true, get: function () { return curve_1.parseStrictDecimal; } });
@@ -25,6 +25,13 @@ Object.defineProperty(exports, "evaluateEarlyAdvance", { enumerable: true, get: 
 var pricing_1 = require("./pricing");
 Object.defineProperty(exports, "calculatePremium", { enumerable: true, get: function () { return pricing_1.calculatePremium; } });
 Object.defineProperty(exports, "isSatelliteSeries", { enumerable: true, get: function () { return pricing_1.isSatelliteSeries; } });
+var normal_1 = require("./normal");
+Object.defineProperty(exports, "ANNEX_A5_DROUGHT_TIERS", { enumerable: true, get: function () { return normal_1.ANNEX_A5_DROUGHT_TIERS; } });
+Object.defineProperty(exports, "ANNEX_A5_EXCESS_TIERS", { enumerable: true, get: function () { return normal_1.ANNEX_A5_EXCESS_TIERS; } });
+Object.defineProperty(exports, "indexPctOfNormal", { enumerable: true, get: function () { return normal_1.indexPctOfNormal; } });
+Object.defineProperty(exports, "isUnresolvedPctWindow", { enumerable: true, get: function () { return normal_1.isUnresolvedPctWindow; } });
+Object.defineProperty(exports, "resolveConfigForNormals", { enumerable: true, get: function () { return normal_1.resolveConfigForNormals; } });
+Object.defineProperty(exports, "resolveWindowForNormal", { enumerable: true, get: function () { return normal_1.resolveWindowForNormal; } });
 var explanation_1 = require("./explanation");
 Object.defineProperty(exports, "FORBIDDEN_CLIENT_TERMS", { enumerable: true, get: function () { return explanation_1.FORBIDDEN_CLIENT_TERMS; } });
 Object.defineProperty(exports, "assertPlainLanguage", { enumerable: true, get: function () { return explanation_1.assertPlainLanguage; } });

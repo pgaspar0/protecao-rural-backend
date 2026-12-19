@@ -35,6 +35,18 @@ export interface ProductWindowConfig {
     settlementModel?: SettlementModel;
     deductiblePct?: string;
     earlyPayout?: EarlyPayoutConfig;
+    pctOfNormal?: PctOfNormalTable;
+    normalMm?: string;
+    strictBoundaries?: boolean;
+}
+export declare const PCT_OF_NORMAL_PLACEHOLDER = "POR_LOCALIZACAO";
+export interface PctOfNormalTier {
+    limitPct: string;
+    payoutPct: string;
+    severity: SeverityLabel;
+}
+export interface PctOfNormalTable {
+    tiers: PctOfNormalTier[];
 }
 export interface ProductSchemaConfig {
     productCode: string;

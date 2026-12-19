@@ -1,76 +1,104 @@
 {
   "dataSourcesProvenance": {
-    "chirpsV3Csv": "chirps_v3_pilot_dekads_1981_2025.csv",
-    "chirpsV3CsvSha256": "66d29e817dcc74283ff794be7ccb09a8642e3f8e57f1afb6c1edd75066947821",
-    "era5LandCsv": "era5_land_pilot_monthly_1981_2025.csv",
-    "era5LandCsvSha256": "975b986781d3e4afb4404b2aeb76f7226de6bae4e8e90923ce110133cea350be",
-    "inametNote": "Validação regional INAMET/CHIRPS calculada localmente na zona R6 (Huíla); séries diárias brutas do INAMET omitidas desta cache pública."
+    "dataset": "Séries diárias de precipitação INAMET — Cuanza Sul, 1991–2025 (Hackathon NOSSA/ITEL)",
+    "excludedStations": {
+      "CaculoVS.csv": "Sazonalidade invertida (máximo em Agosto, mínimo em Janeiro): a latitude parece ter sido extraída sem o sinal (10° N). Excluída até o INAMET reenviar a série."
+    },
+    "files": {
+      "Cela_Bambuca.csv": {
+        "pixelId": "AO-CSU-CELA-BAMBUCA",
+        "sha256": "8c903c51bfcfd55d74eca41a8beb1ec031d1d72f9d6d9dda299d5387cc17be5c"
+      },
+      "Cela_EEAC.csv": {
+        "pixelId": "AO-CSU-CELA-EEAC",
+        "sha256": "7c5c1e784187b09d7fb73e6e485e487b85d16a6edb868e893af959c86b130a2d"
+      },
+      "Gabela.csv": {
+        "pixelId": "AO-CSU-GABELA",
+        "sha256": "27369b284342484ea908bf8a35338dc16f0264e887246ff2399ae261faadc0f0"
+      },
+      "MussendeVS.csv": {
+        "pixelId": "AO-CSU-MUSSENDE",
+        "sha256": "87801edd750190b32ff33a9ee871f146fc29910a1074850bf6f9f4b03f7b793b"
+      }
+    },
+    "license": "Uso exclusivo do Hackathon NOSSA/ITEL: as séries diárias brutas não entram nesta cache.",
+    "ndviNote": "O NDVI do replay é uma estimativa derivada da chuva acumulada (0,57 × chuva ÷ normal até à data), não uma observação do GGPEN. Substituir pelo NDVI do GGPEN quando existir.",
+    "suitabilitySource": "Mapas de aptidão das culturas (Culturas_agricolas, GeoJSON EPSG:32733)",
+    "windowsNote": "Janelas provisórias: a confirmar com o calendário agrícola FAO GIEWS / INAMET."
   },
   "generatedAtUtc": "2026-12-17T07:00:00Z",
   "productA": {
     "bootstrap95Ci": {
       "pureRatePct": [
-        "2.45",
-        "15.11"
+        "0.74",
+        "5.88"
       ],
       "resamples": 10000,
       "seed": 20261120,
       "triggerFrequencyPct": [
-        "6.82",
-        "27.27"
+        "2.94",
+        "23.53"
       ]
     },
     "climateZones": [
-      "R5",
-      "R6"
+      "R3"
     ],
-    "commercialRatePct": "10.62",
-    "conflictCount": 4,
-    "conflictRatePct": "9.09",
-    "conflictToleranceDeltaMm": "75.0",
-    "crop": "Massango",
-    "curveMode": "LINEAR",
+    "commercialRatePct": "7.14",
+    "conflictCount": null,
+    "conflictRatePct": null,
+    "conflictToleranceDeltaMm": "73.7",
+    "conflictToleranceIndexPp": "10",
+    "crop": "Milho",
+    "curveMode": "ESCALOES",
     "defaultSubsidyPct": "60.0",
     "direction": "SECA",
-    "exitEMm": "185.0",
-    "loadingPct": "30.0",
-    "municipalities": [
-      "Ombadja",
-      "Cuanhama"
+    "exitEMm": "331.65",
+    "lambda": "0.30",
+    "limitsPctOfNormal": [
+      "75",
+      "60",
+      "45"
     ],
+    "loadingPct": "25.0",
+    "municipalities": [
+      "Amboim",
+      "Cela",
+      "Mussende"
+    ],
+    "normalMm": "737.0",
     "p95RemainingByDekad": [
-      "637.0",
-      "624.3",
-      "537.1",
-      "512.6",
-      "461.4",
-      "372.0",
-      "324.6",
-      "261.1",
-      "200.6",
-      "132.0",
-      "75.4",
+      "835.6",
+      "778.8",
+      "717.2",
+      "654.9",
+      "587.0",
+      "535.2",
+      "498.4",
+      "481.7",
+      "421.9",
+      "375.5",
+      "341.7",
+      "281.3",
+      "180.1",
+      "105.6",
       "0.0"
     ],
-    "productCode": "PROD_A_CUNENE",
-    "province": "Cunene",
-    "pureRatePct": "8.17",
-    "quadrants": {
-      "Q1": 4,
-      "Q2": 3,
-      "Q3": 7,
-      "Q4": 30
-    },
-    "totalSeasons": 44,
-    "triggerCount": 7,
-    "triggerFrequencyPct": "15.91",
-    "triggerTMm": "310.0",
-    "uncertaintyBandMaxMm": "341.0",
-    "uncertaintyBandMinMm": "279.0",
-    "uncertaintyBandPct": "10.0",
+    "pixelId": "AO-CSU-CELA-EEAC",
+    "productCode": "CS-MILHO",
+    "province": "Cuanza Sul",
+    "pureRatePct": "2.94",
+    "quadrants": null,
+    "quadrantsNote": "Pendente: falta a fonte de confirmação (ERA5-Land) para as estações do Cuanza Sul.",
+    "sigmaPct": "8.05",
+    "stationName": "Cela EEAC",
+    "totalSeasons": 34,
+    "triggerCount": 4,
+    "triggerFrequencyPct": "11.76",
+    "triggerTMm": "552.75",
     "window": {
       "endMonthDay": "03-31",
-      "startMonthDay": "12-01"
+      "startMonthDay": "11-01"
     }
   },
   "productB": {
@@ -97,5 +125,5 @@
     "triggerCount": 11,
     "triggerTMm": "750.0"
   },
-  "schemaVersion": "1.1"
+  "schemaVersion": "2.0"
 }

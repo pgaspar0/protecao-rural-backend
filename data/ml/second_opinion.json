@@ -20,7 +20,7 @@
       "id": "SPI_3",
       "name": "Standardized Precipitation Index (3-month, WMO-No. 1090)",
       "operator": "<=",
-      "source": "CHIRPS_V3_FINAL",
+      "source": "FONTE_COMBINADA_NACIONAL",
       "threshold": "-1.0",
       "unit": "z-score"
     },
@@ -28,7 +28,7 @@
       "id": "CDD",
       "name": "Consecutive Dry Days (ETCCDI #23)",
       "operator": ">=",
-      "source": "CHIRPS_V3_FINAL",
+      "source": "FONTE_COMBINADA_NACIONAL",
       "threshold": "15",
       "unit": "days"
     },
@@ -36,7 +36,7 @@
       "id": "P30",
       "name": "30-Day Cumulative Rainfall vs Historical P20",
       "operator": "<",
-      "source": "CHIRPS_V3_FINAL",
+      "source": "FONTE_COMBINADA_NACIONAL",
       "threshold": "42.0",
       "unit": "mm"
     },
@@ -58,14 +58,10 @@
     }
   ],
   "leaveOneSeasonOutValidation": {
-    "falseNegativesMissed": 3,
-    "falsePositivesFlagged": 3,
-    "precision": "0.73",
-    "recall": "0.73",
-    "seasonsEvaluated": 44,
-    "truePositives": 8
+    "note": "Por recalibrar no Cuanza Sul quando houver NDVI do GGPEN e ERA5-Land para as estações.",
+    "status": "PENDENTE"
   },
-  "modelVersion": "second-opinion-v1.1-real",
+  "modelVersion": "second-opinion-v2.0-cuanza-sul",
   "ndviScaleSource": "GGPEN TECH-AGRO FINALISSIMO V1 (Slide 15)",
   "ndviTiers": [
     {

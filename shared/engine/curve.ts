@@ -122,6 +122,7 @@ function evaluateDirectionalSide(
   exitE: Decimal,
   curveMode: CurveMode,
   rawBreakpoints: ParsedBreakpoint[],
+  strictBoundaries = false,
 ): CurveSideOutcome {
   if (side === 'SECA') {
     if (exitE.gte(triggerT)) {
@@ -137,7 +138,8 @@ function evaluateDirectionalSide(
     if (curveMode === 'ESCALOES') {
       let matched: ParsedBreakpoint | null = null;
       for (const bp of sortedDesc) {
-        if (r.lte(bp.rainfallMm)) {
+        // Anexo A.5: "de 60% a menos de 75%" → o limite de 75% ainda não paga (strict).
+        if (strictBoundaries ? r.lt(bp.rainfallMm) : r.lte(bp.rainfallMm)) {
           matched = bp;
         }
       }
@@ -210,7 +212,8 @@ function evaluateDirectionalSide(
   if (curveMode === 'ESCALOES') {
     let matched: ParsedBreakpoint | null = null;
     for (const bp of sortedAsc) {
-      if (r.gte(bp.rainfallMm)) {
+      // Anexo A.5: "mais de 140% até 160%" → o limite de 140% ainda não paga (strict).
+      if (strictBoundaries ? r.gt(bp.rainfallMm) : r.gte(bp.rainfallMm)) {
         matched = bp;
       }
     }
@@ -279,14 +282,14 @@ export function evaluateCurveAtRainfall(
     const triggerT = parseStrictDecimal(windowCfg.triggerT, 'triggerT', 'RN-56', 'CONFIG_INVALIDA');
     const exitE = parseStrictDecimal(windowCfg.exitE, 'exitE', 'RN-56', 'CONFIG_INVALIDA');
     const secaBps = allBps.filter((bp) => bp.directionSide !== 'EXCESSO');
-    return evaluateDirectionalSide(r, 'SECA', triggerT, exitE, windowCfg.curveMode, secaBps);
+    return evaluateDirectionalSide(r, 'SECA', triggerT, exitE, windowCfg.curveMode, secaBps, windowCfg.strictBoundaries === true);
   }
 
   if (windowCfg.direction === 'EXCESSO') {
     const triggerT = parseStrictDecimal(windowCfg.triggerT, 'triggerT', 'RN-56', 'CONFIG_INVALIDA');
     const exitE = parseStrictDecimal(windowCfg.exitE, 'exitE', 'RN-56', 'CONFIG_INVALIDA');
     const excessBps = allBps.filter((bp) => bp.directionSide !== 'SECA');
-    return evaluateDirectionalSide(r, 'EXCESSO', triggerT, exitE, windowCfg.curveMode, excessBps);
+    return evaluateDirectionalSide(r, 'EXCESSO', triggerT, exitE, windowCfg.curveMode, excessBps, windowCfg.strictBoundaries === true);
   }
 
   // AMBOS
@@ -327,6 +330,7 @@ export function evaluateCurveAtRainfall(
     dryE,
     windowCfg.curveMode,
     secaBps,
+    windowCfg.strictBoundaries === true,
   );
   const excessOutcome = evaluateDirectionalSide(
     r,
@@ -335,6 +339,7 @@ export function evaluateCurveAtRainfall(
     excE,
     windowCfg.curveMode,
     excessBps,
+    windowCfg.strictBoundaries === true,
   );
 
   if (excessOutcome.payoutPct.gt(dryOutcome.payoutPct)) {
@@ -637,6 +642,7 @@ export function evaluateEarlyAdvance(
     exitE,
     windowCfg.curveMode,
     secaBps,
+    windowCfg.strictBoundaries === true,
   );
 
   const weight = parseStrictDecimal(windowCfg.weightPct, 'weightPct', 'RN-56', 'CONFIG_INVALIDA');
