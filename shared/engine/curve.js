@@ -4,12 +4,14 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.parseStrictDecimal = parseStrictDecimal;
+exports.evaluatePercentOfNormalWindow = evaluatePercentOfNormalWindow;
 exports.evaluateCurveAtRainfall = evaluateCurveAtRainfall;
 exports.evaluateTraditionalIndemnity = evaluateTraditionalIndemnity;
 exports.evaluateWindow = evaluateWindow;
 exports.evaluateEarlyAdvance = evaluateEarlyAdvance;
 const decimal_js_1 = __importDefault(require("decimal.js"));
 const types_1 = require("./types");
+const annex_a5_1 = require("./annex-a5");
 const ZERO = new decimal_js_1.default(0);
 const HUNDRED = new decimal_js_1.default(100);
 const DAILY_MAX_MM = new decimal_js_1.default(300);
@@ -192,7 +194,26 @@ function evaluateDirectionalSide(r, side, triggerT, exitE, curveMode, rawBreakpo
         severityLabel: deriveLinearSeverity(fallbackPct, points),
     };
 }
+function evaluatePercentOfNormalWindow(windowCfg, r) {
+    if (windowCfg.direction === 'AMBOS') {
+        throw new types_1.EngineRuleError('CONFIG_INVALIDA', 'Janela em % da normal cobre só SECA ou só EXCESSO; para os dois riscos usar duas janelas.', 'R28');
+    }
+    if (!windowCfg.normalMm || !windowCfg.indexTiers || windowCfg.indexTiers.length === 0) {
+        throw new types_1.EngineRuleError('CONFIG_INVALIDA', 'Janela em % da normal requer normalMm e indexTiers (Anexo A.5).', 'R28');
+    }
+    const indexPct = (0, annex_a5_1.computeIndexPct)(r.toFixed(1), windowCfg.normalMm);
+    const tier = (0, annex_a5_1.evaluateIndexTier)(indexPct, windowCfg.direction, windowCfg.indexTiers);
+    return {
+        payoutPct: new decimal_js_1.default(tier.payoutPct),
+        severityLabel: tier.severityLabel,
+        indexPct: tier.indexPct,
+    };
+}
 function evaluateCurveAtRainfall(windowCfg, r) {
+    if (windowCfg.indexBasis === 'PERCENT_OF_NORMAL') {
+        const { payoutPct, severityLabel } = evaluatePercentOfNormalWindow(windowCfg, r);
+        return { payoutPct, severityLabel };
+    }
     const allBps = parseBreakpoints(windowCfg.breakpoints);
     if (windowCfg.direction === 'SECA') {
         const triggerT = parseStrictDecimal(windowCfg.triggerT, 'triggerT', 'RN-56', 'CONFIG_INVALIDA');
@@ -319,6 +340,13 @@ function evaluateWindow(windowCfg, observations, capitalKz, alreadyPaidKz = '0',
     if (alreadyPaid.gt(ZERO)) {
         ruleCodesApplied.push('RN-95');
     }
+    const isPercentOfNormal = windowCfg.indexBasis === 'PERCENT_OF_NORMAL';
+    if (isPercentOfNormal) {
+        ruleCodesApplied.push('R28');
+        if (windowCfg.direction === 'EXCESSO' && alreadyPaid.gt(ZERO)) {
+            ruleCodesApplied.push('R31');
+        }
+    }
     return {
         windowId: windowCfg.windowId,
         triggered: indemnity.gt(ZERO),
@@ -335,6 +363,9 @@ function evaluateWindow(windowCfg, observations, capitalKz, alreadyPaidKz = '0',
         alreadyPaidKz: alreadyPaid.toDecimalPlaces(0, decimal_js_1.default.ROUND_DOWN).toFixed(0),
         netPayableKz: netPayable.toFixed(0),
         ruleCodesApplied,
+        ...(isPercentOfNormal
+            ? { indexPct: (0, annex_a5_1.computeIndexPct)(observedRainfall.toFixed(1), windowCfg.normalMm) }
+            : {}),
     };
 }
 function evaluateEarlyAdvance(windowCfg, accumulatedMm, p95RemainingMm, capitalKz, alreadyPaidKz, dekadKey) {
@@ -379,6 +410,31 @@ function evaluateEarlyAdvance(windowCfg, accumulatedMm, p95RemainingMm, capitalK
             grossGuaranteedKz: '0',
             alreadyPaidKz: alreadyPaidRounded,
             advancePayableKz: '0',
+            ruleCode: 'RN-95',
+        };
+    }
+    if (windowCfg.indexBasis === 'PERCENT_OF_NORMAL') {
+        const outcome = evaluatePercentOfNormalWindow(windowCfg, maxPossible);
+        const weight = parseStrictDecimal(windowCfg.weightPct, 'weightPct', 'RN-56', 'CONFIG_INVALIDA');
+        const grossGuaranteed = capital
+            .mul(weight)
+            .div(HUNDRED)
+            .mul(outcome.payoutPct)
+            .div(HUNDRED)
+            .toDecimalPlaces(0, decimal_js_1.default.ROUND_DOWN);
+        const advancePayable = decimal_js_1.default.max(ZERO, grossGuaranteed.minus(alreadyPaid)).toDecimalPlaces(0, decimal_js_1.default.ROUND_DOWN);
+        return {
+            windowId: windowCfg.windowId,
+            dekadKey,
+            triggered: advancePayable.gt(ZERO),
+            accumulatedMm: acc.toFixed(1),
+            p95RemainingMm: p95.toFixed(1),
+            maxPossibleMm: maxPossible.toFixed(1),
+            guaranteedPct: outcome.payoutPct.toString(),
+            severityLabel: advancePayable.gt(ZERO) ? outcome.severityLabel : 'SEM_EVENTO',
+            grossGuaranteedKz: grossGuaranteed.toFixed(0),
+            alreadyPaidKz: alreadyPaidRounded,
+            advancePayableKz: advancePayable.toFixed(0),
             ruleCode: 'RN-95',
         };
     }

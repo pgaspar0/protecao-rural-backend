@@ -333,6 +333,65 @@ describe('EvaluationService', () => {
     expect(okRes.claims[0].indemnityKz).toBe(0);
   });
 
+  it('R35/R42: janela de excesso em % da normal vai ao Operador com 10,0 p.p. (600 vs 560 mm, normal 400) e paga 25 000 Kz com 9,8 p.p.', async () => {
+    const excessConfig: ProductSchemaConfig = {
+      ...PRODUCT_A_CONFIG,
+      productCode: 'IB_TESTE_EXCESSO',
+      windows: [
+        {
+          ...PRODUCT_A_CONFIG.windows[0],
+          direction: 'EXCESSO',
+          // Em mm, a regra antiga (RN-36, delta 25) NÃO veria conflito: 600 > 560 e 560 > 535.
+          triggerT: '560.0',
+          exitE: '720.0',
+          curveMode: 'ESCALOES',
+          breakpoints: [],
+          indexBasis: 'PERCENT_OF_NORMAL',
+          normalMm: '400.0',
+          indexTiers: [
+            { limitPct: '140', payoutPct: '25', severity: 'LEVE' },
+            { limitPct: '160', payoutPct: '50', severity: 'MODERADA' },
+            { limitPct: '180', payoutPct: '100', severity: 'MAXIMA' },
+          ],
+        },
+      ],
+      earlyPayout: { ...PRODUCT_A_CONFIG.earlyPayout, enabled: false },
+    };
+    const excessPolicy = makePolicy({
+      productVersion: { ...makePolicy().productVersion, configJson: excessConfig },
+    });
+    prisma.policy.findUnique.mockResolvedValue(excessPolicy);
+    prisma.policy.findMany.mockResolvedValue([excessPolicy]);
+
+    observationsService.getWindowObservations.mockImplementation(async (_px: string, src: string) => {
+      if (src === 'FONTE_COMBINADA_NACIONAL') return makeDailyObs(600, 121); // I = 150,0%
+      if (src === 'ERA5_LAND') return makeDailyObs(560, 121, 'ERA5_LAND'); // I = 140,0%
+      return [];
+    });
+
+    const conflictRes = await service.runEvaluation({ policyId: 'pol-1' }, { id: 'mgr-1', role: 'MANAGER' });
+    const conflict = conflictRes.exceptions.find((e) => e.reason === ExceptionReason.CONFLITO_FONTES);
+    expect(conflict).toBeDefined();
+    expect(createdExceptions[0].evidenceJson).toEqual(
+      expect.objectContaining({ indexRule: 'R35', differencePp: '10.0', thresholdPp: '10' }),
+    );
+    expect(conflictRes.claims[0].status).toBe(ClaimStatus.EM_ANALISE);
+    expect(paymentsService.createAndDispatchForClaim).not.toHaveBeenCalled();
+
+    createdClaims = [];
+    createdExceptions = [];
+    observationsService.getWindowObservations.mockImplementation(async (_px: string, src: string) => {
+      if (src === 'FONTE_COMBINADA_NACIONAL') return makeDailyObs(600, 121);
+      if (src === 'ERA5_LAND') return makeDailyObs(561, 121, 'ERA5_LAND'); // 140,25 → 140,2% → 9,8 p.p.
+      return [];
+    });
+
+    const okRes = await service.runEvaluation({ policyId: 'pol-1' }, { id: 'mgr-1', role: 'MANAGER' });
+    expect(okRes.exceptions.filter((e) => e.reason === ExceptionReason.CONFLITO_FONTES)).toHaveLength(0);
+    expect(okRes.claims[0].indemnityKz).toBe(25000);
+    expect(paymentsService.createAndDispatchForClaim).toHaveBeenCalledTimes(1);
+  });
+
   it('RN-51: rejects duplicate evaluation and records "duplicado rejeitado" in AuditLog', async () => {
     prisma.claim.findUnique.mockResolvedValue({
       id: 'claim-existing',

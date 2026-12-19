@@ -10,6 +10,7 @@ import {
   SeverityLabel,
   WindowEvaluationResult,
 } from './types';
+import { computeIndexPct, evaluateIndexTier } from './annex-a5';
 
 const ZERO = new Decimal(0);
 const HUNDRED = new Decimal(100);
@@ -269,10 +270,46 @@ function evaluateDirectionalSide(
   };
 }
 
+/**
+ * Anexo A.5: janela com limites em % da chuva normal. Devolve também I (em %), para a explicação
+ * e o recibo. Uma janela destas cobre um só lado (SECA ou EXCESSO): AMBOS faz-se com duas janelas.
+ */
+export function evaluatePercentOfNormalWindow(
+  windowCfg: ProductWindowConfig,
+  r: Decimal,
+): CurveSideOutcome & { indexPct: string } {
+  if (windowCfg.direction === 'AMBOS') {
+    throw new EngineRuleError(
+      'CONFIG_INVALIDA',
+      'Janela em % da normal cobre só SECA ou só EXCESSO; para os dois riscos usar duas janelas.',
+      'R28',
+    );
+  }
+  if (!windowCfg.normalMm || !windowCfg.indexTiers || windowCfg.indexTiers.length === 0) {
+    throw new EngineRuleError(
+      'CONFIG_INVALIDA',
+      'Janela em % da normal requer normalMm e indexTiers (Anexo A.5).',
+      'R28',
+    );
+  }
+  const indexPct = computeIndexPct(r.toFixed(1), windowCfg.normalMm);
+  const tier = evaluateIndexTier(indexPct, windowCfg.direction, windowCfg.indexTiers);
+  return {
+    payoutPct: new Decimal(tier.payoutPct),
+    severityLabel: tier.severityLabel,
+    indexPct: tier.indexPct,
+  };
+}
+
 export function evaluateCurveAtRainfall(
   windowCfg: ProductWindowConfig,
   r: Decimal,
 ): CurveSideOutcome {
+  if (windowCfg.indexBasis === 'PERCENT_OF_NORMAL') {
+    const { payoutPct, severityLabel } = evaluatePercentOfNormalWindow(windowCfg, r);
+    return { payoutPct, severityLabel };
+  }
+
   const allBps = parseBreakpoints(windowCfg.breakpoints);
 
   if (windowCfg.direction === 'SECA') {
@@ -516,6 +553,14 @@ export function evaluateWindow(
   if (alreadyPaid.gt(ZERO)) {
     ruleCodesApplied.push('RN-95');
   }
+  const isPercentOfNormal = windowCfg.indexBasis === 'PERCENT_OF_NORMAL';
+  if (isPercentOfNormal) {
+    ruleCodesApplied.push('R28');
+    // R31: no excesso, se a decisão sobe de nível depois de um pagamento, paga-se só a diferença.
+    if (windowCfg.direction === 'EXCESSO' && alreadyPaid.gt(ZERO)) {
+      ruleCodesApplied.push('R31');
+    }
+  }
 
   return {
     windowId: windowCfg.windowId,
@@ -533,6 +578,9 @@ export function evaluateWindow(
     alreadyPaidKz: alreadyPaid.toDecimalPlaces(0, Decimal.ROUND_DOWN).toFixed(0),
     netPayableKz: netPayable.toFixed(0),
     ruleCodesApplied,
+    ...(isPercentOfNormal
+      ? { indexPct: computeIndexPct(observedRainfall.toFixed(1), windowCfg.normalMm as string) }
+      : {}),
   };
 }
 
@@ -600,6 +648,36 @@ export function evaluateEarlyAdvance(
       grossGuaranteedKz: '0',
       alreadyPaidKz: alreadyPaidRounded,
       advancePayableKz: '0',
+      ruleCode: 'RN-95',
+    };
+  }
+
+  // Anexo A.5: janela em % da normal. O garantido é o escalão de I calculado com o máximo possível.
+  if (windowCfg.indexBasis === 'PERCENT_OF_NORMAL') {
+    const outcome = evaluatePercentOfNormalWindow(windowCfg, maxPossible);
+    const weight = parseStrictDecimal(windowCfg.weightPct, 'weightPct', 'RN-56', 'CONFIG_INVALIDA');
+    const grossGuaranteed = capital
+      .mul(weight)
+      .div(HUNDRED)
+      .mul(outcome.payoutPct)
+      .div(HUNDRED)
+      .toDecimalPlaces(0, Decimal.ROUND_DOWN);
+    const advancePayable = Decimal.max(ZERO, grossGuaranteed.minus(alreadyPaid)).toDecimalPlaces(
+      0,
+      Decimal.ROUND_DOWN,
+    );
+    return {
+      windowId: windowCfg.windowId,
+      dekadKey,
+      triggered: advancePayable.gt(ZERO),
+      accumulatedMm: acc.toFixed(1),
+      p95RemainingMm: p95.toFixed(1),
+      maxPossibleMm: maxPossible.toFixed(1),
+      guaranteedPct: outcome.payoutPct.toString(),
+      severityLabel: advancePayable.gt(ZERO) ? outcome.severityLabel : 'SEM_EVENTO',
+      grossGuaranteedKz: grossGuaranteed.toFixed(0),
+      alreadyPaidKz: alreadyPaidRounded,
+      advancePayableKz: advancePayable.toFixed(0),
       ruleCode: 'RN-95',
     };
   }

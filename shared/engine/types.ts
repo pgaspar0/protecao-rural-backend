@@ -27,6 +27,20 @@ export interface CurveBreakpoint {
   directionSide?: 'SECA' | 'EXCESSO';
 }
 
+/**
+ * Anexo A.5: escalão da tabela em % da chuva normal.
+ * Seca: paga quando I < limitPct. Excesso: paga quando I > limitPct. O limite exacto fica no escalão
+ * que paga menos (R28).
+ */
+export interface IndexTier {
+  limitPct: string;
+  payoutPct: string;
+  severity: SeverityLabel;
+}
+
+/** MM: limites em mm (triggerT/exitE, como no Produto A). PERCENT_OF_NORMAL: tabela A.5 sobre I = 100 × R ÷ N. */
+export type IndexBasis = 'MM' | 'PERCENT_OF_NORMAL';
+
 export interface EarlyPayoutConfig {
   enabled: boolean;
   percentileKey: 'P95_RESTANTE' | 'MAX_HISTORICO_RESTANTE';
@@ -49,6 +63,14 @@ export interface ProductWindowConfig {
   settlementModel?: SettlementModel;
   deductiblePct?: string;
   earlyPayout?: EarlyPayoutConfig;
+  /** Por omissão MM. Com PERCENT_OF_NORMAL são obrigatórios normalMm e indexTiers (Anexo A.5). */
+  indexBasis?: IndexBasis;
+  /** Chuva normal da janela neste ponto, em mm (N em I = 100 × R ÷ N). */
+  normalMm?: string;
+  /** Escalões A.5 do lado da direcção da janela (SECA ou EXCESSO). */
+  indexTiers?: IndexTier[];
+  /** R35/R42: tolerância entre fontes em p.p. de I. Por omissão 10. */
+  sourceConflictPp?: string;
 }
 
 export interface ProductSchemaConfig {
@@ -169,6 +191,8 @@ export interface WindowEvaluationResult {
   alreadyPaidKz: string;
   netPayableKz: string;
   ruleCodesApplied: string[];
+  /** Só nas janelas PERCENT_OF_NORMAL: I em % da normal, 1 casa decimal. */
+  indexPct?: string;
 }
 
 export interface AdvanceEvaluationResult {

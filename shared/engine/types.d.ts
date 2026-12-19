@@ -14,6 +14,12 @@ export interface CurveBreakpoint {
     severity: SeverityLabel;
     directionSide?: 'SECA' | 'EXCESSO';
 }
+export interface IndexTier {
+    limitPct: string;
+    payoutPct: string;
+    severity: SeverityLabel;
+}
+export type IndexBasis = 'MM' | 'PERCENT_OF_NORMAL';
 export interface EarlyPayoutConfig {
     enabled: boolean;
     percentileKey: 'P95_RESTANTE' | 'MAX_HISTORICO_RESTANTE';
@@ -35,6 +41,10 @@ export interface ProductWindowConfig {
     settlementModel?: SettlementModel;
     deductiblePct?: string;
     earlyPayout?: EarlyPayoutConfig;
+    indexBasis?: IndexBasis;
+    normalMm?: string;
+    indexTiers?: IndexTier[];
+    sourceConflictPp?: string;
 }
 export interface ProductSchemaConfig {
     productCode: string;
@@ -130,6 +140,7 @@ export interface WindowEvaluationResult {
     alreadyPaidKz: string;
     netPayableKz: string;
     ruleCodesApplied: string[];
+    indexPct?: string;
 }
 export interface AdvanceEvaluationResult {
     windowId: string;
