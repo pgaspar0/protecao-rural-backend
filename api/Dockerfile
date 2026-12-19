@@ -30,4 +30,6 @@ COPY data/ml /app/data/ml
 COPY data/replay /app/data/replay
 
 EXPOSE 3000
-CMD ["sh", "-c", "./node_modules/.bin/prisma migrate deploy && node dist/main"]
+# Arranque: migrações, depois o seed (só upserts, pode repetir-se; desliga-se com SEED_ON_START=false)
+# e por fim a API. Assim um redeploy no Coolify deixa a base pronta sem entrar na VPS.
+CMD ["sh", "-c", "./node_modules/.bin/prisma migrate deploy && if [ \"${SEED_ON_START:-true}\" = \"true\" ]; then npm run prisma:seed || echo 'Seed falhou; a API arranca na mesma.'; fi && node dist/main"]

@@ -44,7 +44,10 @@ services:
       SHARED_DIR: /app/shared
       INTEGRATION_MODE: ${INTEGRATION_MODE:-LOCAL_SIMULATED}
       CORS_ORIGINS: ${CORS_ORIGINS}
-      # Contas de demonstração criadas por `npm run seed` (correr uma vez no terminal do Coolify).
+      # O seed corre sozinho em cada arranque (api/Dockerfile); SEED_ON_START=false desliga-o.
+      # Para o correr à mão no terminal do Coolify: `npm run prisma:seed` (não `npm run seed`).
+      SEED_ON_START: ${SEED_ON_START:-true}
+      # Contas de demonstração do seed; as senhas são as variáveis SERVICE_PASSWORD_* do Coolify.
       SEED_MANAGER_EMAIL: ${SEED_MANAGER_EMAIL:-gestor@nossa.ao}
       SEED_MANAGER_PASSWORD: ${SERVICE_PASSWORD_GESTOR}
       SEED_OPERATOR_EMAIL: ${SEED_OPERATOR_EMAIL:-operador@nossa.ao}
