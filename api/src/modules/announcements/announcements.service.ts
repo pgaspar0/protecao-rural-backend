@@ -1,6 +1,6 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { Announcement, Prisma } from '@prisma/client';
-import { assertPlainLanguage } from '@nossa/shared-engine';
+import { assertPlainLanguage } from '@shared/engine';
 import { AuditService } from '../../common/audit/audit.service';
 import { AuthenticatedUser } from '../../common/auth/auth.types';
 import { RuleException } from '../../common/filters/rule-exception';
@@ -14,7 +14,7 @@ export class AnnouncementsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditService: AuditService,
-  ) {}
+  ) { }
 
   /** Novidades visíveis agora (carrossel do Início), as primeiras pela ordem escolhida. */
   async findActive(now = new Date()) {

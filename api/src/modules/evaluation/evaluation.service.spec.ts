@@ -9,7 +9,7 @@ import {
   SettlementModel,
   SettlementPhase,
 } from '@prisma/client';
-import { createVerificationReceipt, ProductSchemaConfig } from '@nossa/shared-engine';
+import { createVerificationReceipt, ProductSchemaConfig } from '@shared/engine';
 import { RuleException } from '../../common/filters/rule-exception';
 import { EvaluationService } from './evaluation.service';
 

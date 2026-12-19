@@ -1,7 +1,7 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ClimateZoneCode } from '@prisma/client';
-import { ProductSchemaConfig } from '@nossa/shared-engine';
+import { ProductSchemaConfig } from '@shared/engine';
 import { createHash } from 'crypto';
 import Decimal from 'decimal.js';
 import * as fs from 'fs';
@@ -763,7 +763,7 @@ export class AngolaClimateDataService {
       const cunenePixels = cuneneCache?.data.pixels;
       const cuanhamaSeasons =
         cunenePixels &&
-        Object.prototype.hasOwnProperty.call(cunenePixels, 'AO-CUN-CUANHAMA-01')
+          Object.prototype.hasOwnProperty.call(cunenePixels, 'AO-CUN-CUANHAMA-01')
           ? cunenePixels['AO-CUN-CUANHAMA-01']?.seasons
           : undefined;
       if (cuneneCache && cuanhamaSeasons && cuanhamaSeasons.length === 44) {

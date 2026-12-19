@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Farm, ProductVersionStatus } from '@prisma/client';
-import { ProductSchemaConfig } from '@nossa/shared-engine';
+import { ProductSchemaConfig } from '@shared/engine';
 import Decimal from 'decimal.js';
 import { AuditService } from '../../common/audit/audit.service';
 import { AuthenticatedUser } from '../../common/auth/auth.types';
@@ -52,7 +52,7 @@ export class FarmsService {
     private readonly prisma: PrismaService,
     private readonly auditService: AuditService,
     private readonly climateData: AngolaClimateDataService,
-  ) {}
+  ) { }
 
   private serializeFarm(farm: Farm, warnings: string[] = []): FarmResponsePayload {
     return {

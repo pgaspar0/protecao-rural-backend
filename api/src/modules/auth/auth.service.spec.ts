@@ -42,8 +42,18 @@ describe('AuthService', () => {
       }),
     };
 
+    const telcoSmsService: any = {
+      sendSms: jest.fn().mockResolvedValue(undefined),
+    };
+
+    const resendService: any = {
+      sendEmail: jest.fn().mockResolvedValue(undefined),
+    };
+
     const service = new AuthService(
       prisma,
+      telcoSmsService,
+      resendService,
       jwtService as JwtService,
       auditService,
       authExternalPort,

@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { NotificationChannel, UserRole } from '@prisma/client';
-import { assertPlainLanguage } from '@nossa/shared-engine';
+import { assertPlainLanguage } from '@shared/engine';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import {
   NOTIFICATION_EXTERNAL_PORT,
@@ -15,7 +15,7 @@ export class NotificationsService {
     private readonly prisma: PrismaService,
     @Inject(NOTIFICATION_EXTERNAL_PORT)
     private readonly notificationExternalPort: NotificationExternalPort,
-  ) {}
+  ) { }
 
   async findForUser(userId: string) {
     const rows = await this.prisma.notification.findMany({

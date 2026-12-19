@@ -26,7 +26,7 @@ import {
   evaluateWindow,
   ProductSchemaConfig,
   TwoLayerExplanation,
-} from '@nossa/shared-engine';
+} from '@shared/engine';
 import Decimal from 'decimal.js';
 import { randomUUID } from 'crypto';
 import { AuditService } from '../../common/audit/audit.service';
@@ -101,7 +101,7 @@ export class PoliciesService {
     private readonly notificationExternalPort: NotificationExternalPort,
     @Inject(PAYMENT_EXTERNAL_PORT)
     private readonly paymentExternalPort: PaymentExternalPort,
-  ) {}
+  ) { }
 
   private serializePolicy(
     policy: {
@@ -887,24 +887,24 @@ export class PoliciesService {
         exp && typeof exp.summary === 'string' && exp.calculation
           ? exp
           : buildExplanation({
-              mode:
-                c.settlementPhase === 'ADVANCE' ? 'ADVANCE' : 'FINAL_SETTLEMENT',
-              crop: config.inametParams.crop,
-              regionName: config.inametParams.regionName,
-              direction: primaryWin.direction,
-              observedMm: c.decisionRainfallMm.toString(),
-              triggerMm: primaryWin.triggerT,
-              exitMm: primaryWin.exitE,
-              indemnityKz: String(c.indemnityKz),
-              alreadyPaidKz: String(c.alreadyPaidAdvanceKz),
-              netPayableKz: String(c.netPayableKz),
-              capitalKz: String(policy.capitalKz),
-              payoutPct: c.payoutPct.toString(),
-              severityLabel: c.severityLabel,
-              ruleCodes: [c.ruleCode],
-              sourceCode: c.decisionSourceCode,
-              datasetHash: c.receiptHash,
-            });
+            mode:
+              c.settlementPhase === 'ADVANCE' ? 'ADVANCE' : 'FINAL_SETTLEMENT',
+            crop: config.inametParams.crop,
+            regionName: config.inametParams.regionName,
+            direction: primaryWin.direction,
+            observedMm: c.decisionRainfallMm.toString(),
+            triggerMm: primaryWin.triggerT,
+            exitMm: primaryWin.exitE,
+            indemnityKz: String(c.indemnityKz),
+            alreadyPaidKz: String(c.alreadyPaidAdvanceKz),
+            netPayableKz: String(c.netPayableKz),
+            capitalKz: String(policy.capitalKz),
+            payoutPct: c.payoutPct.toString(),
+            severityLabel: c.severityLabel,
+            ruleCodes: [c.ruleCode],
+            sourceCode: c.decisionSourceCode,
+            datasetHash: c.receiptHash,
+          });
 
       assertPlainLanguage(resolvedExp.summary);
 
@@ -936,13 +936,13 @@ export class PoliciesService {
         evaluatedAt: c.evaluatedAt.toISOString(),
         paymentOrder: c.paymentOrder
           ? {
-              id: c.paymentOrder.id,
-              status: c.paymentOrder.status,
-              amountKz: c.paymentOrder.amountKz,
-              channel: c.paymentOrder.channel,
-              referenceCode: c.paymentOrder.referenceCode,
-              externalPaymentRef: c.paymentOrder.externalPaymentRef,
-            }
+            id: c.paymentOrder.id,
+            status: c.paymentOrder.status,
+            amountKz: c.paymentOrder.amountKz,
+            channel: c.paymentOrder.channel,
+            referenceCode: c.paymentOrder.referenceCode,
+            externalPaymentRef: c.paymentOrder.externalPaymentRef,
+          }
           : null,
       };
     });

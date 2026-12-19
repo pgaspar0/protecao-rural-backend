@@ -1,7 +1,7 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { NotificationChannel, User, UserRole } from '@prisma/client';
-import { assertPlainLanguage } from '@nossa/shared-engine';
+import { assertPlainLanguage } from '@shared/engine';
 import * as argon2 from 'argon2';
 import { AuditService } from '../../common/audit/audit.service';
 import { AuthenticatedUser, JwtPayload } from '../../common/auth/auth.types';
@@ -16,6 +16,8 @@ import {
 import { LoginDto, OtpRequestDto, OtpVerifyDto } from './dto/auth.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { RegisterDto } from './dto/register.dto';
+import { TelcoSmsService } from '@/common/telco-sms/telco-sms.service';
+import { ResendService } from '@/common/resend/resend.service';
 
 export interface SanitizedUser {
   id: string;
@@ -33,13 +35,15 @@ export interface SanitizedUser {
 export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly telcoSmsService: TelcoSmsService,
+    private readonly resendService: ResendService,
     private readonly jwtService: JwtService,
     private readonly auditService: AuditService,
     @Inject(AUTH_EXTERNAL_PORT)
     private readonly authExternalPort: AuthExternalPort,
     @Inject(NOTIFICATION_EXTERNAL_PORT)
     private readonly notificationExternalPort: NotificationExternalPort,
-  ) {}
+  ) { }
 
   private sanitizeUser(user: User): SanitizedUser {
     return {
@@ -174,6 +178,8 @@ export class AuthService {
       throw error;
     }
 
+    this.resendService.sendEmail(created.email!, `Conta criada com sucesso. Bem-vindo a Nossa Protecção Rural, ${created.name}!`);
+
     return { user: this.sanitizeUser(created) };
   }
 
@@ -201,6 +207,8 @@ export class AuthService {
 
     const otpResult = await this.authExternalPort.requestOtp(phone);
     const summaryText = `O seu código de acesso à NOSSA Protecção Rural é ${otpResult.otpCode}. Válido por 10 minutos.`;
+    console.log('Debug OTP:', { otpCode: otpResult.otpCode, reference: otpResult.reference });
+    this.telcoSmsService.sendSms(phone, summaryText);
     assertPlainLanguage(summaryText);
 
     await this.notificationExternalPort.dispatchNotification({

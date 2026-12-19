@@ -1,6 +1,6 @@
 import { ConfigService } from '@nestjs/config';
 import { CampaignMode, ProductVersionStatus, QuoteStatus, UserRole } from '@prisma/client';
-import { ProductSchemaConfig } from '@nossa/shared-engine';
+import { ProductSchemaConfig } from '@shared/engine';
 import { AngolaClimateDataService } from '../farms/angola-climate-data.service';
 import { QuotesService } from './quotes.service';
 

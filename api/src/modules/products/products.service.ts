@@ -10,7 +10,7 @@ import {
   evaluateCurveAtRainfall,
   parseStrictDecimal,
   ProductSchemaConfig,
-} from '@nossa/shared-engine';
+} from '@shared/engine';
 import Decimal from 'decimal.js';
 import { AuditService } from '../../common/audit/audit.service';
 import { AuthenticatedUser } from '../../common/auth/auth.types';
@@ -32,7 +32,7 @@ export class ProductsService {
     private readonly auditService: AuditService,
     private readonly clockService: ClockService,
     private readonly climateData: AngolaClimateDataService,
-  ) {}
+  ) { }
 
   private assertValidMonthDay(value: unknown, fieldName: string): void {
     if (
@@ -349,12 +349,12 @@ export class ProductsService {
   async getCurrentTerms(productVersionId?: string) {
     let version = productVersionId
       ? await this.prisma.productVersion.findFirst({
-          where: {
-            id: productVersionId,
-            status: ProductVersionStatus.PUBLISHED,
-          },
-          include: { product: true },
-        })
+        where: {
+          id: productVersionId,
+          status: ProductVersionStatus.PUBLISHED,
+        },
+        include: { product: true },
+      })
       : null;
 
     if (!version && !productVersionId) {

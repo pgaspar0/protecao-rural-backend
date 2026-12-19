@@ -8,7 +8,7 @@ import {
   UserRole,
 } from '@prisma/client';
 import * as argon2 from 'argon2';
-import type { ProductSchemaConfig } from '@nossa/shared-engine';
+import type { ProductSchemaConfig } from '@shared/engine';
 import {
   AUDIT_GENESIS_HASH,
   computeAuditEntryHash,
@@ -99,66 +99,66 @@ async function main(): Promise<void> {
     waitDaysParam: number;
     licenseNote: string;
   }> = [
-    {
-      code: 'INAMET_STATION',
-      name: 'Estações Meteorológicas INAMET (Âncora Nacional)',
-      priority: 1,
-      role: DataSourceRole.ANCHOR,
-      waitDaysParam: 2,
-      licenseNote:
-        'Uso exclusivo para o Hackathon NOSSA/ITEL — repositório privado, proibido redistribuir séries brutas em exemplos públicos.',
-    },
-    {
-      code: 'FONTE_COMBINADA_NACIONAL',
-      name: 'Fonte Combinada Nacional (CHIRPS v3 corrigido com Estações INAMET)',
-      priority: 2,
-      role: DataSourceRole.DECISION,
-      waitDaysParam: 5,
-      licenseNote:
-        'CHIRPS v3 (CC BY 4.0) + Âncora INAMET (Uso exclusivo Hackathon NOSSA/ITEL — séries brutas omitidas de caches públicas).',
-    },
-    {
-      code: 'CHIRPS_V3_FINAL',
-      name: 'UCSB CHIRPS v3.0 Final (~5,5 km)',
-      priority: 3,
-      role: DataSourceRole.DECISION,
-      waitDaysParam: 25,
-      licenseNote: 'CC BY 4.0 / Domínio Público UCSB Climate Hazards Center.',
-    },
-    {
-      code: 'CHIRPS_V3_PRELIM',
-      name: 'UCSB CHIRPS v3.0 Preliminar (+2 dias pós-pêntada)',
-      priority: 4,
-      role: DataSourceRole.DECISION,
-      waitDaysParam: 5,
-      licenseNote: 'CC BY 4.0 / Domínio Público UCSB Climate Hazards Center.',
-    },
-    {
-      code: 'ERA5_LAND',
-      name: 'Copernicus ECMWF ERA5-Land (~9 km, ajuste QM)',
-      priority: 5,
-      role: DataSourceRole.CONFIRMATION,
-      waitDaysParam: 5,
-      licenseNote: 'Licença Copernicus CDS (compatível com uso comercial com atribuição ECMWF).',
-    },
-    {
-      code: 'GGPEN_TECH_AGRO',
-      name: 'GGPEN Tech-Agro (Uso do Solo, Áreas Agrícolas & NDVI)',
-      priority: 6,
-      role: DataSourceRole.EVIDENCE,
-      waitDaysParam: 10,
-      licenseNote: 'Institucional GGPEN Tech-Agro (acordo piloto/produção NOSSA Seguros).',
-    },
-    {
-      code: 'REPLAY_SOURCE',
-      name: 'Simulador Histórico de Campanha (REPLAY CSV)',
-      priority: 7,
-      role: DataSourceRole.EVIDENCE,
-      waitDaysParam: 0,
-      licenseNote:
-        'Séries históricas reconstruídas para demonstração (etiqueta SIMULADO, isoladas de PRODUCTION por RN-92).',
-    },
-  ];
+      {
+        code: 'INAMET_STATION',
+        name: 'Estações Meteorológicas INAMET (Âncora Nacional)',
+        priority: 1,
+        role: DataSourceRole.ANCHOR,
+        waitDaysParam: 2,
+        licenseNote:
+          'Uso exclusivo para o Hackathon NOSSA/ITEL — repositório privado, proibido redistribuir séries brutas em exemplos públicos.',
+      },
+      {
+        code: 'FONTE_COMBINADA_NACIONAL',
+        name: 'Fonte Combinada Nacional (CHIRPS v3 corrigido com Estações INAMET)',
+        priority: 2,
+        role: DataSourceRole.DECISION,
+        waitDaysParam: 5,
+        licenseNote:
+          'CHIRPS v3 (CC BY 4.0) + Âncora INAMET (Uso exclusivo Hackathon NOSSA/ITEL — séries brutas omitidas de caches públicas).',
+      },
+      {
+        code: 'CHIRPS_V3_FINAL',
+        name: 'UCSB CHIRPS v3.0 Final (~5,5 km)',
+        priority: 3,
+        role: DataSourceRole.DECISION,
+        waitDaysParam: 25,
+        licenseNote: 'CC BY 4.0 / Domínio Público UCSB Climate Hazards Center.',
+      },
+      {
+        code: 'CHIRPS_V3_PRELIM',
+        name: 'UCSB CHIRPS v3.0 Preliminar (+2 dias pós-pêntada)',
+        priority: 4,
+        role: DataSourceRole.DECISION,
+        waitDaysParam: 5,
+        licenseNote: 'CC BY 4.0 / Domínio Público UCSB Climate Hazards Center.',
+      },
+      {
+        code: 'ERA5_LAND',
+        name: 'Copernicus ECMWF ERA5-Land (~9 km, ajuste QM)',
+        priority: 5,
+        role: DataSourceRole.CONFIRMATION,
+        waitDaysParam: 5,
+        licenseNote: 'Licença Copernicus CDS (compatível com uso comercial com atribuição ECMWF).',
+      },
+      {
+        code: 'GGPEN_TECH_AGRO',
+        name: 'GGPEN Tech-Agro (Uso do Solo, Áreas Agrícolas & NDVI)',
+        priority: 6,
+        role: DataSourceRole.EVIDENCE,
+        waitDaysParam: 10,
+        licenseNote: 'Institucional GGPEN Tech-Agro (acordo piloto/produção NOSSA Seguros).',
+      },
+      {
+        code: 'REPLAY_SOURCE',
+        name: 'Simulador Histórico de Campanha (REPLAY CSV)',
+        priority: 7,
+        role: DataSourceRole.EVIDENCE,
+        waitDaysParam: 0,
+        licenseNote:
+          'Séries históricas reconstruídas para demonstração (etiqueta SIMULADO, isoladas de PRODUCTION por RN-92).',
+      },
+    ];
 
   for (const src of dataSources) {
     await prisma.dataSource.upsert({

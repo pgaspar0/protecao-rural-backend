@@ -7,7 +7,7 @@ import {
   ProductVersionStatus,
   QualityFlag,
 } from '@prisma/client';
-import { assertPlainLanguage } from '@nossa/shared-engine';
+import { assertPlainLanguage } from '@shared/engine';
 import Decimal from 'decimal.js';
 import { ClockService } from '../../common/clock/clock.service';
 import { PrismaService } from '../../common/prisma/prisma.service';
@@ -75,7 +75,7 @@ export class UssdService {
     private readonly clockService: ClockService,
     private readonly notificationsService: NotificationsService,
     private readonly sourcesService: SourcesService,
-  ) {}
+  ) { }
 
   private pruneExpiredSessions(nowMs: number): void {
     for (const [id, entry] of this.sessions.entries()) {

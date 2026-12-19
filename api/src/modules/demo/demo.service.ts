@@ -14,7 +14,7 @@ import {
   SponsorReceivableStatus,
   UserRole,
 } from '@prisma/client';
-import { buildExplanation, ProductSchemaConfig } from '@nossa/shared-engine';
+import { buildExplanation, ProductSchemaConfig } from '@shared/engine';
 import { createHash } from 'crypto';
 import Decimal from 'decimal.js';
 import { AuditService } from '../../common/audit/audit.service';
@@ -46,7 +46,7 @@ export class DemoService {
     private readonly sourcesService: SourcesService,
     private readonly observationsService: ObservationsService,
     private readonly evaluationService: EvaluationService,
-  ) {}
+  ) { }
 
   async getClock() {
     return this.clockService.getClockMetadata();
@@ -80,8 +80,8 @@ export class DemoService {
     const currentState = await this.clockService.getState();
     const existing =
       currentState.injectedFailuresJson &&
-      typeof currentState.injectedFailuresJson === 'object' &&
-      !Array.isArray(currentState.injectedFailuresJson)
+        typeof currentState.injectedFailuresJson === 'object' &&
+        !Array.isArray(currentState.injectedFailuresJson)
         ? { ...(currentState.injectedFailuresJson as Record<string, unknown>) }
         : {};
 
@@ -381,12 +381,12 @@ export class DemoService {
     const existingAdvances =
       typeof this.prisma.claim?.findMany === 'function'
         ? await this.prisma.claim.findMany({
-            where: {
-              policyId: policy.id,
-              settlementPhase: SettlementPhase.ADVANCE,
-            },
-            select: { dekadKey: true },
-          })
+          where: {
+            policyId: policy.id,
+            settlementPhase: SettlementPhase.ADVANCE,
+          },
+          select: { dekadKey: true },
+        })
         : [];
     const existingAdvanceDekads = new Set(
       existingAdvances.map((c) => c.dekadKey),
