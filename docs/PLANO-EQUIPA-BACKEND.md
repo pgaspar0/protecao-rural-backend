@@ -35,7 +35,7 @@ Decidimos recomeçar com **duas províncias novas**: Cuanza Sul e Icolo e Bengo.
 
 ## Quem faz o quê
 
-### Walter Santada: dados (é a base de tudo; começa primeiro)
+### Walter Santada: dados (a calibração das províncias depende disto)
 
 **Situação de hoje:**
 - Só 4 pontos têm dados reais: 2 do Cunene, Huíla e Benguela.
@@ -118,13 +118,26 @@ Decidimos recomeçar com **duas províncias novas**: Cuanza Sul e Icolo e Bengo.
 
 ## Ordem
 
-1. **Walter:** pontos e CHIRPS real. Sem isto ninguém calibra.
-2. **Carlos e Victor, enquanto esperam:**
-   - as 8 variáveis e as janelas;
-   - os campos novos do motor: limites em % da normal (Carlos), conflito em p.p. e adiantamento desligável (Victor).
-3. **Todos:** calibração e seed com os dados reais.
-4. **Walter:** crons da época 2026/27. A demo depende disto.
-5. **Ensaio da demo** com a época real; replay só como plano B.
+Os três começam ao mesmo tempo.
+
+1. **Carlos e Victor, primeiro em conjunto: o fluxo do sistema.**
+   - Desenhar o caminho completo, de ponta a ponta: adesão (lavra, cultura, área), dados que o sistema deduz sozinho, cotação, apólice, época (índice provisório), decisão no fim + 10 dias, Operador, pagamento e notificação.
+   - Para cada passo, anotar: que dados entram e saem, que regra do Anexo se aplica (R-xx), o que é automático e o que é do Operador ou do gestor.
+   - Guardar o fluxo em `docs/` (diagrama + texto curto). É a referência para o backend e para o frontend.
+2. **Carlos e Victor, ao mesmo tempo: o que acrescentar no frontend.**
+   - A partir do fluxo, listar os ecrãs novos ou a mudar, e os campos da API que cada um precisa. Exemplos:
+     - decomposição do prémio (PP, PR, PC, PT) no simulador e na apólice;
+     - aviso «não se vende» com os limites propostos;
+     - limites em mm e em % da normal;
+     - ferramenta do gestor para ajustar o gatilho e ver a taxa;
+     - índice provisório da época real;
+     - escolha da cultura com uma apólice por cultura.
+   - Não inventar campos: o que a API ainda não tiver fica anotado como pedido ao backend.
+3. **Walter, em paralelo:** pontos de referência e CHIRPS real.
+4. **Carlos e Victor:** as 8 variáveis e as janelas de cada produto, e os campos novos do motor (limites em % da normal para o Carlos; conflito em p.p. e adiantamento desligável para o Victor).
+5. **Todos:** calibração e seed com os dados reais do Walter.
+6. **Walter:** crons da época 2026/27. A demo depende disto.
+7. **Ensaio da demo** com a época real; replay só como plano B.
 
 ## Como trabalhamos no repositório
 
