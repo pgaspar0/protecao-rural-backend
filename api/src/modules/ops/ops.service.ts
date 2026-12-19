@@ -17,7 +17,7 @@ import {
   DailyObsInput,
   evaluateWindow,
   ProductSchemaConfig,
-} from '@nossa/shared-engine';
+} from '@shared/engine';
 import { createHash } from 'crypto';
 import Decimal from 'decimal.js';
 import { AuditService } from '../../common/audit/audit.service';
@@ -139,7 +139,7 @@ export class OpsService {
     private readonly observationsService: ObservationsService,
     private readonly paymentsService: PaymentsService,
     private readonly notificationsService: NotificationsService,
-  ) {}
+  ) { }
 
   async findAll(query: QueryExceptionsDto = {}) {
     const where: Prisma.ExceptionCaseWhereInput = {};

@@ -6,7 +6,7 @@ import {
   HttpStatus,
   Logger,
 } from '@nestjs/common';
-import { EngineRuleError } from '@nossa/shared-engine';
+import { EngineRuleError } from '@shared/engine';
 import { Response } from 'express';
 import { RuleErrorPayload, RuleException } from './rule-exception';
 

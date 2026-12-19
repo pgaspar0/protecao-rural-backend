@@ -16,7 +16,7 @@ import {
   evaluateWindow,
   ProductSchemaConfig,
   TwoLayerExplanation,
-} from '@nossa/shared-engine';
+} from '@shared/engine';
 import Decimal from 'decimal.js';
 import { AuditService } from '../../common/audit/audit.service';
 import { AuthenticatedUser } from '../../common/auth/auth.types';
@@ -100,7 +100,7 @@ export class QuotesService {
     private readonly auditService: AuditService,
     private readonly clockService: ClockService,
     private readonly climateData: AngolaClimateDataService,
-  ) {}
+  ) { }
 
   private serializeQuote(quote: Quote, label: 'REAL' | 'SIMULADO' = 'REAL') {
     const explanation = quote.explanationJson as unknown as TwoLayerExplanation;
@@ -296,7 +296,7 @@ export class QuotesService {
       productVersion.product.code,
     );
 
-    // Evaluate 44-season historical payouts purely through @nossa/shared-engine + Decimal
+    // Evaluate 44-season historical payouts purely through @shared/engine + Decimal
     const historicalPayoutPcts: string[] = series.seasons.map((seasonObs) => {
       let weightedPct = new Decimal(0);
       for (const win of config.windows) {
@@ -371,7 +371,7 @@ export class QuotesService {
     );
     const expiresAt =
       now.getTime() <= subWindow.endMs &&
-      sevenDaysLater.getTime() > subWindow.endMs
+        sevenDaysLater.getTime() > subWindow.endMs
         ? await this.clockService.nowPlusMs(subWindow.endMs - now.getTime())
         : sevenDaysLater;
 

@@ -28,7 +28,7 @@ import {
   ReceiptVerificationResult,
   VerificationReceipt,
   verifyVerificationReceipt,
-} from '@nossa/shared-engine';
+} from '@shared/engine';
 import { createHash } from 'crypto';
 import Decimal from 'decimal.js';
 import { AuditService } from '../../common/audit/audit.service';
@@ -398,7 +398,7 @@ export class EvaluationService {
     private readonly paymentsService: PaymentsService,
     private readonly notificationsService: NotificationsService,
     private readonly climateData: AngolaClimateDataService,
-  ) {}
+  ) { }
 
   private hasSyntheticFailure(
     failuresRaw: unknown,

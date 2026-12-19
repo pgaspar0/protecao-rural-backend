@@ -4,7 +4,7 @@ import {
   PolicyStatus,
   QualityFlag,
 } from '@prisma/client';
-import { FORBIDDEN_CLIENT_TERMS } from '@nossa/shared-engine';
+import { FORBIDDEN_CLIENT_TERMS } from '@shared/engine';
 import { UssdService } from './ussd.service';
 
 describe('UssdService', () => {

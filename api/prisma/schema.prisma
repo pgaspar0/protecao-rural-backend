@@ -520,3 +520,27 @@ model Announcement {
 
   @@index([isActive, sortOrder])
 }
+
+enum PolicyRequestStatus {
+  PENDENTE
+  EM_ATENDIMENTO
+  CONCLUIDO
+  REJEITADO
+}
+
+model PolicyRequest {
+  id             String              @id @default(uuid())
+  ni             String
+  phoneNumber    String
+  insuranceValue Int
+  customerName   String?
+  source         String              @default("USSD")
+  status         PolicyRequestStatus @default(PENDENTE)
+  notes          String?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  @@index([status, createdAt])
+  @@index([ni])
+  @@index([phoneNumber])
+}

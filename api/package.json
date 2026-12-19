@@ -28,8 +28,8 @@
     "@nestjs/schedule": "^4.1.1",
     "@nestjs/swagger": "^7.4.2",
     "@nestjs/throttler": "^6.2.1",
-    "@nossa/shared-engine": "file:../shared",
     "@prisma/client": "^5.22.0",
+    "@shared/engine": "file:../shared",
     "argon2": "^0.41.1",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.1",
@@ -39,6 +39,7 @@
     "passport-jwt": "^4.0.1",
     "pdfmake": "^0.2.12",
     "reflect-metadata": "^0.2.2",
+    "resend": "^6.50.0",
     "rxjs": "^7.8.1",
     "swagger-ui-express": "^5.0.1"
   },

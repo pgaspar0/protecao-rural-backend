@@ -12,7 +12,7 @@ import {
   calculatePremium,
   evaluateWindow,
   ProductSchemaConfig,
-} from '@nossa/shared-engine';
+} from '@shared/engine';
 import Decimal from 'decimal.js';
 import { RuleException } from '../../common/filters/rule-exception';
 import { PrismaService } from '../../common/prisma/prisma.service';
@@ -42,25 +42,25 @@ const PROVINCE_STRESS_TARGETS: Array<{
   pixelId: string;
   zones: string[];
 }> = [
-  { norm: 'cabinda', province: 'Cabinda', pixelId: 'AO-CAB-01', zones: ['R1'] },
-  { norm: 'zaire', province: 'Zaire', pixelId: 'AO-ZAI-01', zones: ['R1'] },
-  { norm: 'uige', province: 'Uíge', pixelId: 'AO-UIG-01', zones: ['R1'] },
-  { norm: 'bengo', province: 'Bengo', pixelId: 'AO-BGO-01', zones: ['R1'] },
-  { norm: 'luanda', province: 'Luanda', pixelId: 'AO-LUA-01', zones: ['R1'] },
-  { norm: 'cuanza norte', province: 'Cuanza Norte', pixelId: 'AO-CNO-01', zones: ['R1'] },
-  { norm: 'malanje', province: 'Malanje', pixelId: 'AO-MAL-01', zones: ['R2'] },
-  { norm: 'lunda norte', province: 'Lunda Norte', pixelId: 'AO-LNO-01', zones: ['R2'] },
-  { norm: 'lunda sul', province: 'Lunda Sul', pixelId: 'AO-LSU-01', zones: ['R2'] },
-  { norm: 'cuanza sul', province: 'Cuanza Sul', pixelId: 'AO-CSU-01', zones: ['R3'] },
-  { norm: 'benguela', province: 'Benguela', pixelId: 'AO-BGU-01', zones: ['R3'] },
-  { norm: 'huambo', province: 'Huambo', pixelId: 'AO-HUA-01', zones: ['R3'] },
-  { norm: 'bie', province: 'Bié', pixelId: 'AO-BIE-01', zones: ['R4'] },
-  { norm: 'moxico', province: 'Moxico', pixelId: 'AO-MOX-01', zones: ['R4'] },
-  { norm: 'namibe', province: 'Namibe', pixelId: 'AO-NAM-01', zones: ['R5'] },
-  { norm: 'cunene', province: 'Cunene', pixelId: 'AO-CUN-CUANHAMA-01', zones: ['R5', 'R6'] },
-  { norm: 'huila', province: 'Huíla', pixelId: 'AO-HUI-01', zones: ['R6'] },
-  { norm: 'cuando cubango', province: 'Cuando Cubango', pixelId: 'AO-CCU-01', zones: ['R7'] },
-];
+    { norm: 'cabinda', province: 'Cabinda', pixelId: 'AO-CAB-01', zones: ['R1'] },
+    { norm: 'zaire', province: 'Zaire', pixelId: 'AO-ZAI-01', zones: ['R1'] },
+    { norm: 'uige', province: 'Uíge', pixelId: 'AO-UIG-01', zones: ['R1'] },
+    { norm: 'bengo', province: 'Bengo', pixelId: 'AO-BGO-01', zones: ['R1'] },
+    { norm: 'luanda', province: 'Luanda', pixelId: 'AO-LUA-01', zones: ['R1'] },
+    { norm: 'cuanza norte', province: 'Cuanza Norte', pixelId: 'AO-CNO-01', zones: ['R1'] },
+    { norm: 'malanje', province: 'Malanje', pixelId: 'AO-MAL-01', zones: ['R2'] },
+    { norm: 'lunda norte', province: 'Lunda Norte', pixelId: 'AO-LNO-01', zones: ['R2'] },
+    { norm: 'lunda sul', province: 'Lunda Sul', pixelId: 'AO-LSU-01', zones: ['R2'] },
+    { norm: 'cuanza sul', province: 'Cuanza Sul', pixelId: 'AO-CSU-01', zones: ['R3'] },
+    { norm: 'benguela', province: 'Benguela', pixelId: 'AO-BGU-01', zones: ['R3'] },
+    { norm: 'huambo', province: 'Huambo', pixelId: 'AO-HUA-01', zones: ['R3'] },
+    { norm: 'bie', province: 'Bié', pixelId: 'AO-BIE-01', zones: ['R4'] },
+    { norm: 'moxico', province: 'Moxico', pixelId: 'AO-MOX-01', zones: ['R4'] },
+    { norm: 'namibe', province: 'Namibe', pixelId: 'AO-NAM-01', zones: ['R5'] },
+    { norm: 'cunene', province: 'Cunene', pixelId: 'AO-CUN-CUANHAMA-01', zones: ['R5', 'R6'] },
+    { norm: 'huila', province: 'Huíla', pixelId: 'AO-HUI-01', zones: ['R6'] },
+    { norm: 'cuando cubango', province: 'Cuando Cubango', pixelId: 'AO-CCU-01', zones: ['R7'] },
+  ];
 
 const ZONE_DEFAULT_TARGETS: Record<string, { pixelId: string; province: string }> = {
   R1: { pixelId: 'AO-LUA-01', province: 'Luanda' },
@@ -142,7 +142,7 @@ export class PortfolioService {
     private readonly sourcesService: SourcesService,
     private readonly observationsService: ObservationsService,
     private readonly climateData: AngolaClimateDataService,
-  ) {}
+  ) { }
 
   async getDashboard(query: DashboardQueryDto = {}) {
     const campaignMode = query.campaignMode ?? CampaignMode.PRODUCTION;
@@ -408,21 +408,21 @@ export class PortfolioService {
     // Resolve target product config (default to pilot product)
     const productVersion = query.product_id
       ? await this.prisma.productVersion.findFirst({
-          where: {
-            productId: query.product_id.trim(),
-            status: ProductVersionStatus.PUBLISHED,
-          },
-          include: { product: true },
-          orderBy: { version: 'desc' },
-        })
+        where: {
+          productId: query.product_id.trim(),
+          status: ProductVersionStatus.PUBLISHED,
+        },
+        include: { product: true },
+        orderBy: { version: 'desc' },
+      })
       : await this.prisma.productVersion.findFirst({
-          where: {
-            status: ProductVersionStatus.PUBLISHED,
-            product: { isPilot: true },
-          },
-          include: { product: true },
-          orderBy: { version: 'desc' },
-        });
+        where: {
+          status: ProductVersionStatus.PUBLISHED,
+          product: { isPilot: true },
+        },
+        include: { product: true },
+        orderBy: { version: 'desc' },
+      });
 
     if (query.product_id && !productVersion) {
       throw new RuleException(
@@ -543,18 +543,18 @@ export class PortfolioService {
 
     const lossRatioWithoutSubsidy = totalPremiums.gt(ZERO)
       ? worstYearLoss
-          .div(totalPremiums)
-          .mul(HUNDRED)
-          .toDecimalPlaces(2, Decimal.ROUND_HALF_EVEN)
-          .toFixed(2)
+        .div(totalPremiums)
+        .mul(HUNDRED)
+        .toDecimalPlaces(2, Decimal.ROUND_HALF_EVEN)
+        .toFixed(2)
       : '0.00';
 
     const lossRatioWithSubsidy = farmerPremiums.gt(ZERO)
       ? worstYearLoss
-          .div(farmerPremiums)
-          .mul(HUNDRED)
-          .toDecimalPlaces(2, Decimal.ROUND_HALF_EVEN)
-          .toFixed(2)
+        .div(farmerPremiums)
+        .mul(HUNDRED)
+        .toDecimalPlaces(2, Decimal.ROUND_HALF_EVEN)
+        .toFixed(2)
       : '0.00';
 
     const retentionCap = totalPremiums.mul(new Decimal('2.5'));

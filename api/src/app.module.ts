@@ -27,6 +27,9 @@ import { ProductsModule } from './modules/products/products.module';
 import { QuotesModule } from './modules/quotes/quotes.module';
 import { SourcesModule } from './modules/sources/sources.module';
 import { UssdModule } from './modules/ussd/ussd.module';
+import { TelcoSmsModule } from './common/telco-sms/telco-sms.module';
+import { ResendModule } from './common/resend/resend.module';
+import { PolicyRequestsModule } from './modules/policy-requests/policy-requests.module';
 
 @Module({
   imports: [
@@ -88,6 +91,9 @@ import { UssdModule } from './modules/ussd/ussd.module';
     UssdModule,
     PortfolioModule,
     DemoModule,
+    TelcoSmsModule,
+    ResendModule,
+    PolicyRequestsModule,
   ],
   providers: [
     {
