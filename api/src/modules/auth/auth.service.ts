@@ -1,4 +1,4 @@
-import { HttpStatus, Inject, Injectable } from '@nestjs/common';
+import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { NotificationChannel, User, UserRole } from '@prisma/client';
 import { assertPlainLanguage } from '@shared/engine';
@@ -33,6 +33,8 @@ export interface SanitizedUser {
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly telcoSmsService: TelcoSmsService,
@@ -178,7 +180,10 @@ export class AuthService {
       throw error;
     }
 
-    this.resendService.sendEmail(created.email!, `Conta criada com sucesso. Bem-vindo a Nossa Protecção Rural, ${created.name}!`);
+    // Envio em segundo plano: uma falha do email nunca pode derrubar o processo nem o registo.
+    void this.resendService
+      .sendEmail(created.email, `Conta criada com sucesso. Bem-vindo a Nossa Protecção Rural, ${created.name}!`)
+      .catch((error: unknown) => this.logger.warn(`Falha ao enviar email de boas-vindas: ${String(error)}`));
 
     return { user: this.sanitizeUser(created) };
   }
@@ -207,9 +212,11 @@ export class AuthService {
 
     const otpResult = await this.authExternalPort.requestOtp(phone);
     const summaryText = `O seu código de acesso à NOSSA Protecção Rural é ${otpResult.otpCode}. Válido por 10 minutos.`;
-    console.log('Debug OTP:', { otpCode: otpResult.otpCode, reference: otpResult.reference });
-    this.telcoSmsService.sendSms(phone, summaryText);
     assertPlainLanguage(summaryText);
+    // Envio em segundo plano: uma falha do SMS real nunca pode derrubar o processo.
+    void this.telcoSmsService
+      .sendSms(phone, summaryText)
+      .catch((error: unknown) => this.logger.warn(`Falha ao enviar SMS: ${String(error)}`));
 
     await this.notificationExternalPort.dispatchNotification({
       userId: user.id,

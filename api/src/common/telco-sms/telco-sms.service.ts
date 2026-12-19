@@ -1,13 +1,16 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 
 @Injectable()
 export class TelcoSmsService {
+    private readonly logger = new Logger(TelcoSmsService.name);
 
     async sendSms(to: string, message: string) {
         const apiKey = process.env.TELCOSMS_API_KEY;
 
         if (!apiKey) {
-            throw new Error('TELCOSMS_API_KEY nao configurada.');
+            // Opcional: sem chave, o SMS fica só na caixa simulada (NotificationExternalPort).
+            this.logger.warn('TELCOSMS_API_KEY não configurada: SMS real não enviado.');
+            return null;
         }
 
         const res = await fetch('https://apps.telcosms.co.ao/api/v1/sms/send', {
