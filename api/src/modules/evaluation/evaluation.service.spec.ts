@@ -14,12 +14,12 @@ import { RuleException } from '../../common/filters/rule-exception';
 import { EvaluationService } from './evaluation.service';
 
 const PRODUCT_A_CONFIG: ProductSchemaConfig = {
-  productCode: 'PROD_A_CUNENE',
+  productCode: 'CS-MILHO',
   version: 1,
   inametParams: {
-    regionName: 'Cunene — Ombadja e Cuanhama',
+    regionName: 'Cuanza Sul (Cela, Amboim, Mussende)',
     climateZoneCode: 'R5',
-    crop: 'Massango',
+    crop: 'Milho',
     agriculturalCalendar: 'Out–Mai',
     cycleDurationDays: 120,
     phenologicalPhases: ['Germinação', 'Floração'],
@@ -66,7 +66,7 @@ function makeDailyObs(totalMm: number, days: number, sourceCode = 'FONTE_COMBINA
     id: `obs-${sourceCode}-${idx}`,
     sourceCode,
     datasetVersion: 'v3.0-2026',
-    pixelId: 'AO-CUN-OMBADJA-01',
+    pixelId: 'AO-CSU-CELA-EEAC',
     stationId: null,
     observedDate: `2026-12-${String((idx % 28) + 1).padStart(2, '0')}`,
     variable: 'PRECIP_MM' as const,
@@ -93,14 +93,14 @@ function makePolicy(overrides: Record<string, unknown> = {}) {
     capitalKz: 100000,
     farmerShareKz: 5160,
     sponsorShareKz: 7740,
-    user: { id: 'user-1', name: 'Dona Ndapandula', phone: '+244900000003' },
+    user: { id: 'user-1', name: 'Dona Esperança', phone: '+244900000003' },
     farm: {
       id: 'farm-1',
-      name: 'Lavra Ombadja',
-      province: 'Cunene',
-      municipality: 'Ombadja',
-      pixelId: 'AO-CUN-OMBADJA-01',
-      nearestInametStationId: 'FRESAN-OMBADJA-01',
+      name: 'Lavra Cela',
+      province: 'Cuanza Sul',
+      municipality: 'Cela',
+      pixelId: 'AO-CSU-CELA-EEAC',
+      nearestInametStationId: 'INAMET-CELA-EEAC',
       ggpenNdviBaseline: '0.36',
       slopePct: '1.4',
     },
@@ -109,7 +109,7 @@ function makePolicy(overrides: Record<string, unknown> = {}) {
       version: 1,
       settlementModel: SettlementModel.PARAMETRIC_AUTOMATIC,
       configJson: PRODUCT_A_CONFIG,
-      product: { id: 'prod-a', code: 'PROD_A_CUNENE', name: 'Produto A' },
+      product: { id: 'prod-a', code: 'CS-MILHO', name: 'Produto A' },
     },
     ...overrides,
   };
@@ -217,7 +217,7 @@ describe('EvaluationService', () => {
     observationsService = {
       getWindowObservations: jest.fn().mockResolvedValue([]),
       getEvidenceSnapshot: jest.fn().mockResolvedValue({
-        pixelId: 'AO-CUN-OMBADJA-01',
+        pixelId: 'AO-CSU-CELA-EEAC',
         ndvi: '0.48',
         spi3: '0.1',
         soilMoistureAnomaly: '0.0',
@@ -404,7 +404,7 @@ describe('EvaluationService', () => {
       return [];
     });
     observationsService.getEvidenceSnapshot.mockResolvedValue({
-      pixelId: 'AO-CUN-OMBADJA-01',
+      pixelId: 'AO-CSU-CELA-EEAC',
       ndvi: '0.24',
       spi3: '-1.60',
       soilMoistureAnomaly: '-1.45',
@@ -460,7 +460,7 @@ describe('EvaluationService', () => {
 
     const receipt = createVerificationReceipt({
       policyNumber: 'NS-PAR-2026-000001',
-      productCode: 'PROD_A_CUNENE',
+      productCode: 'CS-MILHO',
       productVersion: 1,
       capitalKz: '100000',
       windowConfig: PRODUCT_A_CONFIG.windows[0],
@@ -532,7 +532,7 @@ describe('EvaluationService', () => {
       { id: 'mgr-1', role: 'MANAGER' },
     );
     expect(observationsService.getWindowObservations).toHaveBeenCalledWith(
-      'AO-CUN-OMBADJA-01',
+      'AO-CSU-CELA-EEAC',
       'FONTE_COMBINADA_NACIONAL',
       '2026-12-01',
       '2027-01-10',
@@ -545,7 +545,7 @@ describe('EvaluationService', () => {
       { id: 'mgr-1', role: 'MANAGER' },
     );
     expect(observationsService.getWindowObservations).toHaveBeenCalledWith(
-      'AO-CUN-OMBADJA-01',
+      'AO-CSU-CELA-EEAC',
       'FONTE_COMBINADA_NACIONAL',
       '2026-12-01',
       '2027-02-20',
@@ -565,7 +565,7 @@ describe('EvaluationService', () => {
           id: `obs-${sourceCode}-${idx}`,
           sourceCode,
           datasetVersion: 'v3.0-2026',
-          pixelId: 'AO-CUN-OMBADJA-01',
+          pixelId: 'AO-CSU-CELA-EEAC',
           stationId: null,
           observedDate: dt,
           variable: 'PRECIP_MM' as const,
@@ -588,7 +588,7 @@ describe('EvaluationService', () => {
       return [];
     });
     observationsService.getEvidenceSnapshot.mockResolvedValue({
-      pixelId: 'AO-CUN-OMBADJA-01',
+      pixelId: 'AO-CSU-CELA-EEAC',
       ndvi: '0.25',
       spi3: '-1.50',
       soilMoistureAnomaly: '0.0',
@@ -602,7 +602,7 @@ describe('EvaluationService', () => {
 
     // With 3rd stress indicator (soilMoistureAnomaly = -1.5), SEGUNDA_OPINIAO opens with CDD = '10' & P30 = '60.0'
     observationsService.getEvidenceSnapshot.mockResolvedValue({
-      pixelId: 'AO-CUN-OMBADJA-01',
+      pixelId: 'AO-CSU-CELA-EEAC',
       ndvi: '0.25',
       spi3: '-1.50',
       soilMoistureAnomaly: '-1.50',

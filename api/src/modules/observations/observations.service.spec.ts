@@ -41,7 +41,7 @@ describe('ObservationsService', () => {
         {
           sourceCode: 'CHIRPS_V3_FINAL',
           datasetVersion: 'v3.0-2026',
-          pixelId: 'AO-CUN-CUANHAMA-01',
+          pixelId: 'AO-CSU-CELA-BAMBUCA',
           observedDate: '2018-12-10',
           variable: 'PRECIP_MM',
           valueDecimal: '18.0',
@@ -71,25 +71,25 @@ describe('ObservationsService', () => {
       datasetVersion: 'v3.0-2026',
       observations: [
         {
-          pixelId: 'AO-CUN-OMBADJA-01',
+          pixelId: 'AO-CSU-CELA-EEAC',
           observedDate: '2026-12-01',
           variable: ObservationVariable.PRECIP_MM,
           valueDecimal: -0.1,
         },
         {
-          pixelId: 'AO-CUN-OMBADJA-01',
+          pixelId: 'AO-CSU-CELA-EEAC',
           observedDate: '2026-12-02',
           variable: ObservationVariable.PRECIP_MM,
           valueDecimal: 300.1,
         },
         {
-          pixelId: 'AO-CUN-OMBADJA-01',
+          pixelId: 'AO-CSU-CELA-EEAC',
           observedDate: '2026-12-03',
           variable: ObservationVariable.PRECIP_MM,
           valueDecimal: 0,
         },
         {
-          pixelId: 'AO-CUN-OMBADJA-01',
+          pixelId: 'AO-CSU-CELA-EEAC',
           observedDate: '2026-12-04',
           variable: ObservationVariable.PRECIP_MM,
           valueDecimal: 300,
@@ -131,7 +131,7 @@ describe('ObservationsService', () => {
       sourceCode: 'CHIRPS_V3_FINAL',
       observations: [
         {
-          pixelId: 'AO-CUN-CUANHAMA-01',
+          pixelId: 'AO-CSU-CELA-BAMBUCA',
           observedDate: '2018-12-10',
           variable: ObservationVariable.PRECIP_MM,
           valueDecimal: '18.0',
@@ -238,7 +238,7 @@ describe('ObservationsService', () => {
         id: 'obs-1',
         sourceCode: 'GGPEN_TECH_AGRO',
         datasetVersion: 'tech-v1',
-        pixelId: 'AO-CUN-OMBADJA-01',
+        pixelId: 'AO-CSU-CELA-EEAC',
         stationId: null,
         observedDate: new Date('2026-12-20T00:00:00.000Z'),
         variable: ObservationVariable.NDVI,
@@ -253,7 +253,7 @@ describe('ObservationsService', () => {
         id: 'obs-2',
         sourceCode: 'ERA5_LAND',
         datasetVersion: 'v1',
-        pixelId: 'AO-CUN-OMBADJA-01',
+        pixelId: 'AO-CSU-CELA-EEAC',
         stationId: null,
         observedDate: new Date('2026-12-20T00:00:00.000Z'),
         variable: ObservationVariable.PRECIP_MM,
@@ -267,7 +267,7 @@ describe('ObservationsService', () => {
     ]);
 
     const snapshot = await service.getEvidenceSnapshot(
-      'AO-CUN-OMBADJA-01',
+      'AO-CSU-CELA-EEAC',
       '2026-12-01',
       '2026-12-31',
     );
@@ -282,7 +282,7 @@ describe('ObservationsService', () => {
         id: 'obs-old',
         sourceCode: 'FONTE_COMBINADA_NACIONAL',
         datasetVersion: 'v1',
-        pixelId: 'AO-CUN-OMBADJA-01',
+        pixelId: 'AO-CSU-CELA-EEAC',
         stationId: null,
         observedDate: new Date('2026-12-01T00:00:00.000Z'),
         variable: ObservationVariable.PRECIP_MM,
@@ -297,7 +297,7 @@ describe('ObservationsService', () => {
         id: 'obs-new',
         sourceCode: 'FONTE_COMBINADA_NACIONAL',
         datasetVersion: 'v2',
-        pixelId: 'AO-CUN-OMBADJA-01',
+        pixelId: 'AO-CSU-CELA-EEAC',
         stationId: null,
         observedDate: new Date('2026-12-01T00:00:00.000Z'),
         variable: ObservationVariable.PRECIP_MM,
@@ -311,7 +311,7 @@ describe('ObservationsService', () => {
     ]);
 
     const res = await service.getWindowObservations(
-      'AO-CUN-OMBADJA-01',
+      'AO-CSU-CELA-EEAC',
       'FONTE_COMBINADA_NACIONAL',
       '2026-12-01',
       '2026-12-31',

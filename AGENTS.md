@@ -8,7 +8,7 @@
 ## 1. Contexto do Projecto e Critérios do Hackathon
 
 - **Evento:** 3.ª Edição do Hackathon NOSSA Seguros | ITEL — *Protecção Rural: Seguro Paramétrico Agrícola* (Apoio: INAMET, GGPEN, Angola Telecom).
-- **Produto Piloto (Produto A):** Seca · Massango (milheto) · Cunene (Ombadja e Cuanhama) · Campanha 2026/2027 · Janela única `01/12 a 31/03` · Limite de activação `T = 310 mm`, saída `E = 185 mm`, curva linear `C × (310 − R) / 125` · Tarifa provisória `12,9%` (8 pagamentos em 44 anos) · Subscrição `15/09 a 31/10`.
+- **Produtos piloto (Cuanza Sul, seca):** `CS-MILHO` (piloto), `CS-BATATA`, `CS-FEIJAO-1`, `CS-FEIJAO-2` · Estação INAMET de referência até 20 km da lavra · Índice `I = chuva ÷ normal × 100` com escalões 75/60/45% → 25/50/100% (Anexo A.5, limites estritos; mm por estação, nunca no produto) · Prémio Anexo A.3 (λ 0,30/0,40, encargos 25%, máximo 12%) · Seca decidida só no fim + 10 dias · Referência: CS-MILHO em Cela EEAC, 7,14% (7 143 Kz em 100 000 Kz).
 - **Plataforma Genérica:** Região, cultura, calendário, direcção do risco (`SECA`, `EXCESSO`, `AMBOS`), janelas, curva (`LINEAR` ou `ESCALOES`) e modelo de liquidação (`PARAMETRIC_AUTOMATIC`, `HYBRID_REMOTE_SENSING`, `TRADITIONAL_INDEMNITY`) são **configuração versionada de produto**, nunca código rígido.
 - **Critérios de Avaliação:** Adequação ao problema e valor para o cliente (20%) · Funcionamento completo do processo (20%) · Qualidade do indicador, dados e controlo do risco de base (15%) · Produto, preço e sustentabilidade financeira (15%) · Segurança, conformidade e auditoria (10%) · Capacidade de integração com a NOSSA (10%) · Facilidade de utilização (5%) · Plano de evolução para produção (5%).
 - **8 Condições Eliminatórias (NUNCA violar):**

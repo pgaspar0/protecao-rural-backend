@@ -1653,7 +1653,7 @@
             "required": false,
             "in": "query",
             "schema": {
-              "example": "Ombadja",
+              "example": "Cela",
               "type": "string"
             }
           },
@@ -2068,7 +2068,7 @@
         "properties": {
           "name": {
             "type": "string",
-            "example": "Dona Ndapandula"
+            "example": "Dona Esperança"
           },
           "phone": {
             "type": "string",
@@ -2080,14 +2080,14 @@
           },
           "email": {
             "type": "string",
-            "example": "ndapandula@rural.ao"
+            "example": "esperanca@rural.ao"
           },
           "password": {
             "type": "string"
           },
           "cooperativeName": {
             "type": "string",
-            "example": "Cooperativa FRESAN Ombadja"
+            "example": "Cooperativa Agrícola da Cela"
           }
         },
         "required": [
@@ -2148,23 +2148,23 @@
         "properties": {
           "name": {
             "type": "string",
-            "example": "Lavra Ombadja Piloto"
+            "example": "Lavra Piloto da Cela"
           },
           "province": {
             "type": "string",
-            "example": "Cunene"
+            "example": "Cuanza Sul"
           },
           "municipality": {
             "type": "string",
-            "example": "Ombadja"
+            "example": "Cela"
           },
           "lat": {
             "type": "number",
-            "example": -16.7467
+            "example": -11.3
           },
           "lon": {
             "type": "number",
-            "example": 14.98
+            "example": 15.05
           },
           "declaredAreaHa": {
             "type": "number",
@@ -2172,7 +2172,7 @@
           },
           "declaredCrop": {
             "type": "string",
-            "example": "massango"
+            "example": "milho"
           },
           "climateZone": {
             "type": "string",
@@ -2336,7 +2336,7 @@
         "properties": {
           "cooperativeName": {
             "type": "string",
-            "example": "COOP_OMBADJA_UNIDA"
+            "example": "COOP_CELA_UNIDA"
           },
           "productVersionId": {
             "type": "string",
@@ -2376,11 +2376,11 @@
         "properties": {
           "pixelId": {
             "type": "string",
-            "example": "AO-CUN-OMBADJA-01"
+            "example": "AO-CSU-CELA-EEAC"
           },
           "stationId": {
             "type": "string",
-            "example": "INAMET-ONDJIVA-01"
+            "example": "INAMET-CELA-EEAC"
           },
           "observedDate": {
             "type": "string",
@@ -2442,7 +2442,7 @@
           },
           "pixelId": {
             "type": "string",
-            "example": "AO-CUN-OMBADJA-01"
+            "example": "AO-CSU-CELA-EEAC"
           },
           "isSimulated": {
             "type": "boolean",
@@ -2494,7 +2494,7 @@
           },
           "productCode": {
             "type": "string",
-            "example": "PROD_A_CUNENE"
+            "example": "CS-MILHO"
           },
           "productVersion": {
             "type": "number",
@@ -2705,12 +2705,10 @@
           "season": {
             "type": "string",
             "enum": [
-              "2010/11",
-              "2012/13",
-              "2018/19",
-              "2023/24"
+              "2016/17",
+              "1999/00"
             ],
-            "example": "2018/19"
+            "example": "2016/17"
           },
           "speed": {
             "type": "string",
@@ -2726,7 +2724,7 @@
           },
           "dekadKey": {
             "type": "string",
-            "example": "2019-02-D2"
+            "example": "2017-01-D1"
           }
         },
         "required": [

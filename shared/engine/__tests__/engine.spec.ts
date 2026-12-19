@@ -34,12 +34,12 @@ describe('Pure Actuarial Engine (T01-T09: RN-07, RN-14, RN-32, RN-33, RN-56, RN-
   };
 
   const prodAConfig: ProductSchemaConfig = {
-    productCode: 'PROD_A_CUNENE',
+    productCode: 'CS-MILHO',
     version: 1,
     inametParams: {
-      regionName: 'Cunene — Ombadja e Cuanhama',
+      regionName: 'Cuanza Sul (Cela, Amboim, Mussende)',
       climateZoneCode: 'R5',
-      crop: 'Massango',
+      crop: 'Milho',
       agriculturalCalendar: 'Out-Mai',
       cycleDurationDays: 120,
       phenologicalPhases: ['Sementeira', 'Crescimento', 'Floração', 'Maturação'],
@@ -340,7 +340,7 @@ describe('Pure Actuarial Engine (T01-T09: RN-07, RN-14, RN-32, RN-33, RN-56, RN-
     it('generates verifiable SHA-256 receipt, preserves hash across JSON round-trip, and detects tampering', () => {
       const receipt = createVerificationReceipt({
         policyNumber: 'NS-PAR-2026-000001',
-        productCode: 'PROD_A_CUNENE',
+        productCode: 'CS-MILHO',
         productVersion: 1,
         capitalKz: '100000',
         windowConfig: prodAWindow,
@@ -387,7 +387,7 @@ describe('Pure Actuarial Engine (T01-T09: RN-07, RN-14, RN-32, RN-33, RN-56, RN-
     it('supports ADVANCE receipt creation and verification', () => {
       const advReceipt = createVerificationReceipt({
         policyNumber: 'NS-PAR-2026-000002',
-        productCode: 'PROD_A_CUNENE',
+        productCode: 'CS-MILHO',
         productVersion: 1,
         capitalKz: '100000',
         windowConfig: prodAWindow,
@@ -505,7 +505,7 @@ describe('Pure Actuarial Engine (T01-T09: RN-07, RN-14, RN-32, RN-33, RN-56, RN-
 
     it('enforces plain-language blocklist on client summary and rejects forbidden terms (RN-89)', () => {
       const exp = buildExplanation({
-        crop: 'massango',
+        crop: 'milho',
         direction: 'SECA',
         observedMm: '195.3',
         triggerMm: '310.0',
@@ -568,7 +568,7 @@ describe('Pure Actuarial Engine (T01-T09: RN-07, RN-14, RN-32, RN-33, RN-56, RN-
 
       expect(() =>
         buildExplanation({
-          crop: 'massango',
+          crop: 'milho',
           direction: 'SECA',
           triggerMm: '310.0',
           exitMm: '185.0',

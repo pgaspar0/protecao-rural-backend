@@ -20,7 +20,7 @@ describe('JwtAuthGuard (RN-AUTH)', () => {
         findUnique: jest.fn().mockResolvedValue({
           id: 'user-1',
           role: UserRole.CLIENT,
-          name: 'Dona Ndapandula',
+          name: 'Dona Esperança',
           email: null,
           phone: '+244900000003',
           isActive: true,
@@ -141,7 +141,7 @@ describe('JwtAuthGuard (RN-AUTH)', () => {
     expect(request.user).toEqual({
       id: 'user-1',
       role: UserRole.CLIENT,
-      name: 'Dona Ndapandula',
+      name: 'Dona Esperança',
       email: undefined,
       phone: '+244900000003',
     });

@@ -40,13 +40,13 @@ describe('OpsService', () => {
       season: '2026/27',
       capitalKz: 100000,
       user: { id: 'user-1', phone: '+244900000003' },
-      farm: { pixelId: 'AO-CUN-OMBADJA-01' },
+      farm: { pixelId: 'AO-CSU-CELA-EEAC' },
       productVersion: {
         version: 1,
         settlementModel: SettlementModel.PARAMETRIC_AUTOMATIC,
-        product: { code: 'PROD_A_CUNENE' },
+        product: { code: 'CS-MILHO' },
         configJson: {
-          inametParams: { regionName: 'Cunene', crop: 'Massango' },
+          inametParams: { regionName: 'Cuanza Sul', crop: 'Milho' },
           settlementModel: 'PARAMETRIC_AUTOMATIC',
           windows: [
             {

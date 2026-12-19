@@ -15,16 +15,16 @@ describe('PoliciesService', () => {
   const clientUser = {
     id: 'client-1',
     role: UserRole.CLIENT,
-    name: 'Dona Ndapandula',
+    name: 'Dona Esperança',
   };
 
   const productAConfig = {
-    productCode: 'PROD_A_CUNENE',
+    productCode: 'CS-MILHO',
     version: 1,
     inametParams: {
-      regionName: 'Cunene — Ombadja e Cuanhama',
+      regionName: 'Cuanza Sul (Cela, Amboim, Mussende)',
       climateZoneCode: 'R5',
-      crop: 'Massango',
+      crop: 'Milho',
     },
     settlementModel: 'PARAMETRIC_AUTOMATIC',
     subscriptionStartMonthDay: '09-15',
@@ -163,7 +163,7 @@ describe('PoliciesService', () => {
       status: QuoteStatus.ACTIVE,
       expiresAt: new Date('2026-10-31T23:59:59.999Z'),
       policy: null,
-      productVersion: { configJson: productAConfig, product: { code: 'PROD_A_CUNENE' } },
+      productVersion: { configJson: productAConfig, product: { code: 'CS-MILHO' } },
     });
 
     await expect(
@@ -183,7 +183,7 @@ describe('PoliciesService', () => {
       status: QuoteStatus.ACTIVE,
       expiresAt: new Date('2026-10-08T10:00:00.000Z'),
       policy: null,
-      productVersion: { configJson: productAConfig, product: { code: 'PROD_A_CUNENE' } },
+      productVersion: { configJson: productAConfig, product: { code: 'CS-MILHO' } },
     });
 
     await expect(
@@ -200,7 +200,7 @@ describe('PoliciesService', () => {
       status: QuoteStatus.ACTIVE,
       expiresAt: new Date('2026-10-16T10:00:00.000Z'),
       policy: null,
-      productVersion: { configJson: productAConfig, product: { code: 'PROD_A_CUNENE' } },
+      productVersion: { configJson: productAConfig, product: { code: 'CS-MILHO' } },
     });
     prisma.policy.findFirst.mockResolvedValueOnce({ id: 'existing-policy' });
 
@@ -226,7 +226,7 @@ describe('PoliciesService', () => {
       status: QuoteStatus.ACTIVE,
       expiresAt: new Date('2026-10-22T10:00:00.000Z'),
       policy: null,
-      productVersion: { configJson: productAConfig, product: { code: 'PROD_A_CUNENE' } },
+      productVersion: { configJson: productAConfig, product: { code: 'CS-MILHO' } },
     });
     prisma.policy.findFirst
       .mockResolvedValueOnce(null) // RN-05 check
@@ -264,8 +264,8 @@ describe('PoliciesService', () => {
       acceptedAt: nowDate,
       acceptedTermsVersion: 'v1.0',
       user: { id: 'client-1', phone: '+244923000111' },
-      farm: { id: 'farm-1', municipality: 'Ombadja' },
-      productVersion: { version: 1, product: { code: 'PROD_A_CUNENE' } },
+      farm: { id: 'farm-1', municipality: 'Cela' },
+      productVersion: { version: 1, product: { code: 'CS-MILHO' } },
     });
     prisma.policy.updateMany.mockResolvedValue({ count: 1 });
     prisma.policy.findUniqueOrThrow.mockResolvedValue({
@@ -328,8 +328,8 @@ describe('PoliciesService', () => {
       acceptedAt: nowDate,
       acceptedTermsVersion: 'v1.0',
       user: { id: 'client-1', phone: '+244923000111' },
-      farm: { id: 'farm-1', municipality: 'Ombadja' },
-      productVersion: { version: 1, product: { code: 'PROD_A_CUNENE' } },
+      farm: { id: 'farm-1', municipality: 'Cela' },
+      productVersion: { version: 1, product: { code: 'CS-MILHO' } },
     }));
 
     prisma.policy.updateMany.mockImplementation(async ({ where, data }: any) => {
@@ -408,8 +408,8 @@ describe('PoliciesService', () => {
       acceptedAt: nowDate,
       acceptedTermsVersion: 'v1.0',
       user: { id: 'client-1', phone: '+244923000111' },
-      farm: { id: 'farm-1', municipality: 'Ombadja' },
-      productVersion: { version: 1, product: { code: 'PROD_A_CUNENE' } },
+      farm: { id: 'farm-1', municipality: 'Cela' },
+      productVersion: { version: 1, product: { code: 'CS-MILHO' } },
     });
     issuanceExternalPort.registerPolicyIssuance.mockRejectedValueOnce(
       new Error('Issuance gateway timeout'),
@@ -499,7 +499,7 @@ describe('PoliciesService', () => {
       productVersionId: 'pv-frozen-v1',
       season: '2026/27',
       campaignMode: CampaignMode.PRODUCTION,
-      farm: { pixelId: 'AO-CUN-OMBADJA-01' },
+      farm: { pixelId: 'AO-CSU-CELA-EEAC' },
       productVersion: { version: 1, configJson: productAConfig },
       indexReadings: [],
     });
@@ -526,22 +526,22 @@ describe('PoliciesService', () => {
       farmerShareKz: 5160,
       sponsorShareKz: 7740,
       externalIssuanceRef: 'NOSSA-SIM-ISS-001',
-      user: { name: 'Dona Ndapandula', documentId: '004512345CN041' },
+      user: { name: 'Dona Esperança', documentId: '004512345CN041' },
       farm: {
-        name: 'Lavra Ombadja',
-        municipality: 'Ombadja',
-        province: 'Cunene',
+        name: 'Lavra Cela',
+        municipality: 'Cela',
+        province: 'Cuanza Sul',
         declaredAreaHa: '1.50',
-        declaredCrop: 'massango',
+        declaredCrop: 'milho',
       },
       productVersion: {
         version: 1,
         configJson: productAConfig,
-        product: { name: 'Seguro Paramétrico de Seca — Massango Cunene' },
+        product: { name: 'Seguro Paramétrico de Seca — Milho Cuanza Sul' },
       },
       quote: {
         explanationJson: {
-          summary: 'Protecção para a sua lavra de Massango contra seca com chuva mínima para receber abaixo de 310.0 mm.',
+          summary: 'Protecção para a sua lavra de Milho contra seca com chuva mínima para receber abaixo de 310.0 mm.',
           calculation: { rules: ['RN-10'] },
         },
       },
@@ -565,7 +565,7 @@ describe('PoliciesService', () => {
       version: 1,
       status: 'PUBLISHED',
       configJson: productAConfig,
-      product: { id: 'prod-a', code: 'PROD_A_CUNENE', active: true },
+      product: { id: 'prod-a', code: 'CS-MILHO', active: true },
     });
 
     // 1. RN-02 mismatch even when productVersionId is explicitly provided
@@ -577,7 +577,7 @@ describe('PoliciesService', () => {
       municipality: 'Baía Farta',
       climateZone: 'R7',
       pixelId: 'AO-BGU-01',
-      declaredCrop: 'massango',
+      declaredCrop: 'milho',
       owner: { id: 'client-1', phone: '+244923000111' },
     });
     await expect(
@@ -593,10 +593,10 @@ describe('PoliciesService', () => {
       id: 'farm-cafe',
       ownerId: 'client-1',
       name: 'Lavra Café',
-      province: 'Cunene',
-      municipality: 'Ombadja',
+      province: 'Cuanza Sul',
+      municipality: 'Cela',
       climateZone: 'R5',
-      pixelId: 'AO-CUN-OMBADJA-01',
+      pixelId: 'AO-CSU-CELA-EEAC',
       declaredCrop: 'cafe',
       owner: { id: 'client-1', phone: '+244923000111' },
     });
@@ -612,12 +612,12 @@ describe('PoliciesService', () => {
     prisma.farm.findUnique.mockResolvedValue({
       id: 'farm-ok',
       ownerId: 'client-1',
-      name: 'Lavra Ombadja',
-      province: 'Cunene',
-      municipality: 'Ombadja',
+      name: 'Lavra Cela',
+      province: 'Cuanza Sul',
+      municipality: 'Cela',
       climateZone: 'R5',
-      pixelId: 'AO-CUN-OMBADJA-01',
-      declaredCrop: 'massango',
+      pixelId: 'AO-CSU-CELA-EEAC',
+      declaredCrop: 'milho',
       owner: { id: 'client-1', phone: '+244923000111' },
     });
     prisma.policy.findFirst.mockResolvedValueOnce({ id: 'existing-pol' });
@@ -680,7 +680,7 @@ describe('PoliciesService', () => {
     }));
 
     const enrolled = await service.cooperativeEnroll(managerUser, {
-      cooperativeName: 'COOP_OMBADJA',
+      cooperativeName: 'COOP_CELA',
       productVersionId: 'pv-prod-a',
       members: [{ farmId: 'farm-ok', capitalKz: 50000 }],
     });
@@ -710,18 +710,18 @@ describe('PoliciesService', () => {
       version: 1,
       status: 'PUBLISHED',
       configJson: productAConfig,
-      product: { id: 'prod-a', code: 'PROD_A_CUNENE', active: true },
+      product: { id: 'prod-a', code: 'CS-MILHO', active: true },
     });
 
     const validFarm = {
       id: 'farm-ok-1',
       ownerId: 'client-1',
-      name: 'Lavra Ombadja 1',
-      province: 'Cunene',
-      municipality: 'Ombadja',
+      name: 'Lavra Cela 1',
+      province: 'Cuanza Sul',
+      municipality: 'Cela',
       climateZone: 'R5',
-      pixelId: 'AO-CUN-OMBADJA-01',
-      declaredCrop: 'massango',
+      pixelId: 'AO-CSU-CELA-EEAC',
+      declaredCrop: 'milho',
       owner: { id: 'client-1', phone: '+244923000111' },
     };
     const invalidFarm = {
@@ -732,7 +732,7 @@ describe('PoliciesService', () => {
       municipality: 'Baía Farta',
       climateZone: 'R7',
       pixelId: 'AO-BGU-01',
-      declaredCrop: 'massango',
+      declaredCrop: 'milho',
       owner: { id: 'client-2', phone: '+244923000222' },
     };
 
@@ -810,17 +810,17 @@ describe('PoliciesService', () => {
       version: 1,
       status: 'PUBLISHED',
       configJson: productAConfig,
-      product: { id: 'prod-a', code: 'PROD_A_CUNENE', active: true },
+      product: { id: 'prod-a', code: 'CS-MILHO', active: true },
     });
     prisma.farm.findUnique.mockResolvedValue({
       id: 'farm-ok',
       ownerId: 'client-1',
-      name: 'Lavra Ombadja',
-      province: 'Cunene',
-      municipality: 'Ombadja',
+      name: 'Lavra Cela',
+      province: 'Cuanza Sul',
+      municipality: 'Cela',
       climateZone: 'R5',
-      pixelId: 'AO-CUN-OMBADJA-01',
-      declaredCrop: 'massango',
+      pixelId: 'AO-CSU-CELA-EEAC',
+      declaredCrop: 'milho',
       owner: { id: 'client-1', phone: '+244923000111' },
     });
     prisma.policy.findFirst.mockResolvedValue(null);
@@ -835,7 +835,7 @@ describe('PoliciesService', () => {
     );
 
     const res = await service.cooperativeEnroll(managerUser, {
-      cooperativeName: 'COOP_OMBADJA',
+      cooperativeName: 'COOP_CELA',
       productVersionId: 'pv-prod-a',
       members: [{ farmId: 'farm-ok', capitalKz: 50000 }],
     });

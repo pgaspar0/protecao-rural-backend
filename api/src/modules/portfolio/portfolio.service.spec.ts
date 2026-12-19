@@ -29,7 +29,7 @@ describe('PortfolioService', () => {
             farmerShareKz: 5160,
             sponsorShareKz: 7740,
             sponsorReceivableStatus: 'A_RECEBER',
-            user: { id: 'u1', name: 'Ndapandula', phone: '+244900000003', cooperativeName: 'FRESAN' },
+            user: { id: 'u1', name: 'Esperança', phone: '+244900000003', cooperativeName: 'Cela' },
             farm: { id: 'f1', name: 'Lavra', province: 'Cuanza Sul', municipality: 'Cela', climateZone: 'R3', pixelId: 'AO-CSU-CELA-EEAC', declaredCrop: 'milho' },
             productVersion: {
               id: 'pv1',
@@ -112,7 +112,7 @@ describe('PortfolioService', () => {
       readCacheJsonWithManifestCheck: jest.fn().mockReturnValue({
         data: {
           pixels: {
-            'AO-CUN-CUANHAMA-01': {
+            'AO-CSU-CELA-BAMBUCA': {
               seasons: [
                 { season: '2018/19', decisionRainfallMm: '195.3', era5QmRainfallMm: '202.0', payoutPct: '91.76', conflictDetected: false },
               ],

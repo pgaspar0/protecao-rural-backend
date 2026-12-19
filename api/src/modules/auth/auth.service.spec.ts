@@ -76,22 +76,22 @@ describe('AuthService', () => {
     prisma.user.create.mockResolvedValue({
       id: 'user-1',
       role: UserRole.CLIENT,
-      name: 'Dona Ndapandula',
+      name: 'Dona Esperança',
       phone: '+244923000111',
       email: null,
       documentId: '004512345CN041',
       passwordHash: null,
-      cooperativeName: 'FRESAN',
+      cooperativeName: 'Cela',
       isActive: true,
       createdAt: fixedCreatedAt,
       updatedAt: fixedCreatedAt,
     });
 
     const result = await service.register({
-      name: 'Dona Ndapandula',
+      name: 'Dona Esperança',
       phone: '+244923000111',
       documentId: '004512345CN041',
-      cooperativeName: 'FRESAN',
+      cooperativeName: 'Cela',
     });
 
     expect((result as any).accessToken).toBeUndefined();
@@ -126,7 +126,7 @@ describe('AuthService', () => {
     prisma.user.findUnique.mockResolvedValue({
       id: 'user-1',
       role: UserRole.CLIENT,
-      name: 'Dona Ndapandula',
+      name: 'Dona Esperança',
       phone: '+244923000111',
       isActive: true,
     });
@@ -156,7 +156,7 @@ describe('AuthService', () => {
     prisma.user.findUnique.mockResolvedValue({
       id: 'user-1',
       role: UserRole.CLIENT,
-      name: 'Dona Ndapandula',
+      name: 'Dona Esperança',
       phone: '+244923000111',
       email: null,
       documentId: '004512345CN041',

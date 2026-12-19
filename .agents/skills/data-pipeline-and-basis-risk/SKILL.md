@@ -28,7 +28,7 @@ Use this runbook to guarantee that external climate/satellite data is decoupled,
 
 3. **National Coverage (18 Provinces / 7 INAMET Zones) & High-Res Pilot**:
    - Verify `data/cache/` covers representative pixels/stations for all **18 Angolan provinces** mapped to INAMET's **7 climate zones (`R1` to `R7`, de Sousa Afonso et al., 2025)** so Produto B creation works live in `G3` for any province.
-   - Verify high-resolution pixel/station series exist for **Cunene (Ombadja, Cuanhama — Produto A)** and **Huíla / Benguela (Produto B)**.
+   - Verify high-resolution pixel/station series exist for **Cuanza Sul (estações INAMET Cela EEAC, Cela Bambuca, Gabela, Mussende — produtos CS-*)** and **Huíla / Benguela (Produto B)**.
    - Verify `data/replay/` contains deterministic dekadal replay files for `2010/11` (normal, `724.0 mm`), `2018/19` (severe drought, `195.3 mm`), and `2023/24` (near threshold / El Niño).
 
 4. **GGPEN Tech-Agro & Second Opinion (`RN-85`, `RN-88`, `RN-94`)**:

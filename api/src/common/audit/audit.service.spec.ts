@@ -94,7 +94,7 @@ describe('AuditService (RN-52)', () => {
       entityType: 'Product',
       entityId: 'prod-1',
       ruleCode: 'RN-08',
-      payloadJson: { code: 'PROD_A_CUNENE' },
+      payloadJson: { code: 'CS-MILHO' },
     });
     const e2 = await auditService.record(null, {
       actorId: 'user-2',
@@ -103,7 +103,7 @@ describe('AuditService (RN-52)', () => {
       entityType: 'Farm',
       entityId: 'farm-1',
       ruleCode: 'RN-02',
-      payloadJson: { province: 'Cunene', municipality: 'Ombadja' },
+      payloadJson: { province: 'Cuanza Sul', municipality: 'Cela' },
     });
     const e3 = await auditService.record(null, {
       actorId: 'user-2',

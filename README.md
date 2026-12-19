@@ -6,21 +6,14 @@ Plataforma modular e configurável de seguro paramétrico agrícola desenvolvida
 
 ## 1. Visão Geral do Projecto
 
-### Produto Piloto (Produto A · `PROD_A_CUNENE`)
-- **Risco & Cultura:** Seca · Massango (milheto)
-- **Região Piloto:** Província do Cunene — Municípios de **Ombadja** (Zona INAMET `R5`) e **Cuanhama** (Zona INAMET `R6`)
-- **Campanha & Janela:** Campanha `2026/2027` · Janela única `01/12 a 31/03` · Período de subscrição `15/09 a 31/10`
-- **Curva Paramétrica Linear:**
-  - Limite de activação (`T`): `310,0 mm`
-  - Limite de saída (`E`): `185,0 mm`
-  - Fórmula: `Indemnização = C × (310 − R) / 125` (limitada ao capital `C`, truncada com `ROUND_DOWN` a Kwanzas inteiros)
-- **Calibração Histórica:** 8 activações em 44 anos (`1981/82–2024/25`), tarifa provisória **`12,9%`**
-- **Casos de Referência Obrigatórios (`C = 100 000 Kz`):**
-  - `2010/11` (`R = 724.0 mm`): `0 Kz` (`0%`, não activa)
-  - `2012/13` (`R = 261.4 mm`): `38 880 Kz`
-  - `2018/19` (`R = 195.3 mm`): `91 760 Kz`
-  - Limite de saída (`R = 185.0 mm` ou `120.0 mm`): `100 000 Kz` (`100%`)
-  - Truncagem (`R = 309.9 mm`): `80 Kz` (`ROUND_DOWN`)
+### Produtos piloto: seca no Cuanza Sul (`CS-MILHO`, `CS-BATATA`, `CS-FEIJAO-1`, `CS-FEIJAO-2`)
+- **Região:** Província do Cuanza Sul (Zona INAMET `R3`): estações INAMET de **Cela EEAC**, **Cela Bambuca**, **Gabela** e **Mussende** (virtual). A lavra usa a estação mais próxima, até **20 km** (Anexo A.1/A.4); fora do raio não há cobertura.
+- **Culturas e janelas (provisórias, a confirmar com FAO GIEWS / INAMET):** milho `01/11–31/03` (piloto) · batata-doce `01/11–fim de Fev` · feijão 1.ª época `01/10–31/12` · feijão 2.ª época `01/02–30/04`.
+- **Índice (Anexo A.5):** `I = chuva acumulada ÷ normal da estação × 100`. Seca: `I < 75%` → 25% do capital · `I < 60%` → 50% · `I < 45%` → 100% (limites estritos). A normal e os limites em mm são de cada estação (`data/cache/cuanza_sul_inamet_1991_2025.json`); o produto guarda só as percentagens.
+- **Prémio (Anexo A.2/A.3):** burning cost com PE (média de r) e σ populacional; `PR = C·(PE + λσ)`, λ `0,30` (estação com ≥ 30 épocas) ou `0,40` (estação virtual); `PC = PR ÷ (1 − 25%)`; acima de `12%` não se vende. Impostos e prémio mínimo a `0` até a NOSSA confirmar.
+- **Decisão:** seca só no fim do período + 10 dias; adiantamento desligado por defeito.
+- **Caso de referência (`C = 100 000 Kz`, CS-MILHO em Cela EEAC):** 34 épocas válidas, normal `737,0 mm`, limites `552,75 / 442,20 / 331,65 mm`; 4 secas ligeiras (2000/01, 2011/12, 2016/17, 2020/21) → PE `2,94%`, σ `8,05%`, prémio `7 143 Kz` (`7,14%`), dos quais `4 285 Kz` de subsídio (60%) e `2 858 Kz` do agricultor. Réplica 2016/17: `445,1 mm` (`I = 60,39%`) → `25 000 Kz`.
+- **Calibração completa por estação e cultura:** `docs/calibracao-cuanza-sul.md` (gerada por `data/pipeline/build_cuanza_sul.py`).
 
 ### Plataforma Genérica Configurável
 Região, cultura, calendário agrícola, direcção do risco (`SECA`, `EXCESSO`, `AMBOS`), janelas, modo de curva (`LINEAR` ou `ESCALOES`) e modelo de liquidação (`PARAMETRIC_AUTOMATIC`, `HYBRID_REMOTE_SENSING`, `TRADITIONAL_INDEMNITY`) são **configuração versionada de produto** (`ProductVersion`), sem código rígido. Inclui o **Produto B (`PROD_B_EXCESSO`)** configurável via Product Studio (ex.: Milho · Excesso de Chuva · Huíla/Benguela).
@@ -65,7 +58,7 @@ nossa/
    - Dependência única de runtime: `decimal.js` + módulo nativo `crypto` do Node.js (zero NestJS, Prisma, `fs` ou `process.env`).
 2. **`data/` (`data/pipeline/`):**
    - Pipeline Python 3.11+ offline com conectores acopláveis (`chirps_connector.py`, `inamet_connector.py`, `era5_connector.py`, `ggpen_tech_agro_connector.py`) que gera:
-     - `data/cache/*.json` e `data/cache/manifest.json` (verificação SHA-256) cobrindo todas as **18 províncias / 7 zonas climáticas do INAMET (`R1`–`R7`)** e séries de 44 anos para Cunene e Huíla/Benguela.
+     - `data/cache/*.json` e `data/cache/manifest.json` (verificação SHA-256) cobrindo todas as **18 províncias / 7 zonas climáticas do INAMET (`R1`–`R7`)** e séries de 44 anos para Huíla/Benguela e as séries INAMET 1991–2025 das estações do Cuanza Sul.
      - `data/replay/{2010_11,2012_13,2018_19,2023_24}.csv` (séries decadiais com `p95_remaining_mm`, NDVI, SPI-3 e CDD).
      - `data/ml/second_opinion.json` e `data/ml/params_pilot.json` (escala oficial GGPEN Tech-Agro NDVI `<= 0.33` e regra explicável `k >= 3 de 6` indicadores em stress).
    - Zero servidores HTTP Python ou chamadas `subprocess` a partir de `api/`.

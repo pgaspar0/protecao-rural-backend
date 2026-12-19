@@ -88,7 +88,7 @@ describe('UssdService', () => {
   it('sends SMS confirmation on 2*1 when registered farmer has a farm', async () => {
     prisma.user.findUnique.mockResolvedValue({
       id: 'u-1',
-      farms: [{ id: 'f-1', name: 'Lavra Ombadja' }],
+      farms: [{ id: 'f-1', name: 'Lavra Cela' }],
     });
 
     const res = await service.handleRequest({
@@ -221,7 +221,7 @@ describe('UssdService', () => {
   it('filters option 4 policies to PRODUCTION and falls back to VALID Observation rows when indexReadings empty', async () => {
     prisma.user.findUnique.mockResolvedValue({
       id: 'u-3',
-      farms: [{ pixelId: 'AO-CUN-OMBADJA-01', municipality: 'Vila Limiar' }],
+      farms: [{ pixelId: 'AO-CSU-CELA-EEAC', municipality: 'Vila Limiar' }],
       policies: [],
     });
     prisma.observation.findMany.mockResolvedValue([
@@ -251,7 +251,7 @@ describe('UssdService', () => {
     expect(prisma.observation.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: expect.objectContaining({
-          pixelId: 'AO-CUN-OMBADJA-01',
+          pixelId: 'AO-CSU-CELA-EEAC',
           variable: ObservationVariable.PRECIP_MM,
           qualityFlag: QualityFlag.VALID,
         }),
