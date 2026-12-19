@@ -6,7 +6,7 @@ export {
   evaluateWindow,
   evaluateEarlyAdvance,
 } from './curve';
-export { calculatePremium } from './pricing';
+export { calculatePremium, isSatelliteSeries } from './pricing';
 export {
   FORBIDDEN_CLIENT_TERMS,
   assertPlainLanguage,

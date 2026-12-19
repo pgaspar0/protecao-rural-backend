@@ -61,8 +61,47 @@ export interface ProductSchemaConfig {
     minRatePct: string;
     maxRatePct: string;
     defaultSubsidyPct: string;
+    pricingParams?: PricingParamsConfig;
     windows: ProductWindowConfig[];
     earlyPayout: EarlyPayoutConfig;
+}
+export interface PricingParamsConfig {
+    version: string;
+    lambda: string;
+    lambdaUncertain: string;
+    minYearsForBaseLambda: number;
+    minSeriesYears: number;
+    managementPct: string;
+    distributionPct: string;
+    marginPct: string;
+    taxesPct: string;
+    minPremiumKz: string;
+    maxCommercialRatePct: string;
+}
+export interface CalculatePremiumOptions {
+    seriesFilledBySatellite?: boolean;
+}
+export type PricingModel = 'ANEXO_A_4_CAMADAS' | 'CARREGAMENTO_SIMPLES';
+export interface PremiumBreakdown {
+    pricingModel: 'ANEXO_A_4_CAMADAS';
+    pricingParamsVersion: string;
+    seriesYears: number;
+    seriesFilledBySatellite: boolean;
+    expectedLossPct: string;
+    sigmaPct: string;
+    lambda: string;
+    expensesPct: string;
+    taxesPct: string;
+    purePremiumKz: string;
+    riskPremiumKz: string;
+    commercialPremiumKz: string;
+    taxesKz: string;
+    totalPremiumKz: string;
+    minPremiumApplied: boolean;
+    commercialRatePct: string;
+    maxCommercialRatePct: string;
+    sellable: boolean;
+    blockedReason?: string;
 }
 export interface DailyObsInput {
     valueMm: string;
@@ -131,6 +170,9 @@ export interface QuotePricingResult {
     lossRatioWithoutSubsidyPct: string;
     lossRatioWithSubsidyPct: string;
     severityTable: SeverityTableRow[];
+    pricingModel: PricingModel;
+    sellable: boolean;
+    breakdown?: PremiumBreakdown;
 }
 export type ExplanationMode = 'QUOTE' | 'MONITORING' | 'ADVANCE' | 'FINAL_SETTLEMENT';
 export interface ExplanationInput {

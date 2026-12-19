@@ -263,6 +263,8 @@ model Quote {
   historicalTotalYears   Int
   severityTableJson      Json
   explanationJson        Json
+  /// Anexo A.3 (R14–R20): PP, PR, PC, PT, σ, λ e versão dos parâmetros. Vazio em cotações do modelo antigo.
+  pricingBreakdownJson   Json?
   expiresAt              DateTime
   status                 QuoteStatus  @default(ACTIVE)
   createdAt              DateTime     @default(now())

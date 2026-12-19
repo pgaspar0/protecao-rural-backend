@@ -14,6 +14,8 @@ import {
   buildExplanation,
   calculatePremium,
   evaluateWindow,
+  isSatelliteSeries,
+  PremiumBreakdown,
   ProductSchemaConfig,
   TwoLayerExplanation,
 } from '@shared/engine';
@@ -134,6 +136,12 @@ export class QuotesService {
       calculation: explanation.calculation,
       explanation,
       explanationJson: explanation,
+      // Anexo A.3: PP, PR, PC, PT, σ, λ e versão dos parâmetros (null no modelo antigo).
+      pricingModel: quote.pricingBreakdownJson
+        ? 'ANEXO_A_4_CAMADAS'
+        : 'CARREGAMENTO_SIMPLES',
+      premiumBreakdown:
+        (quote.pricingBreakdownJson as unknown as PremiumBreakdown | null) ?? null,
       expiresAt: quote.expiresAt.toISOString(),
       status: quote.status,
       createdAt: quote.createdAt.toISOString(),
@@ -328,12 +336,25 @@ export class QuotesService {
         ? new Decimal(String(dto.subsidyPct)).toString()
         : undefined;
 
+    // R15/R11: série que não vem de estação INAMET (ex.: CHIRPS) conta como preenchida por satélite → λ agravado.
     const pricing = calculatePremium(
       effectiveConfig,
       historicalPayoutPcts,
       capitalStr,
       subsidyStr,
+      { seriesFilledBySatellite: isSatelliteSeries(series.sourceCode) },
     );
+
+    // R18: acima da taxa comercial máxima não há cotação; a taxa nunca é cortada.
+    if (!pricing.sellable) {
+      throw new RuleException(
+        'TAXA_ACIMA_DO_MAXIMO',
+        pricing.breakdown?.blockedReason ??
+          'Taxa comercial acima do máximo permitido: o produto não se vende nestas condições.',
+        'R18',
+        HttpStatus.UNPROCESSABLE_ENTITY,
+      );
+    }
 
     const primaryWin = config.windows[0];
     const explanation = buildExplanation({
@@ -397,6 +418,12 @@ export class QuotesService {
           historicalTotalYears: pricing.historicalTotalYears,
           severityTableJson: severityTableWithPayout as unknown as Prisma.InputJsonValue,
           explanationJson: explanation as unknown as Prisma.InputJsonValue,
+          ...(pricing.breakdown
+            ? {
+                pricingBreakdownJson:
+                  pricing.breakdown as unknown as Prisma.InputJsonValue,
+              }
+            : {}),
           expiresAt,
         },
       });

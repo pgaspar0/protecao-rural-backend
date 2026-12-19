@@ -24,6 +24,7 @@ import {
   buildExplanation,
   calculatePremium,
   evaluateWindow,
+  isSatelliteSeries,
   ProductSchemaConfig,
   TwoLayerExplanation,
 } from '@shared/engine';
@@ -1259,7 +1260,19 @@ export class PoliciesService {
         config,
         historicalPayoutPcts,
         new Decimal(String(member.capitalKz)).toString(),
+        undefined,
+        { seriesFilledBySatellite: isSatelliteSeries(series.sourceCode) },
       );
+      // R18: acima da taxa comercial máxima não se emite.
+      if (!pricing.sellable) {
+        throw new RuleException(
+          'TAXA_ACIMA_DO_MAXIMO',
+          pricing.breakdown?.blockedReason ??
+            'Taxa comercial acima do máximo permitido: o produto não se vende nestas condições.',
+          'R18',
+          HttpStatus.UNPROCESSABLE_ENTITY,
+        );
+      }
       const primaryWin = config.windows[0];
       const explanation = buildExplanation({
         mode: 'QUOTE',
@@ -1343,6 +1356,12 @@ export class PoliciesService {
               })) as unknown as Prisma.InputJsonValue,
               explanationJson:
                 item.explanation as unknown as Prisma.InputJsonValue,
+              ...(item.pricing.breakdown
+                ? {
+                    pricingBreakdownJson:
+                      item.pricing.breakdown as unknown as Prisma.InputJsonValue,
+                  }
+                : {}),
               expiresAt: item.expiresAt,
               status: QuoteStatus.ACCEPTED,
             },

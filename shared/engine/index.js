@@ -14,7 +14,7 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
     for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports, p)) __createBinding(exports, m, p);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.verifyVerificationReceipt = exports.createVerificationReceipt = exports.canonicalJson = exports.buildExplanation = exports.assertPlainLanguage = exports.FORBIDDEN_CLIENT_TERMS = exports.calculatePremium = exports.evaluateEarlyAdvance = exports.evaluateWindow = exports.evaluateTraditionalIndemnity = exports.evaluateCurveAtRainfall = exports.parseStrictDecimal = void 0;
+exports.verifyVerificationReceipt = exports.createVerificationReceipt = exports.canonicalJson = exports.buildExplanation = exports.assertPlainLanguage = exports.FORBIDDEN_CLIENT_TERMS = exports.isSatelliteSeries = exports.calculatePremium = exports.evaluateEarlyAdvance = exports.evaluateWindow = exports.evaluateTraditionalIndemnity = exports.evaluateCurveAtRainfall = exports.parseStrictDecimal = void 0;
 __exportStar(require("./types"), exports);
 var curve_1 = require("./curve");
 Object.defineProperty(exports, "parseStrictDecimal", { enumerable: true, get: function () { return curve_1.parseStrictDecimal; } });
@@ -24,6 +24,7 @@ Object.defineProperty(exports, "evaluateWindow", { enumerable: true, get: functi
 Object.defineProperty(exports, "evaluateEarlyAdvance", { enumerable: true, get: function () { return curve_1.evaluateEarlyAdvance; } });
 var pricing_1 = require("./pricing");
 Object.defineProperty(exports, "calculatePremium", { enumerable: true, get: function () { return pricing_1.calculatePremium; } });
+Object.defineProperty(exports, "isSatelliteSeries", { enumerable: true, get: function () { return pricing_1.isSatelliteSeries; } });
 var explanation_1 = require("./explanation");
 Object.defineProperty(exports, "FORBIDDEN_CLIENT_TERMS", { enumerable: true, get: function () { return explanation_1.FORBIDDEN_CLIENT_TERMS; } });
 Object.defineProperty(exports, "assertPlainLanguage", { enumerable: true, get: function () { return explanation_1.assertPlainLanguage; } });
