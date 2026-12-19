@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, NotFoundException, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import { Public } from '../../common/auth/public.decorator';
@@ -26,6 +26,16 @@ export class PolicyRequestsController {
   @ApiOperation({ summary: 'Listar pedidos de apólice para a equipa' })
   list(@Query('status') status?: string) {
     return this.service.list(status);
+  }
+
+  @Get('policy-requests/:id')
+  @ApiBearerAuth()
+  @Roles('MANAGER', 'OPERATOR')
+  @ApiOperation({ summary: 'Consultar os detalhes de um pedido de apólice' })
+  async detail(@Param('id') id: string) {
+    const request = await this.service.findOne(id);
+    if (!request) throw new NotFoundException('Pedido de apólice não encontrado.');
+    return request;
   }
 
   @Patch('policy-requests/:id')
