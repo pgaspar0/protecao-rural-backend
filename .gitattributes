@@ -1,0 +1,2 @@
+# Datasets de origem: bytes exactos (os SHA-256 estão registados na cache)
+data/datasets/** -text
