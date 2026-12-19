@@ -390,6 +390,19 @@ describe('EvaluationService', () => {
     expect(okRes.exceptions.filter((e) => e.reason === ExceptionReason.CONFLITO_FONTES)).toHaveLength(0);
     expect(okRes.claims[0].indemnityKz).toBe(25000);
     expect(paymentsService.createAndDispatchForClaim).toHaveBeenCalledTimes(1);
+
+    // 500 mm (125,0%) contra 545 mm (136,2%): 11,2 p.p., mas nenhuma fonte paga → sem Operador, 0 Kz automático.
+    createdClaims = [];
+    createdExceptions = [];
+    observationsService.getWindowObservations.mockImplementation(async (_px: string, src: string) => {
+      if (src === 'FONTE_COMBINADA_NACIONAL') return makeDailyObs(500, 121);
+      if (src === 'ERA5_LAND') return makeDailyObs(545, 121, 'ERA5_LAND');
+      return [];
+    });
+    const noPayRes = await service.runEvaluation({ policyId: 'pol-1' }, { id: 'mgr-1', role: 'MANAGER' });
+    expect(noPayRes.exceptions.filter((e) => e.reason === ExceptionReason.CONFLITO_FONTES)).toHaveLength(0);
+    expect(noPayRes.claims[0].status).toBe(ClaimStatus.APROVADO);
+    expect(noPayRes.claims[0].indemnityKz).toBe(0);
   });
 
   it('RN-51: rejects duplicate evaluation and records "duplicado rejeitado" in AuditLog', async () => {

@@ -71,6 +71,8 @@ export interface ProductWindowConfig {
   indexTiers?: IndexTier[];
   /** R35/R42: tolerância entre fontes em p.p. de I. Por omissão 10. */
   sourceConflictPp?: string;
+  /** Normal da fonte de confirmação (ERA5-Land) neste ponto; por omissão usa normalMm. */
+  confirmationNormalMm?: string;
 }
 
 export interface ProductSchemaConfig {

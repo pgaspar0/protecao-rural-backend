@@ -12,6 +12,7 @@ import {
   SeverityLabel,
 } from '@prisma/client';
 import {
+  assertPlainLanguage,
   buildExplanation,
   createVerificationReceipt,
   DailyObsInput,
@@ -293,6 +294,20 @@ export class OpsService {
       );
     }
 
+    // RN-83: numa reclamação, o cliente recebe uma resposta escrita pelo Operador (não só o estado).
+    const clientReply = dto.clientReply?.trim() || null;
+    if (existing.reason === ExceptionReason.RECLAMACAO && dto.decision !== 'AGUARDAR' && !clientReply) {
+      throw new RuleException(
+        'CLIENT_REPLY_REQUIRED',
+        'Resposta ao cliente obrigatória para encerrar uma reclamação (RN-83).',
+        'RN-83',
+        HttpStatus.UNPROCESSABLE_ENTITY,
+      );
+    }
+    if (clientReply) {
+      assertPlainLanguage(clientReply);
+    }
+
     const now = await this.clockService.now();
     const justification = dto.justification.trim();
     const chosenSourceCode = dto.chosenSourceCode?.trim() || null;
@@ -518,6 +533,7 @@ export class OpsService {
           newStatus: targetStatus,
           chosenSourceCode,
           justification,
+          clientReply,
           deadlineAt: parsedDeadlineIso,
         },
       });
@@ -553,11 +569,14 @@ export class OpsService {
         channel: NotificationChannel.IN_APP,
         phoneNumber: existing.policy.user.phone,
         messageType: 'COMPLAINT_RESOLVED',
-        summaryText: `A sua comunicacao sobre a apolice ${existing.policy.policyNumber} foi analisada pela equipa NOSSA (${targetStatus}).`,
+        summaryText: clientReply
+          ? `Resposta à sua reclamação sobre a apólice ${existing.policy.policyNumber}: ${clientReply}`
+          : `Ainda estamos a analisar a sua reclamação sobre a apólice ${existing.policy.policyNumber}. Avisamos quando houver resposta.`,
         payloadJson: {
           exceptionCaseId: existing.id,
           decision: dto.decision,
           status: targetStatus,
+          clientReply,
         },
       });
     }

@@ -117,20 +117,33 @@ function tierLimitsInMm(normalMm, tiers) {
         payoutPct: dec(t.payoutPct, `indexTiers[${i}].payoutPct`, 'R28').toString(),
     }));
 }
-function detectIndexConflictPp(decisionRainfallMm, confirmationRainfallMm, normalMm, thresholdPp = exports.ANNEX_SOURCE_CONFLICT_PP) {
+function detectIndexConflictPp(decisionRainfallMm, confirmationRainfallMm, normalMm, thresholdPp = exports.ANNEX_SOURCE_CONFLICT_PP, options = {}) {
     const threshold = dec(thresholdPp, 'thresholdPp', 'R35');
     if (threshold.lte(ZERO)) {
         throw new types_1.EngineRuleError('CONFIG_INVALIDA', 'A tolerância entre fontes tem de ser positiva.', 'R35');
     }
     const iDecision = new decimal_js_1.default(computeIndexPct(decisionRainfallMm, normalMm));
-    const iConfirmation = new decimal_js_1.default(computeIndexPct(confirmationRainfallMm, normalMm));
+    const iConfirmation = new decimal_js_1.default(computeIndexPct(confirmationRainfallMm, options.confirmationNormalMm ?? normalMm));
     const difference = iDecision.minus(iConfirmation).abs();
-    return {
-        conflict: difference.gte(threshold),
+    const conflict = difference.gte(threshold);
+    const base = {
+        conflict,
         decisionIndexPct: iDecision.toFixed(1),
         confirmationIndexPct: iConfirmation.toFixed(1),
         differencePp: difference.toFixed(1),
         thresholdPp: threshold.toString(),
+    };
+    if (!options.direction || !options.tiers) {
+        return { ...base, requiresOperator: conflict };
+    }
+    const decisionPayoutPct = evaluateIndexTier(base.decisionIndexPct, options.direction, options.tiers).payoutPct;
+    const confirmationPayoutPct = evaluateIndexTier(base.confirmationIndexPct, options.direction, options.tiers).payoutPct;
+    const somebodyPays = decisionPayoutPct !== '0' || confirmationPayoutPct !== '0';
+    return {
+        ...base,
+        requiresOperator: conflict && somebodyPays,
+        decisionPayoutPct,
+        confirmationPayoutPct,
     };
 }
 //# sourceMappingURL=annex-a5.js.map

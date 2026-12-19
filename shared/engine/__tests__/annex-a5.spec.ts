@@ -253,6 +253,7 @@ describe('Conflito entre fontes em p.p. de I (R35, R42)', () => {
   it('normal 400: 600 mm (150,0%) contra 560 mm (140,0%) → 10,0 p.p. → vai ao Operador', () => {
     expect(detectIndexConflictPp('600', '560', '400')).toEqual({
       conflict: true,
+      requiresOperator: true,
       decisionIndexPct: '150.0',
       confirmationIndexPct: '140.0',
       differencePp: '10.0',
@@ -266,6 +267,35 @@ describe('Conflito entre fontes em p.p. de I (R35, R42)', () => {
     expect(r.confirmationIndexPct).toBe('140.2');
     expect(r.differencePp).toBe('9.8');
     expect(r.conflict).toBe(false);
+  });
+
+  it('com a tabela: 150,0% (paga 25%) contra 140,0% (paga 0%) → vai ao Operador', () => {
+    const r = detectIndexConflictPp('600', '560', '400', '10', {
+      direction: 'EXCESSO',
+      tiers: ANNEX_A5_EXCESS_TIERS,
+    });
+    expect(r.requiresOperator).toBe(true);
+    expect(r.decisionPayoutPct).toBe('25');
+    expect(r.confirmationPayoutPct).toBe('0');
+  });
+
+  it('com a tabela: 125,0% contra 136,2% → 11,2 p.p., mas nenhuma paga → decisão automática', () => {
+    // 545 ÷ 400 × 100 = 136,25 → 136,2; 500 ÷ 400 × 100 = 125,0; diferença 11,2 p.p.
+    const r = detectIndexConflictPp('500', '545', '400', '10', {
+      direction: 'EXCESSO',
+      tiers: ANNEX_A5_EXCESS_TIERS,
+    });
+    expect(r.conflict).toBe(true);
+    expect(r.differencePp).toBe('11.2');
+    expect(r.requiresOperator).toBe(false);
+  });
+
+  it('cada fonte com o seu normal: ERA5 com normal 360 → 540 mm = 150,0%, igual à decisão', () => {
+    // Decisão 600 ÷ 400 = 150,0%; confirmação 540 ÷ 360 = 150,0%. Com um só normal daria 135,0% (15 p.p.).
+    const own = detectIndexConflictPp('600', '540', '400', '10', { confirmationNormalMm: '360' });
+    expect(own.confirmationIndexPct).toBe('150.0');
+    expect(own.conflict).toBe(false);
+    expect(detectIndexConflictPp('600', '540', '400').conflict).toBe(true);
   });
 
   it('é simétrico e aceita outra tolerância', () => {

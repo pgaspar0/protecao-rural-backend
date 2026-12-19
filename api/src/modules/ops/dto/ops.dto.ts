@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { ExceptionReason, ExceptionStatus } from '@prisma/client';
-import { IsEnum, IsIn, IsOptional, IsString, IsUUID } from 'class-validator';
+import { IsEnum, IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
 
 export class QueryExceptionsDto {
   @ApiPropertyOptional({ enum: ExceptionReason })
@@ -36,6 +36,16 @@ export class OperatorDecisionDto {
   @IsOptional()
   @IsString()
   justification?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'Resposta para o cliente, em linguagem simples (RN-89). Obrigatória ao APROVAR ou RECUSAR uma RECLAMACAO (RN-83).',
+    example: 'Verificámos a chuva medida na sua lavra: ficou acima do mínimo para receber, por isso não há pagamento.',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  clientReply?: string;
 
   @ApiPropertyOptional({ example: '2027-04-20T10:00:00Z' })
   @IsOptional()

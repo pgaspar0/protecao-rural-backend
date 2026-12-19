@@ -472,7 +472,27 @@ describe('PoliciesService', () => {
       policyNumber: 'NS-PAR-2026-000001',
       userId: 'client-1',
       campaignMode: CampaignMode.PRODUCTION,
+      status: 'ACTIVA',
+      season: '2026/27',
+      capitalKz: 100000,
       user: { id: 'client-1', phone: '+244923000111' },
+      farm: { name: 'Lavra 1', province: 'Cuanza Sul', municipality: 'Gabela', pixelId: 'AO-CS-GABELA' },
+      claims: [
+        {
+          id: 'claim-1',
+          windowId: 'W1',
+          settlementPhase: 'FINAL_SETTLEMENT',
+          status: 'APROVADO',
+          decisionSourceCode: 'CHIRPS_V3_FINAL',
+          decisionRainfallMm: { toFixed: () => '365.5' },
+          confirmationSourceCode: 'ERA5_LAND',
+          confirmationRainfallMm: null,
+          indemnityKz: 250000,
+          netPayableKz: 250000,
+          evaluatedAt: new Date('2027-04-10T10:00:00.000Z'),
+        },
+      ],
+      paymentOrders: [],
     });
     prisma.exceptionCase.create.mockResolvedValue({
       id: 'exc-1',
@@ -486,8 +506,16 @@ describe('PoliciesService', () => {
     const created = await service.createComplaint(clientUser, {
       policyId: 'policy-1',
       description: 'Perdi a colheita',
+      topic: 'PAGAMENTO',
     });
     expect(created.reason).toBe('RECLAMACAO');
+    // O contexto vai junto com a reclamação: o Operador não precisa de ir procurar.
+    const evidence = prisma.exceptionCase.create.mock.calls[0][0].data.evidenceJson;
+    expect(evidence.topic).toBe('PAGAMENTO');
+    expect(evidence.context.farm.municipality).toBe('Gabela');
+    expect(evidence.context.recentClaims[0]).toEqual(
+      expect.objectContaining({ decisionRainfallMm: '365.5', netPayableKz: 250000 }),
+    );
   });
 
   it('reads frozen productVersion for /index (RN-23) and blocks cancellation after Dec 1 (RN-24)', async () => {

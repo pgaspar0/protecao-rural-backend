@@ -965,7 +965,32 @@ export class PoliciesService {
 
     const policy = await this.prisma.policy.findUnique({
       where: { id: dto.policyId },
-      include: { user: true },
+      include: {
+        user: true,
+        farm: { select: { name: true, province: true, municipality: true, pixelId: true } },
+        claims: {
+          orderBy: { evaluatedAt: 'desc' },
+          take: 3,
+          select: {
+            id: true,
+            windowId: true,
+            settlementPhase: true,
+            status: true,
+            decisionSourceCode: true,
+            decisionRainfallMm: true,
+            confirmationSourceCode: true,
+            confirmationRainfallMm: true,
+            indemnityKz: true,
+            netPayableKz: true,
+            evaluatedAt: true,
+          },
+        },
+        paymentOrders: {
+          orderBy: { createdAt: 'desc' },
+          take: 3,
+          select: { id: true, amountKz: true, status: true, attemptCount: true, lastError: true, createdAt: true },
+        },
+      },
     });
     if (!policy) {
       throw new NotFoundException({
@@ -992,9 +1017,27 @@ export class PoliciesService {
           status: ExceptionStatus.ABERTA,
           evidenceJson: {
             description,
+            topic: dto.topic ?? 'OUTRO',
             submittedAt: now.toISOString(),
             campaignMode: policy.campaignMode,
             policyNumber: policy.policyNumber,
+            // Contexto juntado no momento da reclamação: o Operador responde sem ir procurar à mão.
+            context: {
+              policyStatus: policy.status,
+              season: policy.season,
+              capitalKz: policy.capitalKz,
+              farm: policy.farm,
+              recentClaims: policy.claims.map((c) => ({
+                ...c,
+                decisionRainfallMm: c.decisionRainfallMm.toFixed(1),
+                confirmationRainfallMm: c.confirmationRainfallMm?.toFixed(1) ?? null,
+                evaluatedAt: c.evaluatedAt.toISOString(),
+              })),
+              recentPayments: policy.paymentOrders.map((p) => ({
+                ...p,
+                createdAt: p.createdAt.toISOString(),
+              })),
+            },
           } as Prisma.InputJsonValue,
         },
       });
@@ -1010,6 +1053,7 @@ export class PoliciesService {
           policyId: policy.id,
           policyNumber: policy.policyNumber,
           reason: ExceptionReason.RECLAMACAO,
+          topic: dto.topic ?? 'OUTRO',
         },
       });
 

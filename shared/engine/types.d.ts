@@ -45,6 +45,7 @@ export interface ProductWindowConfig {
     normalMm?: string;
     indexTiers?: IndexTier[];
     sourceConflictPp?: string;
+    confirmationNormalMm?: string;
 }
 export interface ProductSchemaConfig {
     productCode: string;

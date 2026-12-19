@@ -165,10 +165,24 @@ Os três começam ao mesmo tempo.
 Cuanza Sul, chuva diária 1991–2025 em 5 pontos: Calulo, Cela Bambuca, Cela EEAC, Gabela e Mussende. Ainda **não** há dados de Icolo e Bengo.
 
 - Sem dias em falta, sem negativos e nada acima de 300 mm/dia (R39–R40).
-- **Calulo está errado:** a chuva cai de Junho a Setembro (Agosto 216 mm, Janeiro 3 mm), ao contrário das outras 4 estações. Parece a série de 10° Norte em vez de 10° Sul (sinal da latitude). Na coluna `Location` aparece «Caculo» em vez de Calulo.
+- **Calulo está errado até Junho de 2023:** a chuva cai de Junho a Setembro (Agosto 216 mm, Janeiro 3 mm), ao contrário das outras 4 estações. Comparado com a NASA POWER, coincide com a chuva a **10° Norte** (correlação mensal 0,84) e é oposto à de Calulo a 10° Sul (−0,50). A partir de Julho de 2023 a série passa a ter a forma certa. Na coluna `Location` aparece «Caculo» em vez de Calulo. **Não usar Calulo até ser corrigido.**
+- As outras 4 estações têm o mesmo ciclo anual que a NASA POWER e concordam entre si (correlação anual 0,45–0,81). Os totais de cada ano batem mal com a NASA POWER (0,04–0,19), o que é normal para uma reanálise de ~50 km contra estação; falta comparar com o CHIRPS no mesmo ponto.
 - Cela Bambuca acaba em 2023 (faltam 2024 e 2025).
 - Calulo e Mussende são «Virtual Station»: falta dizer de onde vêm e com que licença, e o SHA-256 do ficheiro (R50; condições eliminatórias 2 e 6).
 - O zip não vai para o git (`*.zip` no `.gitignore`).
+
+**Teste dos fluxos com estes dados** (motor real, capital 500 000 Kz, parâmetros do Anexo):
+
+| Ponto | Seca 01/11–31/03: épocas que pagam · taxa | Excesso 01/03–30/04: épocas que pagam · taxa |
+|---|---|---|
+| Cela EEAC | 4/34 · 7,14% | 1/35 · 2,62% |
+| Cela Bambuca | 4/32 · 7,47% | 0/33 · 0% |
+| Gabela | 6/34 · 11,58% (perto do máximo) | 3/35 · 5,66% |
+| Mussende | 2/34 · 4,31% | 0/35 · 0% |
+| Calulo (errado) | 15/34 · 62,74% · não vendável | 8/35 · 31,07% · não vendável |
+
+- Com a série errada de Calulo o normal da seca dá 1,1 mm e o produto pagaria em quase metade das épocas: um erro de dados destes passa a preço. O pipeline deve recusar um ponto cujo normal da época de chuvas seja absurdo.
+- **Conflito entre fontes:** entre Cela EEAC e Cela Bambuca (≈19 km), as fontes diferem 10 p.p. ou mais em 14 de 32 épocas, mas em 13 dessas nenhuma pagaria. Por isso o caso só vai ao Operador quando, além do conflito, pelo menos uma fonte paga; e cada fonte compara-se com o seu próprio normal (`confirmationNormalMm`). **Confirmar esta leitura do R35.**
 
 ## Perguntas em aberto
 
