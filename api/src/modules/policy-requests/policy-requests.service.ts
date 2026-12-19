@@ -25,6 +25,7 @@ export class PolicyRequestsService {
         phoneNumber,
         insuranceValue: dto.insuranceValue,
         customerName: dto.customerName?.trim() || null,
+        angofindData: dto.angofindData ? JSON.parse(JSON.stringify(dto.angofindData)) : undefined,
         source: 'USSD',
       },
     });
@@ -68,7 +69,16 @@ export class PolicyRequestsService {
         ? { status: status as PolicyRequestStatus }
         : undefined,
       orderBy: { createdAt: 'desc' },
+      select: {
+        id: true, ni: true, phoneNumber: true, insuranceValue: true,
+        customerName: true, source: true, status: true, notes: true,
+        createdAt: true, updatedAt: true,
+      },
     });
+  }
+
+  findOne(id: string) {
+    return this.prisma.policyRequest.findUnique({ where: { id } });
   }
 
   async update(id: string, dto: UpdatePolicyRequestDto) {

@@ -17,3 +17,5 @@ CREATE TABLE "PolicyRequest" (
 CREATE INDEX "PolicyRequest_status_createdAt_idx" ON "PolicyRequest"("status", "createdAt");
 CREATE INDEX "PolicyRequest_ni_idx" ON "PolicyRequest"("ni");
 CREATE INDEX "PolicyRequest_phoneNumber_idx" ON "PolicyRequest"("phoneNumber");
+
+ALTER TABLE "PolicyRequest" ADD COLUMN "angofindData" JSONB;

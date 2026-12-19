@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsIn, IsNotEmpty, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
+import { IsIn, IsNotEmpty, IsObject, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
 
 export const POLICY_REQUEST_VALUES = [50000, 75000, 1000000] as const;
 
@@ -24,4 +24,9 @@ export class CreatePolicyRequestDto {
   @IsString()
   @MaxLength(120)
   customerName?: string;
+
+  @ApiProperty({ required: false, type: 'object', description: 'Dados devolvidos pelo AngoFind, sem campos vazios.' })
+  @IsOptional()
+  @IsObject()
+  angofindData?: Record<string, unknown>;
 }
