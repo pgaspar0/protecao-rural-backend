@@ -76,8 +76,68 @@ export interface ProductSchemaConfig {
   minRatePct: string;
   maxRatePct: string;
   defaultSubsidyPct: string;
+  /**
+   * Anexo A.3 (R14–R20): parâmetros do prémio em 4 camadas, configuráveis pelo gestor.
+   * Sem este bloco o motor usa o modelo antigo (PE × (1 + carregamento)), para que as
+   * versões de produto já publicadas e as apólices já emitidas continuem a dar o mesmo valor.
+   */
+  pricingParams?: PricingParamsConfig;
   windows: ProductWindowConfig[];
   earlyPayout: EarlyPayoutConfig;
+}
+
+/** Anexo A.3 (R14–R20). Percentagens em pontos (ex.: "10" = 10%), λ como factor (ex.: "0.30"). */
+export interface PricingParamsConfig {
+  /** R20: versão dos parâmetros, gravada em cada cálculo. */
+  version: string;
+  /** R15: λ base (série ≥ minYearsForBaseLambda e sem preenchimento por satélite). */
+  lambda: string;
+  /** R15: λ agravado (série curta ou com preenchimento por satélite). */
+  lambdaUncertain: string;
+  /** R15: anos mínimos para usar o λ base (Anexo: 30). */
+  minYearsForBaseLambda: number;
+  /** R7: anos mínimos da série histórica (Anexo: 20). */
+  minSeriesYears: number;
+  /** R16: encargos sobre o prémio comercial. */
+  managementPct: string;
+  distributionPct: string;
+  marginPct: string;
+  /** R17: impostos e taxas sobre o prémio comercial. */
+  taxesPct: string;
+  /** R19: prémio mínimo por apólice (Kz, aplica-se ao prémio total). */
+  minPremiumKz: string;
+  /** R18: acima desta taxa comercial (PC ÷ capital) o produto não se vende. */
+  maxCommercialRatePct: string;
+}
+
+export interface CalculatePremiumOptions {
+  /** R15/R11: a série histórica foi completada ou substituída por satélite → λ agravado. */
+  seriesFilledBySatellite?: boolean;
+}
+
+export type PricingModel = 'ANEXO_A_4_CAMADAS' | 'CARREGAMENTO_SIMPLES';
+
+/** Decomposição do prémio (Anexo A.3), visível no simulador e gravada na cotação. */
+export interface PremiumBreakdown {
+  pricingModel: 'ANEXO_A_4_CAMADAS';
+  pricingParamsVersion: string;
+  seriesYears: number;
+  seriesFilledBySatellite: boolean;
+  expectedLossPct: string;
+  sigmaPct: string;
+  lambda: string;
+  expensesPct: string;
+  taxesPct: string;
+  purePremiumKz: string;
+  riskPremiumKz: string;
+  commercialPremiumKz: string;
+  taxesKz: string;
+  totalPremiumKz: string;
+  minPremiumApplied: boolean;
+  commercialRatePct: string;
+  maxCommercialRatePct: string;
+  sellable: boolean;
+  blockedReason?: string;
 }
 
 export interface DailyObsInput {
@@ -152,6 +212,11 @@ export interface QuotePricingResult {
   lossRatioWithoutSubsidyPct: string;
   lossRatioWithSubsidyPct: string;
   severityTable: SeverityTableRow[];
+  pricingModel: PricingModel;
+  /** R18: false quando a taxa comercial passa o máximo (só no modelo do Anexo; no antigo é sempre true). */
+  sellable: boolean;
+  /** Presente só no modelo do Anexo A.3. */
+  breakdown?: PremiumBreakdown;
 }
 
 export type ExplanationMode = 'QUOTE' | 'MONITORING' | 'ADVANCE' | 'FINAL_SETTLEMENT';

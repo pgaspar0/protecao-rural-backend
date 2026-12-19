@@ -4,12 +4,16 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.calculatePremium = calculatePremium;
+exports.isSatelliteSeries = isSatelliteSeries;
 const decimal_js_1 = __importDefault(require("decimal.js"));
 const curve_1 = require("./curve");
 const types_1 = require("./types");
 const ZERO = new decimal_js_1.default(0);
+const ONE = new decimal_js_1.default(1);
 const HUNDRED = new decimal_js_1.default(100);
-function calculatePremium(config, historicalPayoutPcts, capitalKz, subsidyPct) {
+const kz = (v) => decimal_js_1.default.max(ZERO, v).toDecimalPlaces(0, decimal_js_1.default.ROUND_DOWN);
+const pct2 = (v) => v.toDecimalPlaces(2, decimal_js_1.default.ROUND_HALF_EVEN).toFixed(2);
+function calculatePremium(config, historicalPayoutPcts, capitalKz, subsidyPct, options = {}) {
     const capital = (0, curve_1.parseStrictDecimal)(capitalKz, 'capitalKz', 'RN-07', 'CAPITAL_INVALIDO');
     const minCapital = (0, curve_1.parseStrictDecimal)(config.minCapitalKz, 'minCapitalKz', 'RN-07', 'CONFIG_INVALIDA');
     const maxCapital = (0, curve_1.parseStrictDecimal)(config.maxCapitalKz, 'maxCapitalKz', 'RN-07', 'CONFIG_INVALIDA');
@@ -39,47 +43,44 @@ function calculatePremium(config, historicalPayoutPcts, capitalKz, subsidyPct) {
     }
     const totalYears = parsedPayouts.length;
     const pureRateExact = sumPayouts.div(totalYears);
-    const loadingPct = (0, curve_1.parseStrictDecimal)(config.loadingPct, 'loadingPct', 'RN-62', 'CONFIG_INVALIDA');
-    const ensoLoadingPct = config.ensoLoadingPct
-        ? (0, curve_1.parseStrictDecimal)(config.ensoLoadingPct, 'ensoLoadingPct', 'RN-61', 'CONFIG_INVALIDA')
-        : ZERO;
-    const totalLoadingMultiplier = decimal_js_1.default.max(ZERO, new decimal_js_1.default(1).plus(loadingPct.plus(ensoLoadingPct).div(HUNDRED)));
-    const commercialRateExact = pureRateExact.mul(totalLoadingMultiplier);
-    const minRate = (0, curve_1.parseStrictDecimal)(config.minRatePct, 'minRatePct', 'RN-62', 'CONFIG_INVALIDA');
-    const maxRate = (0, curve_1.parseStrictDecimal)(config.maxRatePct, 'maxRatePct', 'RN-62', 'CONFIG_INVALIDA');
-    const clampedRate = decimal_js_1.default.min(maxRate, decimal_js_1.default.max(minRate, commercialRateExact));
-    const finalRateRounded = clampedRate.toDecimalPlaces(2, decimal_js_1.default.ROUND_HALF_EVEN);
+    let totalPremium;
+    let commercialRateExact;
+    let finalRateRounded;
+    let breakdown;
+    let sellable = true;
+    if (config.pricingParams) {
+        breakdown = priceAnnexA(config.pricingParams, parsedPayouts, pureRateExact, capital, options.seriesFilledBySatellite === true);
+        totalPremium = new decimal_js_1.default(breakdown.totalPremiumKz);
+        commercialRateExact = new decimal_js_1.default(breakdown.commercialRatePct);
+        finalRateRounded = commercialRateExact;
+        sellable = breakdown.sellable;
+    }
+    else {
+        const loadingPct = (0, curve_1.parseStrictDecimal)(config.loadingPct, 'loadingPct', 'RN-62', 'CONFIG_INVALIDA');
+        const ensoLoadingPct = config.ensoLoadingPct
+            ? (0, curve_1.parseStrictDecimal)(config.ensoLoadingPct, 'ensoLoadingPct', 'RN-61', 'CONFIG_INVALIDA')
+            : ZERO;
+        const totalLoadingMultiplier = decimal_js_1.default.max(ZERO, ONE.plus(loadingPct.plus(ensoLoadingPct).div(HUNDRED)));
+        commercialRateExact = pureRateExact.mul(totalLoadingMultiplier);
+        const minRate = (0, curve_1.parseStrictDecimal)(config.minRatePct, 'minRatePct', 'RN-62', 'CONFIG_INVALIDA');
+        const maxRate = (0, curve_1.parseStrictDecimal)(config.maxRatePct, 'maxRatePct', 'RN-62', 'CONFIG_INVALIDA');
+        const clampedRate = decimal_js_1.default.min(maxRate, decimal_js_1.default.max(minRate, commercialRateExact));
+        finalRateRounded = clampedRate.toDecimalPlaces(2, decimal_js_1.default.ROUND_HALF_EVEN);
+        totalPremium = kz(capital.mul(finalRateRounded).div(HUNDRED));
+    }
     const effectiveSubsidy = (0, curve_1.parseStrictDecimal)(subsidyPct ?? config.defaultSubsidyPct, 'subsidyPct', 'RN-62', 'VALOR_INVALIDO');
     if (effectiveSubsidy.lt(ZERO) || effectiveSubsidy.gt(HUNDRED)) {
         throw new types_1.EngineRuleError('VALOR_INVALIDO', 'Percentagem de subsídio deve estar entre 0 e 100.', 'RN-62');
     }
-    const totalPremium = capital
-        .mul(finalRateRounded)
-        .div(HUNDRED)
-        .toDecimalPlaces(0, decimal_js_1.default.ROUND_DOWN);
-    const sponsorShare = totalPremium
-        .mul(effectiveSubsidy)
-        .div(HUNDRED)
-        .toDecimalPlaces(0, decimal_js_1.default.ROUND_DOWN);
+    const sponsorShare = kz(totalPremium.mul(effectiveSubsidy).div(HUNDRED));
     const farmerShare = totalPremium.minus(sponsorShare);
-    const worstYearLoss = capital
-        .mul(worstYearPayout)
-        .div(HUNDRED)
-        .toDecimalPlaces(0, decimal_js_1.default.ROUND_DOWN);
+    const worstYearLoss = kz(capital.mul(worstYearPayout).div(HUNDRED));
     const expectedLossKz = capital.mul(pureRateExact).div(HUNDRED);
     const lossRatioWithoutSubsidyPct = totalPremium.gt(ZERO)
-        ? expectedLossKz
-            .div(totalPremium)
-            .mul(HUNDRED)
-            .toDecimalPlaces(2, decimal_js_1.default.ROUND_HALF_EVEN)
-            .toFixed(2)
+        ? pct2(expectedLossKz.div(totalPremium).mul(HUNDRED))
         : '0.00';
     const lossRatioWithSubsidyPct = farmerShare.gt(ZERO)
-        ? expectedLossKz
-            .div(farmerShare)
-            .mul(HUNDRED)
-            .toDecimalPlaces(2, decimal_js_1.default.ROUND_HALF_EVEN)
-            .toFixed(2)
+        ? pct2(expectedLossKz.div(farmerShare).mul(HUNDRED))
         : '0.00';
     const severityTable = [];
     for (const win of config.windows) {
@@ -90,10 +91,7 @@ function calculatePremium(config, historicalPayoutPcts, capitalKz, subsidyPct) {
                 continue;
             }
             const bpPct = (0, curve_1.parseStrictDecimal)(bp.payoutPct, 'bp.payoutPct', 'RN-14', 'CONFIG_INVALIDA');
-            const bpIndemnity = weightedCap
-                .mul(bpPct)
-                .div(HUNDRED)
-                .toDecimalPlaces(0, decimal_js_1.default.ROUND_DOWN);
+            const bpIndemnity = kz(weightedCap.mul(bpPct).div(HUNDRED));
             const directionSide = bp.directionSide ?? (win.direction === 'EXCESSO' ? 'EXCESSO' : 'SECA');
             severityTable.push({
                 windowId: win.windowId,
@@ -106,12 +104,12 @@ function calculatePremium(config, historicalPayoutPcts, capitalKz, subsidyPct) {
         }
     }
     return {
-        capitalKz: capital.toDecimalPlaces(0, decimal_js_1.default.ROUND_DOWN).toFixed(0),
-        pureRatePct: pureRateExact.toDecimalPlaces(2, decimal_js_1.default.ROUND_HALF_EVEN).toFixed(2),
-        commercialRatePct: commercialRateExact.toDecimalPlaces(2, decimal_js_1.default.ROUND_HALF_EVEN).toFixed(2),
+        capitalKz: kz(capital).toFixed(0),
+        pureRatePct: pct2(pureRateExact),
+        commercialRatePct: pct2(commercialRateExact),
         finalRatePct: finalRateRounded.toFixed(2),
         totalPremiumKz: totalPremium.toFixed(0),
-        subsidyPct: effectiveSubsidy.toDecimalPlaces(2, decimal_js_1.default.ROUND_HALF_EVEN).toFixed(2),
+        subsidyPct: pct2(effectiveSubsidy),
         sponsorShareKz: sponsorShare.toFixed(0),
         farmerShareKz: farmerShare.toFixed(0),
         historicalTriggerCount,
@@ -122,6 +120,87 @@ function calculatePremium(config, historicalPayoutPcts, capitalKz, subsidyPct) {
         lossRatioWithoutSubsidyPct,
         lossRatioWithSubsidyPct,
         severityTable,
+        pricingModel: breakdown ? 'ANEXO_A_4_CAMADAS' : 'CARREGAMENTO_SIMPLES',
+        sellable,
+        ...(breakdown ? { breakdown } : {}),
+    };
+}
+function isSatelliteSeries(sourceCode) {
+    return !(sourceCode ?? '').toUpperCase().startsWith('INAMET');
+}
+function priceAnnexA(params, payouts, pe, capital, filledBySatellite) {
+    const num = (v, field, rule) => (0, curve_1.parseStrictDecimal)(v, `pricingParams.${field}`, rule, 'CONFIG_INVALIDA');
+    const lambdaBase = num(params.lambda, 'lambda', 'R15');
+    const lambdaUncertain = num(params.lambdaUncertain, 'lambdaUncertain', 'R15');
+    const managementPct = num(params.managementPct, 'managementPct', 'R16');
+    const distributionPct = num(params.distributionPct, 'distributionPct', 'R16');
+    const marginPct = num(params.marginPct, 'marginPct', 'R16');
+    const taxesPct = num(params.taxesPct, 'taxesPct', 'R17');
+    const minPremium = num(params.minPremiumKz, 'minPremiumKz', 'R19');
+    const maxRate = num(params.maxCommercialRatePct, 'maxCommercialRatePct', 'R18');
+    const expensesPct = managementPct.plus(distributionPct).plus(marginPct);
+    if (lambdaBase.lt(ZERO) ||
+        lambdaUncertain.lt(lambdaBase) ||
+        managementPct.lt(ZERO) ||
+        distributionPct.lt(ZERO) ||
+        marginPct.lt(ZERO) ||
+        expensesPct.gte(HUNDRED) ||
+        taxesPct.lt(ZERO) ||
+        minPremium.lt(ZERO) ||
+        maxRate.lte(ZERO) ||
+        !Number.isInteger(params.minSeriesYears) ||
+        !Number.isInteger(params.minYearsForBaseLambda) ||
+        params.minSeriesYears < 1 ||
+        params.minYearsForBaseLambda < params.minSeriesYears) {
+        throw new types_1.EngineRuleError('CONFIG_INVALIDA', 'Parâmetros de tarifação inválidos: λ ≥ 0, λ agravado ≥ λ, encargos em [0, 100), impostos e prémio mínimo ≥ 0, taxa máxima > 0.', 'R20');
+    }
+    const years = payouts.length;
+    if (years < params.minSeriesYears) {
+        throw new types_1.EngineRuleError('HISTORICO_INSUFICIENTE', `A série histórica tem ${years} anos; são precisos pelo menos ${params.minSeriesYears}. Complete-a com CHIRPS calibrado antes de tarifar.`, 'R7');
+    }
+    const variance = payouts
+        .reduce((acc, r) => acc.plus(r.minus(pe).pow(2)), ZERO)
+        .div(years);
+    const sigma = variance.sqrt();
+    const uncertain = filledBySatellite || years < params.minYearsForBaseLambda;
+    const lambda = uncertain ? lambdaUncertain : lambdaBase;
+    const ppExact = capital.mul(pe).div(HUNDRED);
+    const prExact = capital.mul(pe.plus(lambda.mul(sigma))).div(HUNDRED);
+    const pcExact = prExact.div(ONE.minus(expensesPct.div(HUNDRED)));
+    const taxesExact = pcExact.mul(taxesPct).div(HUNDRED);
+    const pc = kz(pcExact);
+    const taxes = kz(taxesExact);
+    let pt = pc.plus(taxes);
+    const minPremiumApplied = pt.lt(minPremium);
+    if (minPremiumApplied) {
+        pt = kz(minPremium);
+    }
+    const commercialRate = pcExact.div(capital).mul(HUNDRED);
+    const sellable = commercialRate.lte(maxRate);
+    return {
+        pricingModel: 'ANEXO_A_4_CAMADAS',
+        pricingParamsVersion: params.version,
+        seriesYears: years,
+        seriesFilledBySatellite: filledBySatellite,
+        expectedLossPct: pct2(pe),
+        sigmaPct: pct2(sigma),
+        lambda: lambda.toFixed(2),
+        expensesPct: pct2(expensesPct),
+        taxesPct: pct2(taxesPct),
+        purePremiumKz: kz(ppExact).toFixed(0),
+        riskPremiumKz: kz(prExact).toFixed(0),
+        commercialPremiumKz: pc.toFixed(0),
+        taxesKz: taxes.toFixed(0),
+        totalPremiumKz: pt.toFixed(0),
+        minPremiumApplied,
+        commercialRatePct: pct2(commercialRate),
+        maxCommercialRatePct: pct2(maxRate),
+        sellable,
+        ...(sellable
+            ? {}
+            : {
+                blockedReason: `Taxa comercial de ${pct2(commercialRate)}% acima do máximo de ${pct2(maxRate)}%: o produto não se vende nestas condições. Baixe os limites de activação ou reveja o produto.`,
+            }),
     };
 }
 //# sourceMappingURL=pricing.js.map

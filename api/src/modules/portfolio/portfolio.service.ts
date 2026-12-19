@@ -10,6 +10,7 @@ import {
 } from '@prisma/client';
 import {
   calculatePremium,
+  isSatelliteSeries,
   evaluateWindow,
   ProductSchemaConfig,
 } from '@shared/engine';
@@ -517,6 +518,7 @@ export class PortfolioService {
           historicalPayoutPcts,
           exposedCapital.toFixed(0),
           defaultSubsidy,
+          { seriesFilledBySatellite: isSatelliteSeries(series.sourceCode) },
         );
         totalPremiums = new Decimal(pricing.totalPremiumKz);
         farmerPremiums = new Decimal(pricing.farmerShareKz);
