@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulação Protecção Rural</title>
+<meta name="claude:search" content="Relatório de uma simulação com 28 pessoas fictícias do ecossistema rural do Cunene que percorrem um seguro paramétrico de seca para o massango. Mostra a chuva medida por satélite nos anos de seca, o pagamento antecipado década a década, notas por pessoa, jornadas no telemóvel por USSD e recomendações. Estilo de relatório com faixa azul, gráficos de barras e tabelas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1626);--soft:light-dark(#f3f8fb,#102036);--ink:light-dark(#1f3047,#e6edf6);--mute:light-dark(#5b6676,#9fb0c4);
+--line:light-dark(#d5dee8,#24364f);--blue:#003573;--tint:light-dark(#dbe7f6,#17345c);--rain:#2b7bd8;--era:light-dark(#1f3047,#e6edf6);
+--warn:light-dark(#b54708,#f79a4d);--warnt:light-dark(#fef3e2,#3a2412);--err:light-dark(#b42318,#ff7a6b);--errt:light-dark(#fdecea,#3b1715);
+--ok:light-dark(#12803c,#4fd283);--okt:light-dark(#e3fae5,#10301c);--green:#00c800}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Plus Jakarta Sans",Inter,sans-serif;line-height:1.1;margin:0 0 .5em}
+h1{font-size:clamp(30px,4.4vw,48px);font-weight:800;line-height:1.05}
+h2{font-size:clamp(24px,3vw,32px);font-weight:700}
+h3{font-size:18px;font-weight:700}
+p{margin:0 0 1em;max-width:70ch}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.hero{background:var(--blue);color:#fff}
+.hero p{color:#dbe7f6}
+.sim{background:repeating-linear-gradient(135deg,#f5b700 0 14px,#ffd451 14px 28px);color:#1f1300;font-weight:600;font-size:14px;padding:8px max(5vw,16px)}
+.sim b{letter-spacing:.04em}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;margin-top:20px}
+.fig b{display:block;font:800 clamp(28px,3.4vw,40px)/1 "Plus Jakarta Sans",sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+.fig span{font-size:14px;color:#c9d8ee}
+.chart{background:#fff;color:#1f3047;border-radius:12px;padding:18px clamp(12px,2vw,22px)}
+:root[data-theme=dark] .chart{background:#0e1d33;color:#e6edf6}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chart{background:#0e1d33;color:#e6edf6}}
+.chart h3{margin-bottom:4px}
+.chart small{color:var(--mute);font-size:13px}
+.yr{display:grid;grid-template-columns:76px minmax(0,1fr);gap:6px 10px;padding:10px 0;border-top:1px solid var(--line)}
+.yr:first-of-type{border-top:0}
+.yr .lab{font-weight:700;font-variant-numeric:tabular-nums;font-size:15px}
+.yr .lab i{display:block;font-style:normal;font-weight:500;font-size:12px;color:var(--mute)}
+.trk{position:relative;height:16px;margin:3px 0}
+.trk .b{position:absolute;left:0;top:3px;height:10px;border-radius:5px;background:var(--rain)}
+.trk .b.o{background:#7fb3ea}
+.trk .e{position:absolute;top:0;width:3px;height:16px;background:var(--era);border-radius:2px}
+.lines{position:absolute;inset:0;pointer-events:none}
+.lines i{position:absolute;top:0;bottom:0;border-left:2px dashed var(--warn)}
+.lines i.x{border-color:var(--err)}
+.rows{position:relative}
+.res{font-size:13px;line-height:1.35;display:flex;flex-wrap:wrap;gap:4px 12px}
+.res span{white-space:nowrap}
+.k{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin:10px 0 2px}
+.k i{display:inline-block;width:14px;height:8px;border-radius:4px;vertical-align:middle;margin-right:5px;background:var(--rain)}
+.k i.o{background:#7fb3ea}.k i.e{width:3px;height:14px;background:var(--era)}.k i.t{width:0;height:14px;border-left:2px dashed var(--warn);border-radius:0}.k i.x{width:0;height:14px;border-left:2px dashed var(--err);border-radius:0}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px}
+.tag.ok{background:var(--okt);color:var(--ok)}.tag.w{background:var(--warnt);color:var(--warn)}.tag.r{background:var(--errt);color:var(--err)}
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+@media(max-width:900px){nav.scroll{position:static}}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;padding:10px 12px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
+nav a:hover,nav a:focus-visible{background:var(--tint);outline:none}
+.scroll{overflow-x:auto}
+.soft{background:var(--soft)}
+.finds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.find{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:20px}
+.find .n{font:800 34px/1 "Plus Jakarta Sans",sans-serif;color:var(--blue);margin-bottom:8px;font-variant-numeric:tabular-nums}
+:root[data-theme=dark] .find .n{color:#8fb8ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .find .n{color:#8fb8ff}}
+.find p{font-size:15px;margin-bottom:.6em}
+.find code,.src{font-size:13px;color:var(--mute)}
+code{overflow-wrap:anywhere;font-family:ui-monospace,Menlo,monospace}
+.dek{display:grid;grid-template-columns:86px minmax(0,1fr) 92px;gap:8px;align-items:center;font-size:14px;padding:3px 0;font-variant-numeric:tabular-nums}
+.dek .t{position:relative;height:18px;background:var(--soft);border-radius:4px}
+.dek .t .m{position:absolute;left:0;top:0;bottom:0;background:var(--tint);border-radius:4px}
+.dek .t .a{position:absolute;left:0;top:0;bottom:0;background:var(--rain);border-radius:4px}
+.dek .t .l{position:absolute;top:-3px;bottom:-3px;border-left:2px dashed var(--warn)}
+.dek.hit{font-weight:700}
+.dek.hit .v{color:var(--ok)}
+.two{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,4vw,48px)}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.s{font-weight:700;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap}
+tr.g td{background:var(--soft);font-weight:700;font-family:"Plus Jakarta Sans",sans-serif;padding-top:16px}
+.avg{display:grid;gap:8px;margin:8px 0 24px}
+.avg div{display:grid;grid-template-columns:120px minmax(0,1fr) 36px;gap:10px;align-items:center;font-size:14px}
+.avg .bar{height:10px;background:var(--soft);border-radius:5px;position:relative}
+.avg .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--blue)}
+.avg .bar i.a{background:var(--rain);top:auto;height:4px;bottom:-6px}
+:root[data-theme=dark] .avg .bar i{background:#8fb8ff}
+.phones{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.ph{background:#1b2430;color:#d7f5d0;border-radius:22px;padding:14px;border:6px solid #2c3746}
+.ph .scr{background:#0e1a12;border-radius:10px;padding:12px;font:14px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;min-height:110px;margin-bottom:10px}
+.ph .who{color:#fff;font-weight:700;font-family:"Plus Jakarta Sans",sans-serif;margin-bottom:8px}
+.ph .act{color:#9fb0c4;font-size:13px;margin:-4px 0 10px}
+.ph .say{color:#fff;font-size:15px;font-style:italic;border-top:1px solid #2c3746;padding-top:10px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-bottom:24px}
+.step{border-top:4px solid var(--blue);padding-top:10px;font-size:14px}
+.step b{display:block;font-family:"Plus Jakarta Sans",sans-serif;font-size:15px}
+.recs li{margin-bottom:12px;max-width:80ch}
+.recs .tag{margin-right:6px}
+footer{font-size:14px;color:var(--mute)}
+a{color:var(--rain)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute);font-weight:600}.stack td:empty{display:none}.stack tr.g td{padding-inline-start:0}.stack tr.g td::before{display:none}td.s{text-align:start}.dek{grid-template-columns:72px minmax(0,1fr) 78px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<div class="sim"><b>SIMULADO</b> · Isto é uma simulação, não uma pesquisa. As pessoas são fictícias e as notas são estimativas. Os valores de chuva, de pagamento e as respostas do sistema são reais: vêm dos dados CHIRPS v3 e ERA5-Land e do código do repositório.</div>
+
+<header class="band hero">
+<div class="in grid">
+<div>
+<h1>O seguro paga bem em 2018/19, mas não vê a seca de 2023/24</h1>
+<p>Simulámos 28 pessoas do Cunene a usar a Protecção Rural, mais 4 a operar a campanha (32 no total). Cada uma percorreu o fluxo real: <code>*123#</code>, app, cooperativa e replay das campanhas secas. O motor calcula certo ao Kwanza. Os problemas estão na adesão por USSD, na fonte de chuva nos anos mais secos e no momento do pagamento antecipado.</p>
+<div class="figs">
+<div class="fig"><b>5,3</b><span>nota média ao produto (de 10)</span></div>
+<div class="fig"><b>6,4</b><span>nota ao Pagamento Antecipado</span></div>
+<div class="fig"><b>2 de 5</b><span>secas documentadas pagas sem intervenção, em Cuanhama</span></div>
+<div class="fig"><b>21/03</b><span>data mais cedo do antecipado em 2018/19 (não Fevereiro)</span></div>
+</div>
+</div>
+<div class="chart">
+<h3>Chuva de 1/12 a 31/3 nos anos de seca</h3>
+<small>CHIRPS v3 decide o pagamento; ERA5-Land (ajustado) confirma. Capital de 100 000 Kz.</small>
+<div class="k"><span><i></i>CHIRPS Cuanhama</span><span><i class="o"></i>CHIRPS Ombadja</span><span><i class="e"></i>ERA5</span><span><i class="t"></i>310 mm começa a pagar</span><span><i class="x"></i>185 mm paga tudo</span></div>
+<div class="rows" id="yrs"></div>
+<small>Fonte: <code>data/cache/cunene_highres_1981_2025.json</code>. «Operador» = conflito entre fontes (<code>CONFLITO_FONTES</code>): o pagamento não sai sozinho.</small>
+</div>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Secções">
+<a href="#descobertas">Descobertas</a><a href="#antecipado">Antecipado</a><a href="#jornadas">No telemóvel</a><a href="#notas">Notas por pessoa</a><a href="#campanha">Campanha</a><a href="#fazer">O que fazer</a><a href="#piloto">Piloto</a><a href="#metodo">Método</a>
+</nav>
+
+<section class="band soft" id="descobertas">
+<div class="in">
+<h2>Seis descobertas, com prova no repositório</h2>
+<p>Cada descoberta foi verificada no código ou nos dados, não apenas opinada pelas personas.</p>
+<div class="finds">
+<div class="find"><div class="n">P0</div><h3>«Aderir» pelo *123# não cria apólice</h3><p>O agricultor marca <code>2</code> e <code>1</code> e recebe «Pedido de adesao registado. Recebera SMS com os dados da apolice.». O sistema só envia um SMS. Nenhuma parte do código lê o pedido, e a opção <code>3</code> responde depois «Nenhuma apolice encontrada». A família pensa que está protegida e não está.</p><span class="src"><code>api/src/modules/ussd/ussd.service.ts:189–229</code> · <code>USSD_ENROLLMENT_REQUEST</code> sem consumidor</span></div>
+<div class="find"><div class="n">2023/24</div><h3>A seca do El Niño fica de fora</h3><p>Em Cuanhama o CHIRPS mede 445,7 mm e o ERA5 193,0 mm: há conflito e o caso vai ao operador, que decide entre 0 e 100 000 Kz. Em Ombadja o ERA5 dá 259,4 mm (pagaria 40 480 Kz), mas fica dentro da tolerância de 75 mm. Paga 0 Kz sem ninguém olhar.</p><span class="src">A tolerância de 75 mm foi escolhida para manter os conflitos ≤ 10% · <code>data/pipeline/build_all.py:322</code></span></div>
+<div class="find"><div class="n">Março</div><h3>O antecipado chega tarde para o gado</h3><p>Em 2018/19 a soma «chuva medida + máximo possível» só desce abaixo de 310 mm na década de 11 a 20 de Março: 34 000 Kz antecipados e 59 600 Kz no fim. Em 2012/13: 16 400 + 50 320 Kz. Em Fevereiro ainda faltam até 325 mm possíveis e nada é garantido.</p><span class="src"><code>data/replay/2018_19.csv</code> · <code>evaluateEarlyAdvance</code> (<code>RN-95</code>)</span></div>
+<div class="find"><div class="n">72 960 Kz</div><h3>Vizinhos com resultados opostos</h3><p>Em 2022/23 Cuanhama recebe 72 960 Kz e Ombadja vai ao operador (CHIRPS 313,2 mm, ERA5 215,5 mm). Em 1992/93: 39 040 Kz contra 0 Kz. As famílias perto da fronteira entre municípios vão comparar.</p><span class="src">Backtest por píxel, 44 campanhas</span></div>
+<div class="find"><div class="n">7 em 44</div><h3>Anos de stress sem pagamento</h3><p>Pelos quadrantes do próprio pipeline (CHIRPS contra stress no ERA5), Cuanhama tem 4 acertos a pagar, 3 pagamentos sem stress, <b>7 anos de stress sem pagamento</b> e 30 acertos sem pagar. Em 2020/21 a seca caiu em Outubro e Novembro, antes da janela: paga 4 480 Kz.</p><span class="src"><code>quadrant</code> em <code>cunene_highres_1981_2025.json</code> · Q3 = 7</span></div>
+<div class="find"><div class="n">8,8×</div><h3>Um ano mau custa quase 9 anos de prémios</h3><p>Com 2 000 famílias e 100 000 Kz de capital: 21,2 M Kz de prémios a 10,62%. Um ano como 2018/19 paga 187,2 M Kz. O intervalo de confiança da taxa pura vai de 2,45% a 15,11%. Sem resseguro nem fundo de reserva, a carteira não aguenta.</p><span class="src"><code>data/ml/params_pilot.json</code> · <code>bootstrap95Ci</code></span></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="antecipado">
+<div class="in two">
+<div>
+<h2>2018/19, década a década: quando o antecipado fica garantido</h2>
+<p>A barra clara é o máximo de chuva que ainda pode cair (medida + P95 restante); a azul é a chuva já medida. O antecipado só sai quando a barra clara fica toda à esquerda da linha dos 310 mm.</p>
+<div id="dek"></div>
+<p class="src">Fonte: <code>data/replay/2018_19.csv</code>. Valores pagos: teste <code>ten-demos.e2e-spec.ts</code>, Demo 6 (34 000 + 59 600 = 93 600 Kz).</p>
+</div>
+<div>
+<h3>O que as pessoas disseram</h3>
+<p>«Eu pensava que era em Fevereiro. Em Março já vendi duas cabras.» · <i>mãe de família, Ombadja</i></p>
+<p>«O P95 protege a seguradora de pagar a mais, e isso está certo. Mas um P80 com tecto no valor antecipado chegava um mês mais cedo.» · <i>actuário</i></p>
+<p>«Antes da colheita ainda serve: compra-se milho antes de o preço subir.» · <i>presidente da cooperativa</i></p>
+<h3>Regras de comunicação</h3>
+<ul>
+<li>Nunca prometer valor antes de ser certo: «já recebeu 34 000 Kz; pode receber mais em Abril».</li>
+<li>Dizer «chuva medida na sua zona», nunca «na sua lavra».</li>
+<li>Valores em Kz, sem percentagens; SMS sem acentos e com 160 caracteres no máximo.</li>
+<li>Avisar os agentes da carteira móvel antes de cada lote de pagamentos.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section class="band soft" id="jornadas">
+<div class="in">
+<h2>No telemóvel: três jornadas reais</h2>
+<p>Os ecrãs são as respostas do código actual. Os valores vêm de <code>params_pilot.json</code> (taxa de 10,62%, apoio de 60%).</p>
+<div class="phones">
+<div class="ph"><div class="who">Mãe de família, Ombadja</div><div class="act">Telemóvel simples. Marca *123#, depois 1 e 2.</div>
+<div class="scr">Simulacao 100000 Kz: total 10620 Kz, paga 4248 Kz (apoio 6372 Kz). Chuva minima: 310 mm.</div>
+<div class="act">Marca *123#, depois 2 e 1.</div>
+<div class="scr">Numero sem lavra registada. Visite o agente local ou a aplicacao.</div>
+<div class="say">«4 248 Kz eu pago. Mas o agente mais perto está a 40 km e não sei quando vem.»</div></div>
+<div class="ph"><div class="who">Jovem agricultor, Cuanhama</div><div class="act">Lavra registada na app. Marca *123#, depois 2 e 1.</div>
+<div class="scr">Pedido de adesao registado. Recebera SMS com os dados da apolice.</div>
+<div class="act">Uma semana depois, marca 3.</div>
+<div class="scr">Nenhuma apolice encontrada para este numero.</div>
+<div class="say">«Afinal estou seguro ou não? Já disse aos meus vizinhos que sim.»</div></div>
+<div class="ph"><div class="who">Operador NOSSA, Abril de 2024</div><div class="act">Fila de casos, replay de 2023/24, Cuanhama.</div>
+<div class="scr">CONFLITO_FONTES
+CHIRPS v3 ..... 445,7 mm -> 0 Kz
+ERA5-Land QM .. 193,0 mm -> 93 600 Kz
+NDVI GGPEN .... 0,33
+Escolher fonte + justificar (RN-82)</div>
+<div class="say">«Com 2 000 apólices, a minha escolha vale 187 M Kz. Preciso de uma regra escrita antes, não de coragem no dia.»</div></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="notas">
+<div class="in">
+<h2>Notas por pessoa: os agricultores dão mais ao antecipado do que ao produto</h2>
+<div class="avg" id="avg"></div>
+<div class="scroll">
+<table class="stack" id="pt">
+<thead><tr><th>Pessoa (fictícia)</th><th>Produto</th><th>Antecipado</th><th>O que disse depois de usar</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+<p class="src">O oitavo grupo (4 pessoas da operação da campanha) não deu notas: deu a linha do tempo e os incidentes abaixo.</p>
+</div>
+</section>
+
+<section class="band soft" id="campanha">
+<div class="in">
+<h2>A campanha: o que vai correr mal</h2>
+<p>Piloto de 2 000 famílias de 20 a 30 cooperativas em Ombadja e Cuanhama (estimativa).</p>
+<div class="steps">
+<div class="step"><b>Ago–Set</b>Reuniões nas aldeias, com o soba e a igreja; formação dos agentes</div>
+<div class="step"><b>15/09–31/10</b>Marcar a lavra, validar o telefone, pagar o prémio, emitir a apólice</div>
+<div class="step"><b>1/12–31/03</b>Chuva por década; SMS mensal «chuva medida na sua zona»</div>
+<div class="step"><b>11–31/03</b>Antecipado, quando fica garantido</div>
+<div class="step"><b>1–10/04</b>Pagamento final, casos do operador, reclamações</div>
+</div>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Incidente</th><th>Prevenção</th><th>Plano B</th></tr></thead>
+<tbody id="inc"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band" id="fazer">
+<div class="in two">
+<div>
+<h2>O que fazer antes da entrega</h2>
+<ol class="recs">
+<li><span class="tag r">P0</span><b>USSD «Aderir»:</b> criar a cotação e a apólice pendente de pagamento, ou mudar o texto para «Pedido registado. O agente da cooperativa vai contactar». Nunca prometer apólice que não existe. <code>ussd.service.ts:189</code></li>
+<li><span class="tag r">P0</span><b>Corrigir a promessa de Fevereiro</b> no pitch e nos documentos: com P95, o antecipado sai a partir de 11–20 de Março.</li>
+<li><span class="tag w">P1</span><b>Conflito de fontes:</b> abrir caso também quando uma fonte paga e a outra não, mesmo dentro dos 75 mm (Ombadja 2023/24). Escrever a regra do operador antes da campanha.</li>
+<li><span class="tag w">P1</span><b>Responder no pitch</b> «e 2015/16 e 2023/24?»: mostrar a Segunda Opinião, o ERA5 e o operador como resposta, com os números acima.</li>
+<li><span class="tag w">P1</span><b>Fundo de reserva ou resseguro</b> no plano financeiro: um ano de 2018/19 = 8,8× os prémios.</li>
+<li><span class="tag ok">P2</span>Estudar P80 com tecto no antecipado para o produto v2 (pagar em Fevereiro com risco controlado).</li>
+<li><span class="tag ok">P2</span>Janela de Outubro e Novembro (falha de sementeira) para o produto v2: apanharia 2020/21.</li>
+<li><span class="tag ok">P2</span>Mensagens de voz em oshikwanyama; pagamento por lotes por município; mudança de número auditada.</li>
+</ol>
+</div>
+<div>
+<h2 id="piloto">O que medir no piloto</h2>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Hipótese</th><th>Meta</th></tr></thead>
+<tbody>
+<tr><td>A cooperativa resolve a adesão (apólices activas a 31/10)</td><td>≥ 60% da lista</td></tr>
+<tr><td>Quem adere pelo *123# fica mesmo com apólice</td><td>100%</td></tr>
+<tr><td>Percebem «zona, não lavra»</td><td>≥ 70%</td></tr>
+<tr><td>Dias da activação ao dinheiro no telemóvel</td><td>≤ 5 dias</td></tr>
+<tr><td>Casos de conflito decididos com regra escrita</td><td>100%</td></tr>
+<tr><td>Seca na lavra sem pagamento, confirmada por pluviómetro comunitário</td><td>≤ 5% das apólices</td></tr>
+<tr><td>Renovam depois de um ano sem pagamento</td><td>≥ 50%</td></tr>
+<tr><td><code>GET /admin/audit/verify</code> em todas as etapas</td><td>sempre válida</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+
+<footer class="band soft" id="metodo">
+<div class="in">
+<h3>Método e limites</h3>
+<p>Oito grupos de 4 pessoas fictícias: agricultores, comunidade, cooperativas, patrocinadores, NOSSA, dados, regulação e operação. Cada pessoa percorreu as respostas reais do USSD, da app e do replay. As notas e as frases são estimativas da simulação; ninguém foi entrevistado. Os números de chuva e de pagamento foram recalculados a partir de <code>data/sources/chirps_v3_pilot_dekads_1981_2025.csv</code> e <code>data/cache/cunene_highres_1981_2025.json</code> (commit <code>1ab0997</code>). Os quadrantes usam o ERA5 como aproximação da perda, não perdas medidas no campo. As secas documentadas são as do doc 00 (2012/13, 2015/16, 2018/19, 2020/21, 2023/24). A tarifa de 10,62% ainda aguarda decisão face aos 12,9% (ver «Urgente para fechar o projecto»).</p>
+</div>
+</footer>
+
+<script>
+{
+const MAX=620,T=310,E=185;
+const yrs=[
+{s:'2012/13',d:1,c:226.6,cq:371.3,cp:'66 720 Kz',ct:'ok',o:259.4,oq:476.2,op:'Operador',ot:'w'},
+{s:'2015/16',d:1,c:410.9,cq:485.9,cp:'0 Kz',ct:'r',o:454.6,oq:600.9,op:'0 Kz',ot:'r'},
+{s:'2018/19',d:1,c:193.0,cq:317.1,cp:'93 600 Kz',ct:'ok',o:215.5,oq:299.0,op:'75 600 Kz',ot:'ok'},
+{s:'2020/21',d:1,c:304.4,cq:385.6,cp:'Operador',ct:'w',o:299.0,oq:400.2,op:'Operador',ot:'w'},
+{s:'2022/23',d:0,c:218.8,cq:218.8,cp:'72 960 Kz',ct:'ok',o:313.2,oq:215.5,op:'Operador',ot:'w'},
+{s:'2023/24',d:1,c:445.7,cq:193.0,cp:'Operador',ct:'w',o:433.0,oq:259.4,op:'0 Kz',ot:'r'}];
+const pc=v=>(v/MAX*100).toFixed(2)+'%';
+const f=v=>v.toFixed(1).replace('.',',');
+document.getElementById('yrs').innerHTML=yrs.map(y=>`<div class="yr"><div class="lab">${y.s}<i>${y.d?'seca documentada':'não listada'}</i></div><div>
+<div class="trk" title="Cuanhama"><div class="lines"><i style="left:${pc(T)}"></i><i class="x" style="left:${pc(E)}"></i></div><div class="b" style="width:${pc(y.c)}"></div><div class="e" style="left:${pc(y.cq)}"></div></div>
+<div class="trk" title="Ombadja"><div class="lines"><i style="left:${pc(T)}"></i><i class="x" style="left:${pc(E)}"></i></div><div class="b o" style="width:${pc(y.o)}"></div><div class="e" style="left:${pc(y.oq)}"></div></div>
+<div class="res"><span>Cuanhama ${f(y.c)} mm <span class="tag ${y.ct}">${y.cp}</span></span><span>Ombadja ${f(y.o)} mm <span class="tag ${y.ot}">${y.op}</span></span></div></div></div>`).join('');
+
+const dk=[['1–10 Dez',0,637.0],['11–20 Dez',0,624.3],['21–31 Dez',13.4,537.1],['1–10 Jan',30.0,512.6],['11–20 Jan',71.6,461.4],['21–31 Jan',95.5,372.0],['1–10 Fev',164.3,324.6],['11–20 Fev',168.6,261.1],['21–28 Fev',173.7,200.6],['1–10 Mar',192.1,132.0],['11–20 Mar',192.1,75.4],['21–31 Mar',193.0,0]];
+const DM=700;
+document.getElementById('dek').innerHTML=dk.map(([n,a,p],i)=>{const m=a+p,hit=i===10,last=i===11;
+const v=last?'+59 600 Kz':hit?'34 000 Kz':'—';
+return `<div class="dek${hit||last?' hit':''}"><span>${n}</span><div class="t"><div class="m" style="width:${(m/DM*100).toFixed(2)}%"></div><div class="a" style="width:${(a/DM*100).toFixed(2)}%"></div><div class="l" style="left:${(T/DM*100).toFixed(2)}%"></div></div><span class="v">${v}</span></div>`}).join('');
+
+const G=[
+['Agricultores',[
+['Mãe de família, Ombadja, 1,5 ha, telemóvel simples',5,7,'Simulou no *123# e percebeu o valor. Para aderir, o sistema mandou-a ao agente. «Pago 4 248 Kz, mas preciso que alguém venha à aldeia.»'],
+['Jovem agricultor, Cuanhama, smartphone partilhado',7,7,'Registou a lavra na app e aderiu pelo *123#. Depois a opção 3 disse que não tinha apólice. Viu que em 2022/23 teria recebido 72 960 Kz.'],
+['Chefe de família mais velho, fala oshikwanyama',3,6,'«Em 2015/16 houve fome e o vosso satélite diz que choveu 411 mm.» Só confia se o soba estiver na reunião.'],
+['Viúva, usa o telemóvel do filho',4,7,'O número é do filho em Luanda. Quer que o dinheiro venha para ela, levantado na cooperativa.']]],
+['Comunidade',[
+['Soba de uma aldeia de Ombadja',5,7,'«Em 2023/24 perdemos tudo. Se o seguro dissesse zero, ninguém voltava.» Quer ver a decisão do operador explicada na aldeia.'],
+['Catequista local',6,7,'Oferece a reunião depois do culto. Pede o folheto em oshikwanyama, com desenhos.'],
+['Agente de carteira móvel em Ondjiva',6,6,'«2 000 pagamentos em Março e Abril: preciso de saber a data para ter dinheiro na caixa.»'],
+['Filho em Luanda que paga pelo pai',7,7,'Quer pagar o prémio por Multicaixa Express e receber o SMS do pai em cópia.']]],
+['Cooperativas e extensão',[
+['Presidente de cooperativa apoiada pelo FRESAN',6,8,'A adesão em lote funciona; falta saber quem já pagou. «O antecipado em Março ainda chega antes da colheita.»'],
+['Técnico municipal de extensão agrária',6,6,'Marca 15 a 25 lavras por dia com tablet e dados. Pede aviso quando o ponto cai na sede da cooperativa.'],
+['ONG de desenvolvimento rural',6,7,'Junta o seguro às sementes. Quer relatório por aldeia e por campanha.'],
+['Fornecedor de sementes e insumos',5,6,'Dava crédito a quem tem apólice, se o pagamento fosse primeiro para a dívida.']]],
+['Patrocinadores',[
+['Governo provincial do Cunene',6,8,'Prefere pagar 6 372 Kz por família a gastar depois na emergência. Quer o painel por município.'],
+['Programa de transferências sociais',6,7,'Já paga por telemóvel no Cunene. Usar a mesma lista evita fraude no número.'],
+['Doador internacional',5,7,'Pergunta pela regra do doc 00 (pagar em ≥ 4 de 5 secas): o backtest só dá 2 automáticas.'],
+['Banco de crédito agrícola',5,6,'Aceita a apólice como garantia se o banco for beneficiário até ao valor da dívida.']]],
+['Seguradora (NOSSA)',[
+['Actuário',5,6,'Taxa pura de 2,45% a 15,11% com 95% de confiança: «7 anos com pagamento é pouco.» Sugere P80 com tecto no antecipado.'],
+['Gestor de carteira',6,6,'Um ano mau vale 8,8× os prémios. Quer um limite de exposição por município no painel.'],
+['Operador de excepções',5,6,'Em 2023/24 a escolha entre CHIRPS e ERA5 vale 187 M Kz. Quer a regra escrita antes da campanha.'],
+['Ressegurador',5,6,'Gosta da auditoria em cadeia e dos 44 anos. Pede a política de conflito entre fontes por escrito.']]],
+['Dados e técnicos',[
+['Meteorologista do INAMET',5,6,'A seca de 2020/21 caiu em Outubro e Novembro, antes da janela. Valida com as estações do Cunene, não só da Huíla.'],
+['Técnico do GGPEN',6,6,'O NDVI só chega a 0,33 no fim de Março de 2024: confirma tarde. Serve à Segunda Opinião, não para decidir.'],
+['Especialista em risco de base',4,6,'«7 anos de stress sem pagamento em 44, e uma tolerância de 75 mm escolhida para manter os conflitos baixos.»'],
+['Engenheiro de integração da NOSSA',6,6,'As 4 portas estão bem. O pedido do USSD tem de chegar à emissão, senão é uma promessa sem contrato.']]],
+['Regulação e cépticos',[
+['Técnico da ARSEG',5,5,'Precisa da nota técnica, das condições em linguagem simples e da regra do operador antes de vender.'],
+['Jurista de protecção de dados',5,6,'Lavra e telefone são dados pessoais (Lei 22/11): consentimento também no *123#.'],
+['Jornalista económico',3,5,'Já tem o título: «o seguro de seca que não pagou na seca de 2024». Quer ver a resposta do operador.'],
+['Economista céptico',4,5,'«Sem patrocinador a 60%, a família não paga 10 620 Kz em Outubro.»']]]];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.querySelector('#pt tbody').innerHTML=G.map(([g,ps])=>`<tr class="g"><td colspan="4">${esc(g)}</td></tr>`+ps.map(p=>`<tr><td>${esc(p[0])}</td><td class="s">${p[1]}</td><td class="s">${p[2]}</td><td>${esc(p[3])}</td></tr>`).join('')).join('');
+const fmt=n=>n.toFixed(1).replace('.',',');
+document.getElementById('avg').innerHTML='<div><span></span><span class="src">Barra escura: produto · linha azul: antecipado</span><span></span></div>'+G.map(([g,ps])=>{const a=ps.reduce((s,p)=>s+p[1],0)/ps.length,b=ps.reduce((s,p)=>s+p[2],0)/ps.length;return `<div><span>${esc(g.split(' (')[0])}</span><span class="bar"><i style="width:${a*10}%"></i><i class="a" style="width:${b*10}%"></i></span><span>${fmt(a)}</span></div>`}).join('');
+
+const inc=[
+['Adesão pelo *123# sem apólice criada','Ligar o pedido à cotação e à emissão; SMS só depois de criada','A cooperativa confirma a lista de apólices antes de 31/10'],
+['Lavra marcada com a localização da sede da cooperativa (RN-02)','O técnico marca no mapa durante a visita; aviso de ponto repetido','Visita de correcção antes de 31/10'],
+['Prémio por pagar a 31/10','O patrocinador paga primeiro; a cooperativa adianta a parte do agricultor','Fica para a campanha seguinte (anti-selecção)'],
+['CHIRPS e ERA5 discordam num ano seco (2023/24)','Regra escrita para o operador, aprovada pela NOSSA antes de Dezembro','Excepção CONFLITO_FONTES com prazo e justificação (RN-82)'],
+['«Choveu pouco na minha lavra»','Explicar «zona, não lavra» na adesão; pluviómetros comunitários','Reclamação com Segunda Opinião; resposta em menos de 15 dias'],
+['Agentes sem dinheiro para os pagamentos','Pagar em lotes por município; avisar os agentes','Levantamento na sede da cooperativa, em dia marcado'],
+['Número trocado ou de um familiar','Validação pela cooperativa; SMS de teste na adesão','3 tentativas (RN-71), depois banco ou cooperativa com recibo'],
+['Ano normal: ninguém recebe e não renova','Dizer por escrito na adesão que, na maioria dos anos, não há pagamento','SMS em Abril: «este ano choveu bem, a sua lavra esteve protegida»']];
+document.getElementById('inc').innerHTML=inc.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+
+addEventListener('claude:export',e=>e.detail.setRows('#pt',G.flatMap(([g,ps])=>ps.map(p=>({'Grupo':g,'Pessoa (fictícia)':p[0],'Produto':String(p[1]),'Antecipado':String(p[2]),'O que disse':p[3]})))));
+}
+</script>
+</body>
+</html>

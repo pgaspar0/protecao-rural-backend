@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Travas do piloto</title>
+<meta name="claude:search" content="Lista centralizada dos bloqueios de um piloto de seguro agrícola paramétrico em três províncias, com sugestões para encontrar clientes sem intermediários, automatizar a adesão e validar conta e localização de agricultores sem smartphone nem internet. Página com faixa azul, um fluxo em seis passos e tabelas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1626);--soft:light-dark(#f3f8fb,#102036);--ink:light-dark(#1f3047,#e6edf6);--mute:light-dark(#5b6676,#9fb0c4);
+--line:light-dark(#d5dee8,#24364f);--blue:#003573;--hi:light-dark(#003573,#8fb8ff);--tint:light-dark(#dbe7f6,#17345c);
+--warn:light-dark(#b54708,#f79a4d);--warnt:light-dark(#fef3e2,#3a2412);--err:light-dark(#b42318,#ff7a6b);--errt:light-dark(#fdecea,#3b1715);
+--ok:light-dark(#12803c,#4fd283);--okt:light-dark(#e3fae5,#10301c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Plus Jakarta Sans",Inter,sans-serif;line-height:1.1;margin:0 0 .5em}
+h1{font-size:clamp(30px,4.2vw,46px);font-weight:800;line-height:1.05}
+h2{font-size:clamp(23px,2.8vw,30px);font-weight:700}
+h3{font-size:17px;font-weight:700}
+p{margin:0 0 1em;max-width:72ch}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.hero{background:var(--blue);color:#fff}
+.hero p{color:#dbe7f6;font-size:17px}
+.flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:24px;counter-reset:s}
+@media(max-width:980px){.flow{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.flow{grid-template-columns:minmax(0,1fr)}}
+.st{background:#fff;color:#1f3047;border-radius:12px;padding:14px;position:relative}
+:root[data-theme=dark] .st{background:#0e1d33;color:#e6edf6}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .st{background:#0e1d33;color:#e6edf6}}
+.st b{display:block;font-family:"Plus Jakarta Sans",sans-serif;font-size:16px;margin-bottom:6px}
+.st b::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#003573;color:#fff;font-size:13px;margin-right:8px;vertical-align:1px}
+.st p{font-size:14px;line-height:1.45;margin:0 0 6px}
+.st .np{font-size:13px;color:var(--ok);font-weight:600;border-top:1px solid var(--line);padding-top:6px;margin:0}
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+@media(max-width:900px){nav.scroll{position:static}}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;padding:10px 12px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
+nav a:hover,nav a:focus-visible{background:var(--tint);outline:none}
+.scroll{overflow-x:auto}
+.soft{background:var(--soft)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td:first-child{font-weight:600}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.tag.r{background:var(--errt);color:var(--err)}.tag.w{background:var(--warnt);color:var(--warn)}.tag.ok{background:var(--okt);color:var(--ok)}.tag.b{background:var(--tint);color:var(--hi)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.lv{border-left:4px solid var(--blue);padding:4px 0 4px 14px;margin-bottom:14px}
+:root[data-theme=dark] .lv{border-color:#8fb8ff}
+.lv b{font-family:"Plus Jakarta Sans",sans-serif}
+.lv p{font-size:15px;margin:.2em 0 0}
+.key{background:var(--tint);border-radius:12px;padding:14px 16px;margin-bottom:16px;font-size:15px}
+.key b{color:var(--hi)}
+ol.ideas{padding-left:1.3em;margin:0}
+ol.ideas li{margin-bottom:12px;max-width:78ch}
+ol.ideas li b{font-family:"Plus Jakarta Sans",sans-serif}
+.q li{margin-bottom:8px}
+code{font-family:ui-monospace,Menlo,monospace;font-size:13px;overflow-wrap:anywhere}
+footer{font-size:14px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;white-space:normal;color:var(--mute);font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+<div class="in">
+<h1>Quem paga pode ser o patrocinador; ao agricultor basta um número, o BI e a aldeia</h1>
+<p>Sem intermediários e sem smartphone, a adesão tem de ser um processo automático da própria NOSSA. O patrocinador (Governo, programa social ou doador) contrata uma apólice de grupo e manda a lista de famílias. O sistema valida cada família por SMS e localiza-a pela aldeia, não pelo GPS. Emite as apólices em lote e paga directamente na carteira móvel. Não há ninguém a vender pelo meio.</p>
+<div class="flow">
+<div class="st"><b>Lista</b><p>O patrocinador envia o ficheiro (nome, BI, telefone, aldeia), ou a família regista-se por SMS ou chamada.</p><p class="np">Sem smartphone: SMS, chamada ou linha da NOSSA</p></div>
+<div class="st"><b>Validar conta</b><p>BI único, código por SMS para o número (o OTP já existe), confirmação por voz.</p><p class="np">Funciona em telemóvel básico</p></div>
+<div class="st"><b>Validar local</b><p>Província, município, comuna e aldeia → píxel de ~5 km. GGPEN confirma que há área agrícola.</p><p class="np">Sem GPS do agricultor</p></div>
+<div class="st"><b>Emitir em lote</b><p>Apólice de grupo para o patrocinador e certificado por família, enviado por SMS e voz.</p><p class="np">Zero papel</p></div>
+<div class="st"><b>Acompanhar</b><p>SMS mensal com a chuva medida na zona; mensagem de voz na língua local.</p><p class="np">Sem internet</p></div>
+<div class="st"><b>Pagar</b><p>Directo para a carteira móvel; o nome do titular confirma a identidade.</p><p class="np">Levantamento no agente</p></div>
+</div>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Secções">
+<a href="#travas">Travas</a><a href="#conta">Validar conta</a><a href="#local">Validar local</a><a href="#clientes">Encontrar clientes</a><a href="#piloto">Piloto: 3 províncias</a><a href="#decidir">Decidir com a NOSSA</a>
+</nav>
+
+<section class="band" id="travas">
+<div class="in">
+<h2>Todas as travas num sítio</h2>
+<p>Ordenadas por quanto impedem o piloto. «Agora» = antes da entrega; «Piloto» = plano de evolução.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Trava</th><th>Porque importa</th><th>Sugestão</th><th>Quando</th></tr></thead>
+<tbody id="tv"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band soft" id="conta">
+<div class="in two">
+<div>
+<h2>Validar a conta sem smartphone</h2>
+<p>Três níveis, do mais barato ao mais forte. Uma família só recebe pagamento com o nível 2.</p>
+<div class="lv"><b>Nível 1 · Telefone confirmado</b><p>Código de 6 dígitos por SMS (já existe: <code>requestOtp</code>). Alternativa para quem não lê: chamada automática que dita o código, ou o agricultor faz uma chamada perdida para um número da NOSSA.</p></div>
+<div class="lv"><b>Nível 2 · Pessoa confirmada</b><p>Número do BI (único no sistema, campo <code>documentId</code>) cruzado com a lista do patrocinador. O nome do titular da carteira móvel tem de coincidir com o do BI: o operador já fez o registo do cartão SIM e o KYC da carteira, e a NOSSA reaproveita esse trabalho.</p></div>
+<div class="lv"><b>Nível 3 · Consentimento gravado</b><p>Uma chamada de voz lê as condições em português ou na língua local e o agricultor carrega em 1 para aceitar. A gravação e o hash entram na auditoria (Lei 22/11).</p></div>
+<div class="key"><b>Sem telefone próprio:</b> o telefone de um familiar fica como «contacto», mas o pagamento vai para uma carteira ou conta em nome do BI do segurado. Isto nunca se muda por SMS: só com o nível 2 de novo.</div>
+</div>
+<div>
+<h2 id="local">Validar o local sem GPS</h2>
+<div class="key"><b>A ideia-chave:</b> o seguro paga pela chuva de um píxel de cerca de 5 km, não pela lavra. Basta saber em que píxel está a família, e a aldeia diz isso. O GPS do telemóvel não faz falta.</div>
+<div class="lv"><b>1 · Escolher a aldeia</b><p>Por menu de SMS ou chamada: província → município → comuna → aldeia (lista fechada). O sistema guarda a localização com o rótulo de precisão «por aldeia». A regra <code>RN-02</code> passa a aceitar esse tipo.</p></div>
+<div class="lv"><b>2 · Confirmar com o mapa</b><p>O mapa de uso do solo do GGPEN tem de mostrar área agrícola a menos de ~5 km da aldeia; se não mostrar, a família vai para uma fila de verificação.</p></div>
+<div class="lv"><b>3 · Confirmar com a rede (opcional)</b><p>Com consentimento, a antena a que o telemóvel se liga na hora do registo tem de ficar no mesmo município. Pede acordo com o operador.</p></div>
+<div class="lv"><b>4 · Amostra no terreno</b><p>Um técnico do IDA ou da NOSSA visita 2 a 5% das lavras ao acaso. É um controlo antifraude, não uma etapa de venda.</p></div>
+<p>Antifraude automático: um BI por campanha e cultura, limite de capital por BI, alerta quando muitas famílias se registam com o mesmo telefone ou com o mesmo ponto, e fecho das adesões antes do início da janela (anti-selecção).</p>
+</div>
+</div>
+</section>
+
+<section class="band" id="clientes">
+<div class="in two">
+<div>
+<h2>Encontrar clientes sem intermediários</h2>
+<p>Ordenadas por quantas famílias trazem por cada esforço.</p>
+<ol class="ideas">
+<li><b>O patrocinador é o tomador.</b> O Governo provincial, o MINAGRIF ou um doador compra uma apólice de grupo para as famílias de uma lista. A NOSSA vende a uma única entidade; o agricultor é o segurado e não paga nada em Outubro. É o modelo «meso» do doc 00, sem mediador.</li>
+<li><b>Programas sociais que já pagam por telemóvel</b> (tipo Kwenda). As listas, os BI e as carteiras já estão validados. A adesão entra como opção no programa, com consentimento por SMS.</li>
+<li><b>Campanhas de sementes e insumos do Estado.</b> No dia da entrega, a equipa da NOSSA regista directamente. Um técnico público que confirma a lista não é mediador: não vende nem recebe comissão.</li>
+<li><b>Crédito de campanha</b> (banco ou microcrédito). O banco exige o seguro e fica beneficiário até ao valor da dívida. Confirmar com a NOSSA se o banco como tomador conta como intermediário.</li>
+<li><b>SMS do operador por zona.</b> O operador envia a mensagem «Seguro de seca: ligue grátis para …» a quem está ligado às antenas dos municípios do piloto. A resposta cai directamente no sistema da NOSSA.</li>
+<li><b>Rádio comunitária e o soba.</b> A rádio dá a conhecer o seguro; a adesão acontece sempre pelo canal da NOSSA. Ninguém recebe dinheiro pelo meio.</li>
+</ol>
+</div>
+<div>
+<h2>Porque o USSD sozinho não serve</h2>
+<ul>
+<li>A sessão expira (o menu já avisa: «Sessao expirada»). Não dá para ler condições nem uma tabela de pagamentos.</li>
+<li>Exige saber ler e saber navegar menus.</li>
+<li>O código curto depende de acordo e custo com cada operador.</li>
+<li>Serve para consultar a apólice e a chuva, não para aderir.</li>
+</ul>
+<p><b>Canais propostos:</b> SMS (adesão em 3 passos, sem tempo limite), chamada automática de voz (condições e consentimento na língua local), linha gratuita da NOSSA (pessoas da própria NOSSA, não mediadores) e USSD só para consulta. Todos chamam a mesma API, por isso o motor não muda.</p>
+<h3>Custo a vigiar</h3>
+<p>Com 4 248 Kz de parte do agricultor (ou 10 620 Kz pagos pelo patrocinador), o SMS, a voz e o pagamento por família têm de custar uma pequena fracção do prémio. É preciso negociar preços de volume com o operador e pôr o custo por família no doc 07.</p>
+</div>
+</div>
+</section>
+
+<section class="band soft" id="piloto">
+<div class="in">
+<h2>Piloto em 3 províncias: só o Cunene está pronto</h2>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Província</th><th>Cultura e risco</th><th>Dados no repositório</th><th>Produto</th><th>O que falta</th></tr></thead>
+<tbody>
+<tr><td>Cunene</td><td>Massango, seca (Ombadja e Cuanhama)</td><td>CHIRPS v3 e ERA5 por município, 44 anos</td><td><span class="tag ok">Calibrado</span> Produto A</td><td>Regra de conflito e fecho da tarifa</td></tr>
+<tr><td>Huíla</td><td>Massango ou milho, seca (Quipungo e Matala). Excesso de chuva no milho da Matala.</td><td>Dados de alta resolução (<code>huila_benguela_highres</code>); validação INAMET feita aqui</td><td><span class="tag w">Parcial</span> Produto B (excesso) só em demonstração</td><td>Calibrar um produto de seca: limites, tarifa e backtest</td></tr>
+<tr><td>Cuanza Sul</td><td>Por decidir. Hipótese: milho, seca, no planalto (Waku Kungo, Quibala)</td><td>Só um píxel provincial (<code>AO-CSU-01</code>, zona R3)</td><td><span class="tag r">Não existe</span></td><td>Cultura, municípios, janela própria (a época pode começar antes de 1/12), píxeis por município, calibração</td></tr>
+</tbody>
+</table>
+</div>
+<p>A plataforma aceita região, cultura, janela e curva por configuração, por isso não é preciso mexer no código. O trabalho é de dados: correr o pipeline da Huíla e da Cuanza Sul ao nível do município, como no Cunene. No pitch, a forma honesta é: «Cunene em produção piloto; Huíla e Cuanza Sul configurados e em calibração».</p>
+</div>
+</section>
+
+<section class="band" id="decidir">
+<div class="in two">
+<div>
+<h2>Decidir com a NOSSA</h2>
+<ol class="q">
+<li>Uma apólice de grupo com o patrocinador como tomador conta como intermediário? (Se não conta, resolve a aquisição.)</li>
+<li>Um técnico público que confirma a lista, sem vender nem receber comissão, é aceitável?</li>
+<li>Para o piloto, chega localizar pela aldeia, mais o mapa do GGPEN e uma amostra no terreno?</li>
+<li>Que cultura e que municípios na Cuanza Sul?</li>
+<li>Que carteiras e bancos para pagar, e com que custo por transacção?</li>
+<li>A NOSSA tem linha de apoio e equipa no terreno para os dias de registo?</li>
+</ol>
+</div>
+<div>
+<h2>Fazer já no sistema</h2>
+<ol class="q">
+<li>Importar a lista do patrocinador (CSV) com validação de BI, deduplicação e relatório de erros.</li>
+<li>Localização «por aldeia» na lavra (precisão e origem), aceite pela <code>RN-02</code>.</li>
+<li>Adesão por SMS em 3 passos (BI → aldeia → aceitar) e consentimento registado na auditoria.</li>
+<li>Emissão em lote e certificado por SMS para cada família.</li>
+<li>Confirmação do nome do titular da carteira antes do primeiro pagamento (pela <code>PaymentExternalPort</code>).</li>
+<li>Mostrar no painel o funil: lista → validados → localizados → emitidos.</li>
+</ol>
+</div>
+</div>
+</section>
+
+<footer class="band soft">
+<div class="in"><p>Baseado no caderno oficial, nas duas simulações anteriores e no código actual (commit <code>1ab0997</code>). São sugestões a validar com a NOSSA, sobretudo o que conta como intermediário. Os nomes de programas e entidades são exemplos de tipos de parceiro, não acordos existentes.</p></div>
+</footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const T=[
+['Encontrar clientes sem intermediários','Sem clientes não há piloto; a NOSSA recusa mediadores e cooperativas a vender','Apólice de grupo com o patrocinador como tomador; listas de programas públicos; canais directos da NOSSA','r','Agora'],
+['Agricultores sem smartphone nem internet','A app não chega à maioria','SMS e voz como canais principais; USSD só para consulta; tudo sobre a mesma API','r','Agora'],
+['O USSD «Aderir» não cria apólice','O agricultor pensa que está seguro e não está','Já está a ser corrigido; ligar à emissão ou mudar o texto','r','Agora'],
+['Validar a conta sem app','Fraude e pagamentos para a pessoa errada','OTP por SMS ou voz + BI único + nome do titular da carteira','w','Agora'],
+['Validar o local sem GPS','A RN-02 hoje pede coordenadas da lavra','Localização por aldeia → píxel; mapa do GGPEN; amostra de 2 a 5% no terreno','w','Agora'],
+['Huíla e Cuanza Sul sem produto calibrado','O piloto anunciado tem 3 províncias; só 1 está pronta','Correr o pipeline por município; janela própria na Cuanza Sul; pitch honesto','w','Agora'],
+['Prémio em Outubro, quando não há dinheiro','A família não adere','O patrocinador paga 60 a 100%; a parte do agricultor pode ser descontada do pagamento ou paga na colheita','w','Piloto'],
+['Receber o dinheiro em zona rural','Sem carteira ou agente perto, o pagamento falha','Carteira em nome do BI; pagamento por lotes; aviso aos agentes; banco como alternativa','w','Piloto'],
+['Literacia e língua','Quem não percebe não confia e não renova','Voz em oshikwanyama, umbundu e kimbundu; exemplos em Kz; nada de percentagens','w','Piloto'],
+['Dados pessoais (BI, telefone, aldeia)','Lei 22/11; condição eliminatória com dados reais','Consentimento por voz ou SMS gravado; só dados fictícios no hackathon','b','Agora'],
+['Fonte de chuva e risco de base','2023/24 não paga; o INAMET não entra na decisão','Regra de conflito, regra escrita do operador e INAMET por província do piloto','w','Agora'],
+['Custo por família (SMS, voz, pagamento)','Pode comer o prémio de um seguro de 4 248 Kz','Preço de volume com o operador; custo por família no doc 07','b','Piloto'],
+['Ano mau em 3 províncias','Seca correlacionada: Cunene e Huíla podem falhar no mesmo ano','Limite de exposição por zona, resseguro e fundo de reserva','w','Piloto']];
+const lab={r:'Bloqueia',w:'Importante',b:'A vigiar'};
+document.getElementById('tv').innerHTML=T.map(([a,b,c,s,q])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td><td>${esc(c)}</td><td><span class="tag ${s}">${lab[s]}</span> ${esc(q)}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>
