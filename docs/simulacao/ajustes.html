@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ajustes ao caderno do hackathon</title>
+<meta name="claude:search" content="Revisão de um projecto de seguro paramétrico agrícola contra o caderno oficial de um hackathon e os resultados de uma simulação. Lista o que está mal, o que ajustar, o que acrescentar e o que melhorar, com prioridades e um mapa de cada exigência do caderno com o seu estado. Relatório com faixa azul, barras por critério de avaliação e tabelas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1626);--soft:light-dark(#f3f8fb,#102036);--ink:light-dark(#1f3047,#e6edf6);--mute:light-dark(#5b6676,#9fb0c4);
+--line:light-dark(#d5dee8,#24364f);--blue:#003573;--hi:light-dark(#003573,#8fb8ff);--tint:light-dark(#dbe7f6,#17345c);
+--warn:light-dark(#b54708,#f79a4d);--warnt:light-dark(#fef3e2,#3a2412);--err:light-dark(#b42318,#ff7a6b);--errt:light-dark(#fdecea,#3b1715);
+--ok:light-dark(#12803c,#4fd283);--okt:light-dark(#e3fae5,#10301c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Plus Jakarta Sans",Inter,sans-serif;line-height:1.1;margin:0 0 .5em}
+h1{font-size:clamp(30px,4.4vw,48px);font-weight:800;line-height:1.05}
+h2{font-size:clamp(24px,3vw,32px);font-weight:700}
+h3{font-size:18px;font-weight:700}
+p{margin:0 0 1em;max-width:72ch}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.hero{background:var(--blue);color:#fff}
+.hero p{color:#dbe7f6}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;margin-top:20px}
+.fig b{display:block;font:800 clamp(28px,3.4vw,40px)/1 "Plus Jakarta Sans",sans-serif;color:#fff}
+.fig span{font-size:14px;color:#c9d8ee}
+.card{background:var(--bg);color:var(--ink);border-radius:12px;padding:18px clamp(12px,2vw,22px)}
+.card small{color:var(--mute);font-size:13px}
+.cr{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:4px 10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.cr:first-of-type{border-top:0}
+.cr .nm{font-weight:600}
+.cr .w{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.cr .bar{grid-column:1/-1;height:12px;background:var(--soft);border-radius:6px;position:relative}
+.cr .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.cr .why{grid-column:1/-1;color:var(--mute);font-size:13px;line-height:1.4}
+.s-ok{background:var(--ok)}.s-w{background:var(--warn)}.s-r{background:var(--err)}
+.k{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin:8px 0 4px}
+.k i{display:inline-block;width:14px;height:8px;border-radius:4px;vertical-align:middle;margin-right:5px}
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+@media(max-width:900px){nav.scroll{position:static}}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;padding:10px 12px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
+nav a:hover,nav a:focus-visible{background:var(--tint);outline:none}
+.scroll{overflow-x:auto}
+.soft{background:var(--soft)}
+.items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px}
+.it{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.soft .it{background:var(--bg)}
+.it h3{font-size:17px;margin-bottom:.4em}
+.it p{font-size:15px;margin-bottom:.6em}
+.it .do{font-size:15px;border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
+.it .do b{color:var(--hi)}
+.src,.it code{font-size:13px;color:var(--mute)}
+code{overflow-wrap:anywhere;font-family:ui-monospace,Menlo,monospace}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;margin-right:6px;vertical-align:2px}
+.tag.r{background:var(--errt);color:var(--err)}.tag.w{background:var(--warnt);color:var(--warn)}.tag.ok{background:var(--okt);color:var(--ok)}.tag.b{background:var(--tint);color:var(--hi)}
+.hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin-bottom:16px}
+.hd p{margin:0;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+tr.g td{background:var(--soft);font-weight:700;font-family:"Plus Jakarta Sans",sans-serif;padding-top:16px}
+td.st{white-space:nowrap}
+.sum{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 16px;font-size:15px}
+.sum b{font-variant-numeric:tabular-nums}
+.pitch{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.pi{border-top:4px solid var(--blue);padding-top:10px}
+:root[data-theme=dark] .pi{border-color:#8fb8ff}
+.pi b{display:block;font-family:"Plus Jakarta Sans",sans-serif;font-size:16px;margin-bottom:4px}
+.pi p{font-size:15px}
+footer{font-size:14px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute);font-weight:600}.stack td:empty{display:none}.stack tr.g td{padding-inline-start:0}.stack tr.g td::before{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+<div class="in grid">
+<div>
+<h1>Cumprimos o caderno; agora é fechar os buracos que a simulação abriu</h1>
+<p>Relemos o caderno oficial e cruzámo-lo com a simulação e com o código. O ciclo de ponta a ponta existe e as condições eliminatórias estão cobertas. O que custa pontos são promessas que o sistema não cumpre: o USSD diz que cria uma apólice e não cria, os documentos têm números antigos e a fonte nacional (INAMET) aparece no discurso mas não na decisão de pagamento.</p>
+<div class="figs">
+<div class="fig"><b>6</b><span>coisas que estão mal e se corrigem antes da entrega</span></div>
+<div class="fig"><b>5</b><span>regras a ajustar</span></div>
+<div class="fig"><b>6</b><span>coisas a acrescentar</span></div>
+<div class="fig"><b>34 de 48</b><span>exigências do caderno cumpridas; 13 parciais e 1 em falta</span></div>
+</div>
+</div>
+<div class="card">
+<h3>Os 8 critérios: peso e onde estamos</h3>
+<small>A largura da barra é o peso do critério; a cor é a nossa avaliação depois da simulação.</small>
+<div class="k"><span><i class="s-ok"></i>forte</span><span><i class="s-w"></i>forte, com um risco a corrigir</span><span><i class="s-r"></i>fraco</span></div>
+<div id="crit"></div>
+</div>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Secções">
+<a href="#mal">Está mal</a><a href="#ajustar">Ajustar</a><a href="#acrescentar">Acrescentar</a><a href="#melhorar">Melhorar</a><a href="#mapa">Mapa do caderno</a><a href="#pitch">Na apresentação</a>
+</nav>
+
+<section class="band" id="mal">
+<div class="in">
+<div class="hd"><h2>Está mal: corrigir antes da entrega</h2><p>Cada um pode ser lido pelo júri como «processo incompleto» ou «cálculo não explicável».</p></div>
+<div class="items" id="l-mal"></div>
+</div>
+</section>
+
+<section class="band soft" id="ajustar">
+<div class="in">
+<div class="hd"><h2>Ajustar: regras e números que a simulação desmentiu</h2><p>O código funciona; as regras é que dão a resposta errada nos anos que importam.</p></div>
+<div class="items" id="l-aj"></div>
+</div>
+</section>
+
+<section class="band" id="acrescentar">
+<div class="in">
+<div class="hd"><h2>Acrescentar: o caderno pede e ainda não mostramos</h2><p>Coisas pequenas, cada uma ligada a uma linha do caderno.</p></div>
+<div class="items" id="l-ac"></div>
+</div>
+</section>
+
+<section class="band soft" id="melhorar">
+<div class="in">
+<div class="hd"><h2>Melhorar: pontos extra e plano para o piloto</h2><p>Não bloqueiam a entrega. Entram no plano de evolução (critério de 5%) ou como «próximo passo» no pitch.</p></div>
+<div class="items" id="l-me"></div>
+</div>
+</section>
+
+<section class="band" id="mapa">
+<div class="in">
+<h2>Mapa do caderno: cada exigência e o nosso estado</h2>
+<div class="sum" id="sum"></div>
+<div class="scroll">
+<table class="stack" id="tb">
+<thead><tr><th>Exigência do caderno</th><th>Estado</th><th>Onde está ou o que falta</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band soft" id="pitch">
+<div class="in">
+<h2>Na apresentação: onde entra cada descoberta</h2>
+<p>A estrutura de 6 partes é a do caderno. A simulação dá a cada parte uma prova concreta.</p>
+<div class="pitch">
+<div class="pi"><b>1. Problema</b><p>Em 2019 morreram cerca de 73 mil bovinos e o preço do boi caiu de ~400 000 para ~150 000 Kz porque todos vendem ao mesmo tempo. Dinheiro antes da colheita evita a venda forçada.</p></div>
+<div class="pi"><b>2. Produto</b><p>310 mm e 185 mm, curva linear, 10,62% (4 248 Kz para o agricultor). O antecipado «a partir de meados de Março», nunca «em Fevereiro».</p></div>
+<div class="pi"><b>3. Demonstração</b><p>2010/11 sem pagamento; 2018/19: 34 000 + 59 600 = 93 600 Kz; repetir não duplica; 2023/24 abre conflito de fontes e o operador decide com justificação.</p></div>
+<div class="pi"><b>4. Dados</b><p>Mostrar os 4 quadrantes com honestidade: 4 acertos a pagar, 3 pagamentos sem stress, 7 anos de stress sem pagamento e 30 anos certos sem pagar. É isto que o caderno pede.</p></div>
+<div class="pi"><b>5. Tecnologia</b><p>Motor puro com decimal.js, auditoria em cadeia SHA-256, 4 portas de integração com a NOSSA e o USSD já ligado à emissão.</p></div>
+<div class="pi"><b>6. Viabilidade</b><p>Um ano como 2018/19 custa 8,8 vezes os prémios. Resposta: subsídio de 60%, fundo de reserva ou resseguro e diversificação para Huíla, Namibe e o produto B.</p></div>
+</div>
+</div>
+</section>
+
+<footer class="band">
+<div class="in">
+<p>Fontes: caderno oficial do Hackathon NOSSA | ITEL (texto colado na conversa), artifact «Simulação Protecção Rural», «Urgente para fechar o projecto.md» (18/12/2026) e verificação no código no commit <code>1ab0997</code>. As notas da simulação são estimativas com pessoas fictícias; os números de chuva e pagamento são os dos dados do repositório.</p>
+</div>
+</footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const crit=[
+['Adequação ao problema e valor para o cliente',20,'w','Valor claro; o USSD promete uma apólice que não cria e o antecipado chega em Março.'],
+['Funcionamento completo do processo',20,'w','Ciclo completo na app; falta ligar o USSD à emissão, o login de cliente online e o ensaio.'],
+['Qualidade do indicador, dados e risco de base',15,'r','A decisão usa só o CHIRPS; 2015/16 e 2023/24 não pagam; INAMET validado só na Huíla.'],
+['Produto, preço e sustentabilidade financeira',15,'w','Tarifa por decidir (10,62% ou 12,9%); falta o plano para um ano mau.'],
+['Segurança, conformidade e auditoria',10,'ok','JWT, perfis, argon2, cadeia de hash; falta documentar a cifra dos dados guardados.'],
+['Capacidade de integração com a NOSSA',10,'ok','4 portas com adaptadores simulados; OpenAPI por re-exportar.'],
+['Facilidade de utilização',5,'w','Linguagem simples validada; sem voz nem língua local; reclamação só na app.'],
+['Plano de evolução para produção',5,'ok','Doc 08; acrescentar as hipóteses do piloto da simulação.']];
+document.getElementById('crit').innerHTML=crit.map(([n,w,s,y])=>`<div class="cr"><span class="nm">${esc(n)}</span><span class="w">${w}%</span><span class="bar"><i class="s-${s}" style="width:${w*5}%"></i></span><span class="why">${esc(y)}</span></div>`).join('');
+
+const card=(t,tag,h,p,d,src)=>`<div class="it"><h3><span class="tag ${t}">${tag}</span>${esc(h)}</h3><p>${p}</p><div class="do"><b>Fazer:</b> ${d}</div>${src?`<p class="src" style="margin:.6em 0 0">${src}</p>`:''}</div>`;
+
+const mal=[
+['r','P0','O USSD «Aderir» promete uma apólice que não existe','O agricultor recebe «Pedido de adesao registado. Recebera SMS com os dados da apolice.», mas nada no código trata o pedido. Depois, a opção 3 diz «Nenhuma apolice encontrada». O caderno exige que o cliente consiga <i>aderir e consultar a apólice</i>.','Criar a cotação e a apólice <code>PENDENTE_PAGAMENTO</code> a partir do pedido USSD, ou trocar o texto por «Pedido registado. A cooperativa vai contactar». Acrescentar um teste e2e.','<code>api/src/modules/ussd/ussd.service.ts:189–229</code>'],
+['r','P0','Números diferentes entre documentos e sistema','Os docs 01, 02, 06, 09, 12, o README e as TAREFAS ainda dizem 195,3 mm → 91 760 Kz, 8 em 44 e 12,9%. O sistema dá 193,0 mm → 93 600 Kz e 7 em 44. É o risco eliminatório do «cálculo não explicável».','Procurar <code>724</code>, <code>261,4</code>, <code>195,3</code>, <code>38 880</code>, <code>91 760</code>, <code>12,9</code> e <code>8 em 44</code> e substituir pelos valores do CHIRPS v3. O doc 06 também usa 2012/13 como acerto, mas o pipeline marca-o como Q2.','«Urgente para fechar o projecto», ponto 2'],
+['r','P0','«Fonte combinada INAMET» no discurso, CHIRPS sozinho na decisão','O doc 01 diz «CHIRPS corrigido com as estações INAMET». O caderno trata o INAMET como fonte nacional <i>prioritária</i>. No código, a decisão é <code>CHIRPS_V3_FINAL</code>, a contingência é o ERA5 e o INAMET só valida, na Huíla, com 5 de 6 estações virtuais.','Dizer a verdade nos documentos e no pitch: «CHIRPS decide, INAMET valida (r de 0,80 a 0,87), a combinação entra no piloto». Se houver tempo, aplicar um factor de correcção INAMET por zona e versioná-lo.','<code>data/ml/inamet_regional_validation.json</code> · <code>decisionSourceCode</code>'],
+['r','P0','O antecipado «em Fevereiro» não acontece','Com o P95 actual, em 2018/19 o antecipado só fica garantido na década de 11 a 20 de Março (34 000 Kz). Em 2012/13 é de 16 400 Kz, também em Março. Prometer Fevereiro no pitch é prometer o que o motor não faz.','Corrigir os slides e os docs para «a partir de meados de Março, antes da colheita». Deixar o Fevereiro como produto v2 (ver Melhorar).','<code>data/replay/2018_19.csv</code> · <code>RN-95</code>'],
+['w','P1','8 de 9 crons só escrevem um log','<code>ingestPrimary</code>, <code>ingestConfirmation</code>, <code>checkQuality</code>, <code>sendAlerts</code>, <code>createPayments</code>, <code>notifyCron</code>, <code>deriveIndicators</code> e <code>secondOpinionCron</code> não fazem nada. Um jurado que abra o código vê um processo fingido.','Implementar <code>sendAlerts</code> (alertas do painel) e apagar os restantes, explicando no README que a recolha é feita offline pelo pipeline Python e que a avaliação corre em <code>evaluateWindowCron</code>.','<code>api/src/modules/evaluation/evaluation.service.ts:2141–2195</code>'],
+['w','P1','O login de cliente não funciona online','Sem ele, a demonstração 1 a 4 depende da conta do gestor ou de registar tudo ao vivo.','Ir buscar <code>SERVICE_PASSWORD_CLIENTE</code> ao Coolify, testar a conta de demonstração e confirmar que já tem uma lavra no Cunene.','«Urgente», ponto 3']];
+document.getElementById('l-mal').innerHTML=mal.map(a=>card(...a)).join('');
+
+const aj=[
+['w','P1','Regra de conflito entre fontes','Em Ombadja 2023/24, o ERA5 dá 259,4 mm (pagaria 40 480 Kz) e o CHIRPS dá 433 mm. Como a diferença cabe nos 75 mm de tolerância, paga 0 Kz sem ninguém ver. A tolerância foi escolhida para manter os conflitos ≤ 10%, não pelo risco.','Abrir <code>CONFLITO_FONTES</code> sempre que uma fonte paga e a outra não, independentemente dos 75 mm. Documentar no doc 05 quantos casos isso dá em 44 anos.','<code>data/pipeline/build_all.py:322</code>'],
+['w','P1','Regra escrita para o operador','Em 2023/24, em Cuanhama, a escolha do operador entre 445,7 mm (CHIRPS) e 193,0 mm (ERA5) vale 0 ou 93 600 Kz por família. O caderno pede «definir como excepções serão tratadas».','Escrever no doc 02 uma árvore de decisão: qual fonte prevalece, quando se pede o INAMET, quando se usa a Segunda Opinião, prazo e justificação mínima (<code>RN-82</code>).',''],
+['w','P1','A regra de «≥ 4 de 5 secas» não se cumpre','O doc 00 diz que o Cunene só se mantém se o índice pagar em pelo menos 4 das 5 secas documentadas. Em Cuanhama paga em 2 automaticamente (2012/13 e 2018/19); 2020/21 e 2023/24 vão ao operador e 2015/16 dá 0 Kz.','Não esconder: actualizar o doc 00 com o resultado real e explicar a resposta (operador, Segunda Opinião, reclamação). Mostrar isto é exactamente o que o caderno pede em «ausência de pagamento apesar de existir perda».',''],
+['w','P1','Decidir a tarifa','O USSD já lê 10,62% de <code>params_pilot.json</code> (4 248 Kz para o agricultor), mas o produto publicado online e os docs dizem 12,9%.','Fechar 10,62% (taxa pura de 8,17% + 30% de carregamento, explicável com os dados) e usar esse valor em todo o lado, incluindo o simulador da página inicial.','«Urgente», ponto 1'],
+['w','P1','Explicar ao cliente quando não há pagamento','O caderno exige explicar «as situações sem indemnização». Hoje a cotação explica quanto recebe, mas não lista os casos em que não recebe.','Acrescentar ao <code>summary</code> da cotação e ao PDF da apólice: «Não recebe se chover 310 mm ou mais na zona; o seguro olha para a chuva da zona, não para a sua lavra; pragas, doenças e gado não estão cobertos. Se achar que houve erro, pode reclamar.»','<code>shared/engine/explanation.ts</code>']];
+document.getElementById('l-aj').innerHTML=aj.map(a=>card(...a)).join('');
+
+const ac=[
+['w','P1','Bloco «Alertas» no painel do gestor','O caderno pede um painel com «alertas e indicadores operacionais». Hoje os alertas só aparecem como excepções.','Mostrar dados em falta ou atrasados, conflitos entre fontes, pagamentos falhados, casos da Segunda Opinião e carteira acima do limite.','<code>/admin/dashboard</code>'],
+['w','P1','Página «Risco de base» com os 4 quadrantes reais','O caderno quer ver pagamento indevido e ausência de pagamento com perda. Os dados já existem no pipeline.','Mostrar Q1 = 4, Q2 = 3, Q3 = 7 e Q4 = 30 em Cuanhama, com exemplos: 2018/19 (acerto), 2020/21 (paga pouco: a seca foi em Outubro e Novembro), 2023/24 (conflito) e 2022/23 (vizinhos opostos).','<code>quadrant</code> em <code>data/cache/cunene_highres_1981_2025.json</code>'],
+['w','P1','Plano para um ano mau','Critério de 15% (sustentabilidade). Com 2 000 famílias, um ano como 2018/19 paga 187,2 M Kz contra 21,2 M Kz de prémios. A taxa pura tem um intervalo de confiança de 2,45% a 15,11%.','Uma secção no doc de produto: limite de exposição, fundo de reserva do patrocinador, resseguro de excesso de perda e diversificação geográfica.','<code>data/ml/params_pilot.json</code>'],
+['b','P1','Reclamação pelo *123#','O caderno exige que as reclamações estejam definidas. A API já as tem (<code>createComplaint</code>), mas o cliente com telemóvel simples não chega lá.','Acrescentar uma opção 5 ao menu USSD, «Reclamar», que abre uma excepção <code>RECLAMACAO</code> e responde com o número do caso.',''],
+['b','P2','Documentar a protecção dos dados guardados','O caderno pede protecção «em trânsito e em armazenamento». Não há nada escrito sobre cifra da base de dados nem das cópias de segurança.','Uma linha no doc de arquitectura: volume cifrado no servidor, cópias de segurança cifradas, argon2 nas palavras-passe e TLS no Coolify e no Vercel.',''],
+['b','P2','Vídeo de contingência a partir do ensaio','Entregável obrigatório.','Gravar depois de o ensaio completo passar, já com o USSD corrigido e a tarifa decidida.','']];
+document.getElementById('l-ac').innerHTML=ac.map(a=>card(...a)).join('');
+
+const me=[
+['ok','v2','Antecipado em Fevereiro com P80 e tecto','Com o P80, o antecipado sairia cerca de um mês mais cedo, a tempo de evitar a venda de gado. O tecto (por exemplo, 30% do capital) limita o risco de pagar a mais.','Simular os 44 anos com P80 e tecto e mostrar quantos anos pagariam mais cedo e quanto se pagaria a mais.',''],
+['ok','v2','Janela de sementeira (Outubro e Novembro)','A seca de 2020/21, a «pior em 30 anos», caiu antes de 1/12 e paga só 4 480 Kz. A plataforma já aceita várias janelas por configuração.','Testar uma segunda janela de falha de sementeira como produto A v2, sem mudar código.',''],
+['ok','Piloto','Adesão pela cooperativa com estado do pagamento','<code>cooperativeEnroll</code> existe; o presidente da cooperativa precisa de ver quem já pagou e quem falta antes de 31/10.','Uma vista da cooperativa e o estado «adiantado pela cooperativa».',''],
+['ok','Piloto','Pagamento por lotes e aviso aos agentes','Os agentes da carteira móvel não têm dinheiro para 2 000 pagamentos no mesmo dia.','Escalonar as ordens de pagamento por município e enviar um SMS de aviso com a data.',''],
+['ok','Piloto','Voz em oshikwanyama e pluviómetros comunitários','Muitas famílias ouvem melhor do que lêem. Os pluviómetros medem o risco de base na lavra.','Entrar no doc 08 como medidas do primeiro ano de piloto, com custos.',''],
+['ok','Piloto','Vista do patrocinador','O Governo provincial e os doadores querem ver kwanzas e famílias por município.','Um painel só de leitura por município, a partir dos dados da carteira.','']];
+document.getElementById('l-me').innerHTML=me.map(a=>card(...a)).join('');
+
+const S={ok:['ok','Cumpre'],w:['w','Parcial'],r:['r','Falta']};
+const map=[
+['Simulação',[['Cliente, localização, cultura, período, capital, indicador, limiar, prémio e indemnização por severidade','ok','Cotação e tabela de indemnização; USSD opção 1']]],
+['Subscrição',[['Registar cliente e validar elegibilidade','ok','RN-02 (região da lavra) e janela RN-03'],['Aceitar condições, simular o pagamento do prémio e emitir a apólice digital','w','App: sim, com PDF. USSD: não cria apólice'],['Consultar a apólice','ok','App e USSD opção 3']]],
+['Monitorização',[['Consumir dados externos','w','CHIRPS e ERA5 reais via cache e replay; os crons de recolha estão vazios'],['Comparar com os limites e guardar evidências','ok','Leituras por década com hash SHA-256']]],
+['Sinistro',[['Gerar automaticamente e calcular a indemnização','ok','Motor puro; casos de referência ao Kwanza'],['Evitar duplicações','ok','Chave única (apólice, janela, fase)'],['Aprovar ou encaminhar para análise','ok','Excepções e fila do operador'],['Notificar o cliente','ok','SMS simulado e caixa de SMS']]],
+['Pagamento',[['Ordem de pagamento, estado e auditoria','ok','3 tentativas (RN-71); cadeia de hash']]],
+['Gestão',[['Painel com apólices, exposição, eventos e indemnizações','ok','/admin/dashboard'],['Alertas e indicadores operacionais','w','Só como excepções; falta o bloco «Alertas»']]],
+['10 demonstrações',[['Demos 1 a 10','w','Testes e2e passam; falta o login de cliente online e o ensaio no site']]],
+['Requisitos obrigatórios',[['Só dados fictícios','ok','Contas «(Demo)»'],['Proteger dados em trânsito e em armazenamento','w','TLS sim; cifra em armazenamento não documentada'],['Autenticação, perfis e separação','ok','JWT e RBAC'],['Registos de operações e mudanças de estado','ok','AuditLog append-only'],['Explicar indicador, limites, pagamento e situações sem pagamento','w','Falta listar os casos sem pagamento'],['Sem credenciais no código','ok','.env.example; mudar a palavra-passe do gestor depois do evento'],['Licenças identificadas','w','Backend sim; inventário do frontend por confirmar'],['Documentar custos, limitações e pressupostos','ok','Docs 05, 07 e 08'],['Regras configuráveis sem mexer no código','ok','Estúdio de produto; produto B por configuração'],['Instruções de instalação','ok','README']]],
+['Dados externos',[['Substituir a fonte principal','ok','SourceAdapter e contrato universal'],['Guardar valor, data, localização, fonte e versão','ok','Observation com hash'],['Regras para atraso, falta e conflito','w','Existem; a tolerância de 75 mm esconde Ombadja 2023/24'],['Não pagar sem qualidade mínima','ok','≥ 90% de dias válidos (MIN_COVERAGE_RATIO)'],['Evidência para reproduzir o cálculo','ok','Recibo verificável em /verificar'],['Termos e custos de cada serviço','ok','Doc 07'],['Fonte alternativa e contingência','ok','ERA5 e doc 05'],['INAMET como fonte nacional prioritária','w','Só validação, na Huíla']]],
+['Risco de base',[['Justificar o indicador e as fontes','ok','Doc 00 e doc 04'],['Testes históricos positivos e negativos','ok','44 campanhas por píxel'],['Mostrar pagamento indevido e perda sem pagamento','w','Os quadrantes existem; o doc 06 tem números antigos'],['Medidas de redução','ok','Segunda Opinião, ERA5, severidade, relevo'],['Explicar limitações em linguagem simples','ok','RN-89 com palavras proibidas validadas'],['Tratar reclamações e excepções','ok','RECLAMACAO e operador; falta no USSD']]],
+['Entregáveis',[['Aplicação funcional, código, histórico e instalação','ok','Vercel, Coolify e Git'],['Arquitectura, modelo de dados e interfaces','ok','Docs 03 e 11; OpenAPI por re-exportar'],['Regras de simulação, subscrição, prémio e indemnização','w','Doc 02 com números antigos'],['Inventário de fontes','ok','Doc 07'],['Comparação da fonte principal com a de confirmação','ok','Doc 04'],['Testes, risco de base e falhas','w','Doc 06 por actualizar'],['Plano de continuidade','ok','Doc 05'],['Componentes, licenças e custos','w','Falta o frontend'],['Plano de evolução','ok','Doc 08'],['Apresentação e vídeo de contingência','r','Por gravar depois do ensaio']]]];
+let n={ok:0,w:0,r:0};
+document.querySelector('#tb tbody').innerHTML=map.map(([g,rs])=>`<tr class="g"><td colspan="3">${esc(g)}</td></tr>`+rs.map(([q,s,w])=>{n[s]++;return `<tr><td>${esc(q)}</td><td class="st"><span class="tag ${S[s][0]}">${S[s][1]}</span></td><td>${esc(w)}</td></tr>`}).join('')).join('');
+document.getElementById('sum').innerHTML=`<span><span class="tag ok">Cumpre</span><b>${n.ok}</b></span><span><span class="tag w">Parcial</span><b>${n.w}</b></span><span><span class="tag r">Falta</span><b>${n.r}</b></span>`;
+addEventListener('claude:export',e=>e.detail.setRows('#tb',map.flatMap(([g,rs])=>rs.map(([q,s,w])=>({'Área':g,'Exigência':q,'Estado':S[s][1],'Onde está ou o que falta':w})))));
+}
+</script>
+</body>
+</html>
