@@ -953,6 +953,10 @@ export class PoliciesService {
         confirmationRainfallMm: c.confirmationRainfallMm
           ? c.confirmationRainfallMm.toString()
           : null,
+        neighbourStationId: c.neighbourStationId ?? null,
+        neighbourRainfallMm: c.neighbourRainfallMm ? c.neighbourRainfallMm.toString() : null,
+        neighbourPayoutPct: c.neighbourPayoutPct ? c.neighbourPayoutPct.toString() : null,
+        basisRiskQuadrant: c.basisRiskQuadrant ?? null,
         payoutPct: c.payoutPct.toString(),
         indemnityKz: c.indemnityKz,
         alreadyPaidAdvanceKz: c.alreadyPaidAdvanceKz,

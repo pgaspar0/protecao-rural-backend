@@ -112,6 +112,7 @@ enum ExceptionReason {
   LIMITE_CARTEIRA
   RECLAMACAO
   SEGUNDA_OPINIAO
+  RISCO_DE_BASE
 }
 
 enum ExceptionStatus {
@@ -391,6 +392,12 @@ model Claim {
   decisionRainfallMm     Decimal         @db.Decimal(10, 1)
   confirmationSourceCode String?
   confirmationRainfallMm Decimal?        @db.Decimal(10, 1)
+  /// Risco de base (RN-88): estação vizinha (até 40 km), a sua chuva na janela, o que pagaria e o quadrante Q1–Q4.
+  /// Só informa: nunca muda o valor do pagamento (RN-82, RN-85).
+  neighbourStationId     String?
+  neighbourRainfallMm    Decimal?        @db.Decimal(10, 1)
+  neighbourPayoutPct     Decimal?        @db.Decimal(6, 2)
+  basisRiskQuadrant      String?
   payoutPct              Decimal         @db.Decimal(6, 2)
   indemnityKz            Int
   alreadyPaidAdvanceKz   Int             @default(0)

@@ -1679,7 +1679,8 @@
                 "CONFLITO_FONTES",
                 "LIMITE_CARTEIRA",
                 "RECLAMACAO",
-                "SEGUNDA_OPINIAO"
+                "SEGUNDA_OPINIAO",
+                "RISCO_DE_BASE"
               ],
               "type": "string"
             }
@@ -3400,7 +3401,8 @@
             "type": "string",
             "enum": [
               "2016/17",
-              "1999/00"
+              "1999/00",
+              "2013/14"
             ],
             "example": "2016/17"
           },

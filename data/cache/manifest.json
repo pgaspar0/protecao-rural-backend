@@ -14,7 +14,7 @@
       "file": "cuanza_sul_inamet_1991_2025.json",
       "license": "INAMET (uso exclusivo Hackathon NOSSA/ITEL) — só agregados por época e década",
       "rawFileName": "Cela_Bambuca.csv,Cela_EEAC.csv,Gabela.csv,MussendeVS.csv",
-      "rawFileSha256": "0f0af64445204ea656478fc08f2416f9436f11d8f5ca36443bdba78876820543",
+      "rawFileSha256": "45a9a2bcc6c5d70151040a1f01559a4c629978d71cebf198c1b06fadb628a08d",
       "recordCount": 552,
       "sourceCode": "FONTE_COMBINADA_NACIONAL"
     },

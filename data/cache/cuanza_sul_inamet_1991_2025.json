@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.0",
-  "generatedAtUtc": "2026-12-19T18:41:02Z",
+  "generatedAtUtc": "2026-12-20T06:59:08Z",
   "province": "Cuanza Sul",
   "rules": "Anexo A: A.2 (normal = média, σ populacional), A.3 (λ), A.5 (75/60/45 estritos), A.7 (qualidade)",
   "referenceRadiusKm": 20,
@@ -50,6 +50,13 @@
         "indexPct": "100.87",
         "payoutPct": "0",
         "replayFile": "1999_00.csv"
+      },
+      {
+        "season": "2013/14",
+        "rainfallMm": "652.6",
+        "indexPct": "88.55",
+        "payoutPct": "0",
+        "replayFile": "2013_14.csv"
       }
     ]
   },
@@ -6265,6 +6272,186 @@
       "sourceCode": "FONTE_COMBINADA_NACIONAL",
       "unit": "mm",
       "valueDecimal": "52.50",
+      "variable": "PRECIP_MM"
+    },
+    {
+      "datasetVersion": "inamet-cuanza-sul-v1",
+      "observedDate": "2013-11-10",
+      "pixelId": "AO-CSU-CELA-EEAC",
+      "qualityFlag": "VALID",
+      "rawFileRef": "Cela_EEAC.csv",
+      "rawFileSha256": "7c5c1e784187b09d7fb73e6e485e487b85d16a6edb868e893af959c86b130a2d",
+      "sourceCode": "FONTE_COMBINADA_NACIONAL",
+      "unit": "mm",
+      "valueDecimal": "37.70",
+      "variable": "PRECIP_MM"
+    },
+    {
+      "datasetVersion": "inamet-cuanza-sul-v1",
+      "observedDate": "2013-11-20",
+      "pixelId": "AO-CSU-CELA-EEAC",
+      "qualityFlag": "VALID",
+      "rawFileRef": "Cela_EEAC.csv",
+      "rawFileSha256": "7c5c1e784187b09d7fb73e6e485e487b85d16a6edb868e893af959c86b130a2d",
+      "sourceCode": "FONTE_COMBINADA_NACIONAL",
+      "unit": "mm",
+      "valueDecimal": "67.20",
+      "variable": "PRECIP_MM"
+    },
+    {
+      "datasetVersion": "inamet-cuanza-sul-v1",
+      "observedDate": "2013-11-30",
+      "pixelId": "AO-CSU-CELA-EEAC",
+      "qualityFlag": "VALID",
+      "rawFileRef": "Cela_EEAC.csv",
+      "rawFileSha256": "7c5c1e784187b09d7fb73e6e485e487b85d16a6edb868e893af959c86b130a2d",
+      "sourceCode": "FONTE_COMBINADA_NACIONAL",
+      "unit": "mm",
+      "valueDecimal": "70.20",
+      "variable": "PRECIP_MM"
+    },
+    {
+      "datasetVersion": "inamet-cuanza-sul-v1",
+      "observedDate": "2013-12-10",
+      "pixelId": "AO-CSU-CELA-EEAC",
+      "qualityFlag": "VALID",
+      "rawFileRef": "Cela_EEAC.csv",
+      "rawFileSha256": "7c5c1e784187b09d7fb73e6e485e487b85d16a6edb868e893af959c86b130a2d",
+      "sourceCode": "FONTE_COMBINADA_NACIONAL",
+      "unit": "mm",
+      "valueDecimal": "49.30",
+      "variable": "PRECIP_MM"
+    },
+    {
+      "datasetVersion": "inamet-cuanza-sul-v1",
+      "observedDate": "2013-12-20",
+      "pixelId": "AO-CSU-CELA-EEAC",
+      "qualityFlag": "VALID",
+      "rawFileRef": "Cela_EEAC.csv",
+      "rawFileSha256": "7c5c1e784187b09d7fb73e6e485e487b85d16a6edb868e893af959c86b130a2d",
+      "sourceCode": "FONTE_COMBINADA_NACIONAL",
+      "unit": "mm",
+      "valueDecimal": "7.20",
+      "variable": "PRECIP_MM"
+    },
+    {
+      "datasetVersion": "inamet-cuanza-sul-v1",
+      "observedDate": "2013-12-31",
+      "pixelId": "AO-CSU-CELA-EEAC",
+      "qualityFlag": "VALID",
+      "rawFileRef": "Cela_EEAC.csv",
+      "rawFileSha256": "7c5c1e784187b09d7fb73e6e485e487b85d16a6edb868e893af959c86b130a2d",
+      "sourceCode": "FONTE_COMBINADA_NACIONAL",
+      "unit": "mm",
+      "valueDecimal": "52.20",
+      "variable": "PRECIP_MM"
+    },
+    {
+      "datasetVersion": "inamet-cuanza-sul-v1",
+      "observedDate": "2014-01-10",
+      "pixelId": "AO-CSU-CELA-EEAC",
+      "qualityFlag": "VALID",
+      "rawFileRef": "Cela_EEAC.csv",
+      "rawFileSha256": "7c5c1e784187b09d7fb73e6e485e487b85d16a6edb868e893af959c86b130a2d",
+      "sourceCode": "FONTE_COMBINADA_NACIONAL",
+      "unit": "mm",
+      "valueDecimal": "0.00",
+      "variable": "PRECIP_MM"
+    },
+    {
+      "datasetVersion": "inamet-cuanza-sul-v1",
+      "observedDate": "2014-01-20",
+      "pixelId": "AO-CSU-CELA-EEAC",
+      "qualityFlag": "VALID",
+      "rawFileRef": "Cela_EEAC.csv",
+      "rawFileSha256": "7c5c1e784187b09d7fb73e6e485e487b85d16a6edb868e893af959c86b130a2d",
+      "sourceCode": "FONTE_COMBINADA_NACIONAL",
+      "unit": "mm",
+      "valueDecimal": "52.30",
+      "variable": "PRECIP_MM"
+    },
+    {
+      "datasetVersion": "inamet-cuanza-sul-v1",
+      "observedDate": "2014-01-31",
+      "pixelId": "AO-CSU-CELA-EEAC",
+      "qualityFlag": "VALID",
+      "rawFileRef": "Cela_EEAC.csv",
+      "rawFileSha256": "7c5c1e784187b09d7fb73e6e485e487b85d16a6edb868e893af959c86b130a2d",
+      "sourceCode": "FONTE_COMBINADA_NACIONAL",
+      "unit": "mm",
+      "valueDecimal": "47.60",
+      "variable": "PRECIP_MM"
+    },
+    {
+      "datasetVersion": "inamet-cuanza-sul-v1",
+      "observedDate": "2014-02-10",
+      "pixelId": "AO-CSU-CELA-EEAC",
+      "qualityFlag": "VALID",
+      "rawFileRef": "Cela_EEAC.csv",
+      "rawFileSha256": "7c5c1e784187b09d7fb73e6e485e487b85d16a6edb868e893af959c86b130a2d",
+      "sourceCode": "FONTE_COMBINADA_NACIONAL",
+      "unit": "mm",
+      "valueDecimal": "28.00",
+      "variable": "PRECIP_MM"
+    },
+    {
+      "datasetVersion": "inamet-cuanza-sul-v1",
+      "observedDate": "2014-02-20",
+      "pixelId": "AO-CSU-CELA-EEAC",
+      "qualityFlag": "VALID",
+      "rawFileRef": "Cela_EEAC.csv",
+      "rawFileSha256": "7c5c1e784187b09d7fb73e6e485e487b85d16a6edb868e893af959c86b130a2d",
+      "sourceCode": "FONTE_COMBINADA_NACIONAL",
+      "unit": "mm",
+      "valueDecimal": "34.70",
+      "variable": "PRECIP_MM"
+    },
+    {
+      "datasetVersion": "inamet-cuanza-sul-v1",
+      "observedDate": "2014-02-28",
+      "pixelId": "AO-CSU-CELA-EEAC",
+      "qualityFlag": "VALID",
+      "rawFileRef": "Cela_EEAC.csv",
+      "rawFileSha256": "7c5c1e784187b09d7fb73e6e485e487b85d16a6edb868e893af959c86b130a2d",
+      "sourceCode": "FONTE_COMBINADA_NACIONAL",
+      "unit": "mm",
+      "valueDecimal": "12.70",
+      "variable": "PRECIP_MM"
+    },
+    {
+      "datasetVersion": "inamet-cuanza-sul-v1",
+      "observedDate": "2014-03-10",
+      "pixelId": "AO-CSU-CELA-EEAC",
+      "qualityFlag": "VALID",
+      "rawFileRef": "Cela_EEAC.csv",
+      "rawFileSha256": "7c5c1e784187b09d7fb73e6e485e487b85d16a6edb868e893af959c86b130a2d",
+      "sourceCode": "FONTE_COMBINADA_NACIONAL",
+      "unit": "mm",
+      "valueDecimal": "52.90",
+      "variable": "PRECIP_MM"
+    },
+    {
+      "datasetVersion": "inamet-cuanza-sul-v1",
+      "observedDate": "2014-03-20",
+      "pixelId": "AO-CSU-CELA-EEAC",
+      "qualityFlag": "VALID",
+      "rawFileRef": "Cela_EEAC.csv",
+      "rawFileSha256": "7c5c1e784187b09d7fb73e6e485e487b85d16a6edb868e893af959c86b130a2d",
+      "sourceCode": "FONTE_COMBINADA_NACIONAL",
+      "unit": "mm",
+      "valueDecimal": "87.50",
+      "variable": "PRECIP_MM"
+    },
+    {
+      "datasetVersion": "inamet-cuanza-sul-v1",
+      "observedDate": "2014-03-31",
+      "pixelId": "AO-CSU-CELA-EEAC",
+      "qualityFlag": "VALID",
+      "rawFileRef": "Cela_EEAC.csv",
+      "rawFileSha256": "7c5c1e784187b09d7fb73e6e485e487b85d16a6edb868e893af959c86b130a2d",
+      "sourceCode": "FONTE_COMBINADA_NACIONAL",
+      "unit": "mm",
+      "valueDecimal": "53.10",
       "variable": "PRECIP_MM"
     }
   ]

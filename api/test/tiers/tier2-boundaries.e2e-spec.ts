@@ -2184,8 +2184,8 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
         falsePositive: 0,
         falseNegative: 0,
         trueNegative: 0,
-        // RN-88: sem segunda fonte nas estações, o estado é PENDENTE e não há taxa inventada
-        status: 'PENDENTE',
+        // RN-88: época sem dados nas estações → SEM_DADOS, sem taxa inventada
+        status: 'SEM_DADOS',
         conflictRatePct: null,
       });
     });

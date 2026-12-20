@@ -23,6 +23,11 @@ export class ClaimsService {
       ...claim,
       decisionRainfallMm: toDecimalString(claim.decisionRainfallMm),
       confirmationRainfallMm: toDecimalString(claim.confirmationRainfallMm),
+      // RN-88: estação vizinha e quadrante do risco de base (só informa)
+      neighbourStationId: claim.neighbourStationId ?? null,
+      neighbourRainfallMm: toDecimalString(claim.neighbourRainfallMm),
+      neighbourPayoutPct: toDecimalString(claim.neighbourPayoutPct),
+      basisRiskQuadrant: claim.basisRiskQuadrant ?? null,
       payoutPct: toDecimalString(claim.payoutPct),
       evaluatedAt:
         claim.evaluatedAt instanceof Date

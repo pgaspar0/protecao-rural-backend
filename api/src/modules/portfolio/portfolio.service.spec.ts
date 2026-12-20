@@ -1,3 +1,4 @@
+import { classifyBasisRisk } from '@shared/engine';
 import { HttpStatus } from '@nestjs/common';
 import {
   CampaignMode,
@@ -140,6 +141,35 @@ describe('PortfolioService', () => {
     };
 
     climateData = {
+      getBasisRiskPairs: jest.fn(() => {
+        const limits = (mm: string[]) => ({
+          direction: 'SECA' as const,
+          tiers: [
+            { limitMm: mm[0], payoutPct: '25' },
+            { limitMm: mm[1], payoutPct: '50' },
+            { limitMm: mm[2], payoutPct: '100' },
+          ],
+        });
+        return [
+          {
+            province: 'Cuanza Sul',
+            windowId: 'MILHO_NOV_MAR',
+            productCodes: ['CS-MILHO'],
+            direction: 'SECA',
+            reference: { pixelId: 'AO-CSU-CELA-EEAC', stationName: 'Cela EEAC', distanceKm: '0.0', normalMm: '737.0' },
+            neighbour: { pixelId: 'AO-CSU-CELA-BAMBUCA', stationName: 'Cela Bambuca', distanceKm: '18.5', normalMm: '713.0' },
+            summary: classifyBasisRisk(
+              [
+                { season: '2016/17', referenceRainfallMm: '445.1', neighbourRainfallMm: '470.0' },
+                { season: '2013/14', referenceRainfallMm: '652.6', neighbourRainfallMm: '520.0' },
+                { season: '1999/00', referenceRainfallMm: '743.4', neighbourRainfallMm: '760.0' },
+              ],
+              limits(['552.75', '442.20', '331.65']),
+              limits(['534.75', '427.80', '320.85']),
+            ),
+          },
+        ];
+      }),
       resolveProductConfig: jest.fn((cfg: unknown) => cfg),
       getSeasonSeriesForQuote: jest.fn().mockReturnValue({
         seasons: [
@@ -182,19 +212,28 @@ describe('PortfolioService', () => {
     expect(res.lossRatioWithSubsidy).toBe('1937.98');
   });
 
-  it('getQuadrants returns 4 quadrants and handles unknown season cleanly', async () => {
+  it('getQuadrants: estação vizinha como aproximação (RN-88), por produto e por época', async () => {
+    prisma.product = { findFirst: jest.fn().mockResolvedValue({ code: 'CS-MILHO' }) };
     const full = await service.getQuadrants({ product_id: 'prod-a' });
     expect(full).toMatchObject({
-      truePositive: 7,
+      status: 'CALCULADO',
+      productCode: 'CS-MILHO',
+      method: { code: 'ESTACAO_VIZINHA' },
+      totalSeasons: 3,
+      truePositive: 1,
       falseNegative: 1,
-      falsePositive: 2,
-      trueNegative: 34,
-      totalSeasons: 44,
+      falsePositive: 0,
+      trueNegative: 1,
+      seasonsByQuadrant: { Q2: ['2013/14'] },
+      missedLossRatePct: '50.0',
+      conflictRatePct: '33.3',
     });
 
+    const one = await service.getQuadrants({ season: '2013/14' });
+    expect(one).toMatchObject({ totalSeasons: 1, quadrants: { Q1: 0, Q2: 1, Q3: 0, Q4: 0 } });
+
     const unknown = await service.getQuadrants({ season: '1900/01' });
-    expect(unknown.totalSeasons).toBe(0);
-    expect(unknown.truePositive).toBe(0);
+    expect(unknown).toMatchObject({ status: 'SEM_DADOS', totalSeasons: 0, truePositive: 0, conflictRatePct: null });
   });
 
   it('getAdminPolicyById throws 404 when missing', async () => {

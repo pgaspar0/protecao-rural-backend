@@ -9,7 +9,11 @@ import {
 } from 'class-validator';
 
 // Épocas de demonstração do CS-MILHO em Cela EEAC (data/replay): seca ligeira e ano normal.
-export const REPLAY_SEASONS = ['2016/17', '1999/00'] as const;
+/**
+ * Réplicas do CS-MILHO em Cela EEAC: seca que paga (2016/17), ano normal (1999/00) e risco de base (2013/14:
+ * a referência não paga e a estação vizinha, Cela Bambuca, pagaria 25%; o caso vai ao Operador).
+ */
+export const REPLAY_SEASONS = ['2016/17', '1999/00', '2013/14'] as const;
 
 export const FAILURE_TYPES = [
   'FONTE_INDISPONIVEL',

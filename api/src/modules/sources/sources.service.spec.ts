@@ -210,7 +210,7 @@ describe('SourcesService & GenericCacheAdapter', () => {
     expect(service.loadCacheObservations('INAMET_STATION')).toEqual([]);
     // Só somas por década (uma por década), nunca dias: 2 épocas × 15 décadas
     const station = service.loadCacheObservations('FONTE_COMBINADA_NACIONAL', 'AO-CSU-CELA-EEAC');
-    expect(station).toHaveLength(30);
+    expect(station).toHaveLength(45); // 3 réplicas (2016/17, 1999/00, 2013/14) × 15 décadas
     expect(station.every((obs) => obs.sourceCode === 'FONTE_COMBINADA_NACIONAL')).toBe(true);
   });
 

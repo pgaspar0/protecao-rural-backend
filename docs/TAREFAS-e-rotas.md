@@ -184,7 +184,7 @@ Todas sob `/api/v1` (`app.setGlobalPrefix`), JSON, autenticação Bearer (JWT). 
 | GET | `/admin/sources/hierarchy` | Hierarquia das fontes e estado de cada uma (estações INAMET, fonte combinada, confirmação, evidência) | G | 5 | P1 |
 | GET | `/admin/observations/combined?pixel=&from=&to=` | Série da fonte combinada (CHIRPS corrigido com estações) | G | 5 | P1 |
 | GET | `/admin/indicators?policy_id=&season=` | Indicadores complementares (evidência, não decisão) | G O | 10 | P1 |
-| GET | `/admin/quadrants?product_id=&season=` | Os quatro quadrantes: acerto, falso positivo, falso negativo, acerto | G | 6 | P1 |
+| GET | `/admin/quadrants?product_id=&season=` | Quadrantes do risco de base com a estação vizinha (até 40 km) como aproximação da lavra: `status` (`CALCULADO`/`SEM_DADOS`/`PENDENTE`), `method`, `reference`, `neighbour`, `quadrants` Q1–Q4, `seasonsByQuadrant`, `missedLossRatePct`, `unsupportedPaymentRatePct`, `conflictRatePct` e `pairs[]` (todos os pares e janelas) | G | 6 | P1 |
 | GET | `/admin/second-opinion/flags?claim_id=` | Sinalizações com os indicadores que contribuíram e a incerteza | G O | 10 | P1 |
 | GET | `/admin/portfolio/stress?product_id=&scenario=worst_year` | Carteira em stress: pior ano, sinistralidade, resseguro, com e sem subsídio | G | 9 | P1 |
 | GET | `/admin/land-use?farm_id=` | Área agrícola, uso do solo e cultura estimados pelo GGPEN para a lavra; compara com a área e a cultura declaradas | G O | 1 | P1 |
@@ -474,7 +474,7 @@ A IA usa dados do INAMET e do GGPEN (imagens Sentinel via Copernicus Data Space)
 | 3 | Aceitar condições e simular pagamento do prémio | C4 | `/quotes/{id}/accept`, `/policies/{id}/premium-payment` | — |
 | 4 | Emitir e consultar apólice digital | C5, G4 | `/policies/{id}`, `/policies/{id}/pdf` | "Ver cálculo" |
 | 5 | Receber ou simular dado climático externo | G7, G9 | `/admin/observations/ingest`, `/demo/replay`, `/admin/sources/hierarchy` | **Fonte combinada** e hierarquia das fontes |
-| 6 | Cenário sem activação e com activação | G9, G5, G3 | `/demo/replay` (2010/11 e 2018/19), `/admin/evaluations/run`, `/admin/quadrants` | **Quatro quadrantes e relevo**; **produto B** por configuração no G3 |
+| 6 | Cenário sem activação e com activação | G9, G5, G3 | `/demo/replay` (2016/17 paga, 1999/00 não paga, 2013/14 risco de base → `RISCO_DE_BASE` ao Operador), `/admin/evaluations/run`, `/admin/quadrants` | **Quatro quadrantes e relevo**; **produto B** por configuração no G3 |
 | 7 | Calcular automaticamente a indemnização | G5 | `evaluate_window`, `/admin/claims/{id}` | — |
 | 8 | Simular pagamento e notificar o cliente | G6, C7, USSD | `create_payments`, `/notifications`, `/demo/sms-outbox` | **USSD e SMS** (a Angola Telecom apoia o evento) |
 | 9 | Evento, regra aplicada e evidência no painel | G2, G5, G10 | `/admin/dashboard`, `/admin/claims/{id}`, `/admin/portfolio/stress` | **Carteira em stress** |

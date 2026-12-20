@@ -573,43 +573,99 @@ export class PortfolioService {
     };
   }
 
+  /**
+   * Quadrantes do risco de base (RN-88): a estação de referência (a que decide o pagamento) contra a estação
+   * vizinha, usada como aproximação da chuva na lavra. Calculado das caches INAMET (SHA-256 no manifesto), com
+   * os limites do contrato de cada estação. Limitação: chuva noutro ponto não é perda medida na lavra.
+   */
   async getQuadrants(query: QuadrantsQueryDto = {}) {
-    const pilot = this.sourcesService.readParamsPilot();
-    const q = pilot.productA?.quadrants ?? null;
-    const empty = { Q1: 0, Q2: 0, Q3: 0, Q4: 0 };
-
-    // RN-88: os quadrantes exigem uma segunda fonte (ERA5-Land) nas estações do Cuanza Sul.
-    // Enquanto não houver, devolve-se o estado PENDENTE em vez de números inventados.
-    if (!q || (query.season && query.season.trim().length > 0)) {
-      return {
-        productId: query.product_id ?? null,
-        season: query.season?.trim() || 'ALL',
-        status: 'PENDENTE',
-        note:
-          pilot.productA?.quadrantsNote ??
-          'Pendente: falta a fonte de confirmação (ERA5-Land) para as estações de referência.',
-        totalSeasons: 0,
-        truePositive: 0,
-        falsePositive: 0,
-        falseNegative: 0,
-        trueNegative: 0,
-        quadrants: empty,
-        conflictRatePct: null,
-        ruleCode: 'RN-88',
-      };
+    let productCode: string | null = null;
+    const productRef = query.product_id?.trim();
+    if (productRef) {
+      const product = await this.prisma.product.findFirst({
+        where: { OR: [{ id: productRef }, { code: productRef }] },
+        select: { code: true },
+      });
+      productCode = product?.code ?? productRef;
     }
+    const season = query.season?.trim() || null;
+
+    const allPairs = this.climateData.getBasisRiskPairs();
+    const pairs = productCode ? allPairs.filter((p) => p.productCodes.includes(productCode as string)) : allPairs;
+    const primary =
+      pairs.find((p) => p.productCodes.includes(productCode ?? 'CS-MILHO')) ?? pairs[0] ?? null;
+
+    const method = {
+      code: 'ESTACAO_VIZINHA',
+      label: 'Estação vizinha como aproximação da chuva na lavra',
+      limitation:
+        'Chuva medida noutra estação não é perda medida na lavra: é um indicador do risco de base, não uma prova.',
+      quadrantLegend: {
+        Q1: 'Referência paga e a vizinha pagaria (acerto)',
+        Q2: 'Referência não paga e a vizinha pagaria (possível perda sem pagamento; vai ao Operador)',
+        Q3: 'Referência paga e a vizinha não pagaria (assinalado; o contrato paga)',
+        Q4: 'Nenhuma paga (acerto)',
+      },
+    };
+
+    const pairView = (p: (typeof allPairs)[number]) => {
+      const rows = season ? p.summary.seasons.filter((r) => r.season === season) : p.summary.seasons;
+      const quadrants = { Q1: 0, Q2: 0, Q3: 0, Q4: 0 };
+      const seasonsByQuadrant: Record<'Q1' | 'Q2' | 'Q3' | 'Q4', string[]> = { Q1: [], Q2: [], Q3: [], Q4: [] };
+      for (const r of rows) {
+        quadrants[r.quadrant] += 1;
+        seasonsByQuadrant[r.quadrant].push(r.season);
+      }
+      return {
+        province: p.province,
+        windowId: p.windowId,
+        productCodes: p.productCodes,
+        direction: p.direction,
+        reference: p.reference,
+        neighbour: p.neighbour,
+        totalSeasons: rows.length,
+        quadrants,
+        seasonsByQuadrant,
+        missedLossRatePct: season ? null : p.summary.missedLossRatePct,
+        unsupportedPaymentRatePct: season ? null : p.summary.unsupportedPaymentRatePct,
+        agreementPct: season ? null : p.summary.agreementPct,
+        excludedSeasons: season ? [] : p.summary.excludedSeasons,
+        seasons: rows,
+      };
+    };
+
+    const head = primary ? pairView(primary) : null;
+    const q = head?.quadrants ?? { Q1: 0, Q2: 0, Q3: 0, Q4: 0 };
+    const total = head?.totalSeasons ?? 0;
+    const disagree = q.Q2 + q.Q3;
 
     return {
       productId: query.product_id ?? null,
-      season: 'ALL',
-      status: 'CALCULADO',
-      totalSeasons: pilot.productA.totalSeasons,
+      productCode,
+      season: season ?? 'ALL',
+      status: !primary ? 'PENDENTE' : total === 0 ? 'SEM_DADOS' : 'CALCULADO',
+      note: !primary
+        ? 'Sem estação vizinha a menos de 40 km para este produto: o risco de base não se pode medir assim.'
+        : undefined,
+      method,
+      reference: head?.reference ?? null,
+      neighbour: head?.neighbour ?? null,
+      windowId: head?.windowId ?? null,
+      totalSeasons: total,
       truePositive: q.Q1,
-      falsePositive: q.Q3,
       falseNegative: q.Q2,
+      falsePositive: q.Q3,
       trueNegative: q.Q4,
-      quadrants: { Q1: q.Q1, Q2: q.Q2, Q3: q.Q3, Q4: q.Q4 },
-      conflictRatePct: pilot.productA.conflictRatePct,
+      quadrants: q,
+      seasonsByQuadrant: head?.seasonsByQuadrant ?? { Q1: [], Q2: [], Q3: [], Q4: [] },
+      missedLossRatePct: head?.missedLossRatePct ?? null,
+      unsupportedPaymentRatePct: head?.unsupportedPaymentRatePct ?? null,
+      // Épocas em que referência e vizinha discordam (Q2 + Q3) ÷ total.
+      conflictRatePct:
+        total === 0
+          ? null
+          : new Decimal(disagree).mul(100).div(total).toDecimalPlaces(1, Decimal.ROUND_HALF_EVEN).toFixed(1),
+      pairs: pairs.map(pairView),
       ruleCode: 'RN-88',
     };
   }

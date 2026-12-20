@@ -162,7 +162,7 @@
 
 - `RN-86`: Esquema = 8 parâmetros INAMET + direcção (`SECA`/`EXCESSO`/`AMBOS`) + janela + `T/E` + curva + capitais + taxa + subsídio + subscrição.
 - `RN-87`: Produto B só por configuração (sem alterar código).
-- `RN-88`: Quatro quadrantes + relevo (elevação, declive, drenagem).
+- `RN-88`: Quatro quadrantes + relevo (elevação, declive, drenagem). Os quadrantes medem-se com a estação vizinha (até 40 km) como aproximação da chuva na lavra. Cada pagamento calculado guarda o resultado da vizinha. Quando a referência não paga e a vizinha pagaria (Q2), abre-se `RISCO_DE_BASE` ao Operador, que responde por escrito sem mudar o valor (RN-82, RN-83).
 - `RN-89`: Linguagem em duas camadas (`summary` + `calculation`). Proibido no ecrã do cliente: `"limiar"`, `"indicador"`, `"sinistro"`, `"evento"`.
 - `RN-94`: Perfil de risco do campo (histórico GGPEN + chuva como evidência).
 

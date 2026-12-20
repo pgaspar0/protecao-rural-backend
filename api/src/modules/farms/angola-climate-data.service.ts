@@ -2,9 +2,15 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ClimateZoneCode } from '@prisma/client';
 import {
+  ANNEX_A5_DROUGHT_TIERS,
+  ANNEX_A5_EXCESS_TIERS,
+  BasisRiskSummary,
   EngineRuleError,
   ProductSchemaConfig,
+  StationTierLimits,
+  classifyBasisRisk,
   isUnresolvedPctWindow,
+  payoutPctAtLimits,
   resolveConfigForNormals,
 } from '@shared/engine';
 import { createHash } from 'crypto';
@@ -89,6 +95,10 @@ interface CuanzaSulWindow {
   endMonthDay: string;
   normalMm: string;
   validSeasons: number;
+  /** Só nas janelas de cheias; sem campo é seca. */
+  direction?: 'SECA' | 'EXCESSO';
+  /** Limites do contrato em mm, por % da normal (ex.: {"75": "552.75"}). */
+  limitsMm?: Record<string, string>;
   p95RemainingByDekad: string[];
   seasons: Array<{ season: string; rainfallMm: string | null; valid: boolean }>;
 }
@@ -128,6 +138,24 @@ export const STATION_CACHE_FILES: Record<string, string> = {
   'icolo e bengo': ICOLO_BENGO_CACHE_FILE,
 };
 const STATION_SOURCE_CODE = 'FONTE_COMBINADA_NACIONAL';
+/** Estação vizinha para o risco de base (RN-88): a outra estação mais próxima da mesma região, até 40 km. */
+export const NEIGHBOUR_MAX_KM = 40;
+
+export interface NeighbourStation {
+  pixelId: string;
+  stationName: string;
+  distanceKm: string;
+}
+
+export interface BasisRiskPair {
+  province: string;
+  windowId: string;
+  productCodes: string[];
+  direction: 'SECA' | 'EXCESSO';
+  reference: NeighbourStation & { normalMm: string };
+  neighbour: NeighbourStation & { normalMm: string };
+  summary: BasisRiskSummary;
+}
 
 interface ManifestArtifact {
   sourceCode: string;
@@ -1019,6 +1047,131 @@ export class AngolaClimateDataService {
       }
     }
     return best;
+  }
+
+  // ------------------------------------------------------------------ risco de base (RN-88)
+
+  /** Outra estação da mesma cache, a menos de NEIGHBOUR_MAX_KM, que serve de aproximação da chuva na lavra. */
+  findNeighbourStation(pixelId: string): NeighbourStation | null {
+    const entry = this.stationEntry(pixelId);
+    if (!entry) {
+      return null;
+    }
+    let best: NeighbourStation | null = null;
+    let bestKm: Decimal | null = null;
+    for (const px of Object.values(entry.cache.data.pixels)) {
+      if (px.pixelId === pixelId) {
+        continue;
+      }
+      const km = haversineKm(Number(entry.px.lat), Number(entry.px.lon), Number(px.lat), Number(px.lon));
+      if (km.gt(NEIGHBOUR_MAX_KM)) {
+        continue;
+      }
+      if (bestKm === null || km.lt(bestKm)) {
+        bestKm = km;
+        best = {
+          pixelId: px.pixelId,
+          stationName: px.stationName,
+          distanceKm: km.toDecimalPlaces(1, Decimal.ROUND_HALF_EVEN).toFixed(1),
+        };
+      }
+    }
+    return best;
+  }
+
+  /** Limites do contrato da estação (os mesmos que decidem), com a percentagem a pagar do Anexo A.5. */
+  private stationTierLimits(window: CuanzaSulWindow): StationTierLimits | null {
+    if (!window.limitsMm) {
+      return null;
+    }
+    const direction = window.direction === 'EXCESSO' ? 'EXCESSO' : 'SECA';
+    const table = direction === 'EXCESSO' ? ANNEX_A5_EXCESS_TIERS : ANNEX_A5_DROUGHT_TIERS;
+    const tiers: StationTierLimits['tiers'] = [];
+    for (const t of table) {
+      const limitMm = ownValue(window.limitsMm, t.limitPct);
+      if (!limitMm) {
+        return null;
+      }
+      tiers.push({ limitMm, payoutPct: t.payoutPct });
+    }
+    return { direction, tiers };
+  }
+
+  /**
+   * Resultado da estação vizinha: a chuva da janela na vizinha e o que o contrato da vizinha pagaria.
+   * Réplica: a época vem da cache (`season`). Produção: a chuva medida na vizinha (`rainfallMm`).
+   * `null` sem vizinha, sem a janela ou sem dados válidos.
+   */
+  getNeighbourOutcome(
+    pixelId: string,
+    windowId: string,
+    input: { season?: string; rainfallMm?: string | null },
+  ): (NeighbourStation & { rainfallMm: string; payoutPct: string }) | null {
+    const nb = this.findNeighbourStation(pixelId);
+    if (!nb) {
+      return null;
+    }
+    const window = ownValue(this.stationPixel(nb.pixelId)?.windows ?? {}, windowId);
+    const limits = window ? this.stationTierLimits(window) : null;
+    if (!window || !limits) {
+      return null;
+    }
+    let rainfallMm: string | null = input.rainfallMm ?? null;
+    if (rainfallMm === null && input.season) {
+      const s = window.seasons.find((x) => x.season === input.season);
+      rainfallMm = s && s.valid ? s.rainfallMm : null;
+    }
+    if (rainfallMm === null) {
+      return null;
+    }
+    return { ...nb, rainfallMm, payoutPct: payoutPctAtLimits(rainfallMm, limits) };
+  }
+
+  /** Quadrantes por par de estações (referência × vizinha), em todas as janelas que as duas têm. */
+  getBasisRiskPairs(): BasisRiskPair[] {
+    const pairs: BasisRiskPair[] = [];
+    for (const cache of this.loadStationCaches()) {
+      for (const px of Object.values(cache.data.pixels)) {
+        const nb = this.findNeighbourStation(px.pixelId);
+        const nbPx = nb ? ownValue(cache.data.pixels, nb.pixelId) : undefined;
+        if (!nb || !nbPx) {
+          continue;
+        }
+        for (const [windowId, w] of Object.entries(px.windows)) {
+          const nw = ownValue(nbPx.windows, windowId);
+          const refLimits = this.stationTierLimits(w);
+          const nbLimits = nw ? this.stationTierLimits(nw) : null;
+          if (!nw || !refLimits || !nbLimits) {
+            continue;
+          }
+          const nbBySeason = new Map(nw.seasons.map((s) => [s.season, s]));
+          const seasons = w.seasons.map((s) => {
+            const o = nbBySeason.get(s.season);
+            return {
+              season: s.season,
+              referenceRainfallMm: s.valid ? s.rainfallMm : null,
+              neighbourRainfallMm: o && o.valid ? o.rainfallMm : null,
+            };
+          });
+          const codes = (w as CuanzaSulWindow & { productCodes?: string[] }).productCodes ?? [w.productCode];
+          pairs.push({
+            province: (cache.data as CuanzaSulCache & { province?: string }).province ?? '',
+            windowId,
+            productCodes: codes.filter(Boolean),
+            direction: refLimits.direction,
+            reference: {
+              pixelId: px.pixelId,
+              stationName: px.stationName,
+              distanceKm: '0.0',
+              normalMm: w.normalMm,
+            },
+            neighbour: { ...nb, normalMm: nw.normalMm },
+            summary: classifyBasisRisk(seasons, refLimits, nbLimits),
+          });
+        }
+      }
+    }
+    return pairs;
   }
 
   /** Aptidão da cultura no ponto (mapas oficiais de aptidão, grelha de 0,05°). */

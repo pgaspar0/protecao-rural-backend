@@ -36,3 +36,11 @@ export {
 } from './receipt';
 export { projectRainOutlook } from './outlook';
 export type { RainOutlookInput, RainOutlookMonth, RainOutlookResult } from './outlook';
+export { basisRiskQuadrant, classifyBasisRisk, payoutPctAtLimits } from './basis-risk';
+export type {
+  BasisRiskQuadrant,
+  BasisRiskSeasonInput,
+  BasisRiskSeasonResult,
+  BasisRiskSummary,
+  StationTierLimits,
+} from './basis-risk';

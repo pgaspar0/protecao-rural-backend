@@ -67,6 +67,7 @@ WINDOWS: dict[str, dict[str, str]] = {
     "FEIJAO1_OUT_DEZ": {"product": "CS-FEIJAO-1", "crop": "Feijão", "start": "10-01", "end": "12-31"},
     "FEIJAO2_FEV_ABR": {"product": "CS-FEIJAO-2", "crop": "Feijão", "start": "02-01", "end": "04-30"},
 }
+BASIS_RISK_DEMO_SEASONS = {"2013/14"}
 SUITABILITY_CROPS = {"Milho": "Milho", "Batata-doce": "Batateira_doce", "Feijão": "Feijoeiro"}
 # Caixa do Cuanza Sul para a grelha de aptidão (graus decimais, WGS84).
 GRID_BOUNDS = {"lon_min": "13.30", "lon_max": "16.20", "lat_min": "-12.20", "lat_max": "-9.90", "step": "0.05"}
@@ -346,6 +347,9 @@ def build_demo(pixel_id: str, pixel: dict, data: dict, years: list[int], raw_sha
     with_event = sorted([s for s in valid if payout_pct(idx(s)) > ZERO], key=lambda s: Decimal(s["rainfallMm"]))
     no_event = sorted([s for s in valid if payout_pct(idx(s)) == ZERO], key=lambda s: abs(Decimal(s["rainfallMm"]) - normal))
     chosen = with_event[:1] + no_event[:1]
+    # Terceira réplica: risco de base real. A estação de referência não paga e a estação vizinha (Cela Bambuca,
+    # 18,5 km) pagaria 25%: possível perda sem pagamento, que vai ao Operador (quadrante Q2).
+    chosen += [s for s in valid if s["season"] in BASIS_RISK_DEMO_SEASONS and s not in chosen]
 
     observations, demo_seasons = [], []
     REPLAY_DIR.mkdir(parents=True, exist_ok=True)

@@ -456,7 +456,7 @@ def test_cuanza_sul_quality_lambda_and_licence() -> None:
     # Licença INAMET: nada de séries diárias brutas, só somas por década
     assert all(o["sourceCode"] == "FONTE_COMBINADA_NACIONAL" for o in data["observations"])
     dates = [o["observedDate"] for o in data["observations"]]
-    assert len(dates) == len(set(dates)) == 30  # 2 épocas × 15 décadas
+    assert len(dates) == len(set(dates)) == 45  # 3 épocas × 15 décadas (seca, normal, risco de base)
 
 
 def test_era5_detect_conflict_boundary() -> None:
@@ -506,8 +506,8 @@ def test_replay_csvs_match_cuanza_sul_cache() -> None:
     p95 = w["p95RemainingByDekad"]
     by_season = {s["season"]: s for s in w["seasons"]}
     demo = data["demo"]["seasons"]
-    assert [d["season"] for d in demo] == ["2016/17", "1999/00"]
-    assert [d["payoutPct"] for d in demo] == ["25", "0"]
+    assert [d["season"] for d in demo] == ["2016/17", "1999/00", "2013/14"]
+    assert [d["payoutPct"] for d in demo] == ["25", "0", "0"]
     assert {p.name for p in REPLAY_DIR.glob("*.csv")} == {d["replayFile"] for d in demo}
 
     for d in demo:

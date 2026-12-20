@@ -300,10 +300,13 @@ export class OpsService {
 
     // RN-83: numa reclamação, o cliente recebe uma resposta escrita pelo Operador (não só o estado).
     const clientReply = dto.clientReply?.trim() || null;
-    if (existing.reason === ExceptionReason.RECLAMACAO && dto.decision !== 'AGUARDAR' && !clientReply) {
+    // RN-88: no risco de base o Operador também responde por escrito (o valor do contrato não muda, RN-82).
+    const needsClientReply =
+      existing.reason === ExceptionReason.RECLAMACAO || existing.reason === ExceptionReason.RISCO_DE_BASE;
+    if (needsClientReply && dto.decision !== 'AGUARDAR' && !clientReply) {
       throw new RuleException(
         'CLIENT_REPLY_REQUIRED',
-        'Resposta ao cliente obrigatória para encerrar uma reclamação (RN-83).',
+        'Resposta ao cliente obrigatória para encerrar uma reclamação ou um caso de risco de base (RN-83).',
         'RN-83',
         HttpStatus.UNPROCESSABLE_ENTITY,
       );
@@ -565,6 +568,24 @@ export class OpsService {
         },
         actor,
       );
+    }
+
+    // RN-88: resposta ao cliente no caso de risco de base (sem mudar o valor do contrato).
+    if (existing.reason === ExceptionReason.RISCO_DE_BASE && clientReply) {
+      await this.notificationsService.sendClientNotification({
+        userId: existing.policy.userId,
+        policyId: existing.policyId,
+        channel: NotificationChannel.IN_APP,
+        phoneNumber: existing.policy.user.phone,
+        messageType: 'BASIS_RISK_REVIEWED',
+        summaryText: `Analisámos a época da sua apólice ${existing.policy.policyNumber}: ${clientReply}`,
+        payloadJson: {
+          exceptionCaseId: existing.id,
+          decision: dto.decision,
+          status: targetStatus,
+          clientReply,
+        },
+      });
     }
 
     // Plain-language notification on complaint / exception resolution

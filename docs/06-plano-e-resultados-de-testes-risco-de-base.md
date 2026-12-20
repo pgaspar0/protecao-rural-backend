@@ -39,20 +39,40 @@ Totais: 3 em 35 épocas, PE `2,86%`, σ `9,95%`, taxa `7,79%`. Zango, a outra es
 
 Fontes: `data/cache/cuanza_sul_inamet_1991_2025.json` e `data/cache/icolo_bengo_inamet_1991_2025.json` (SHA-256 no manifesto), calibração completa em `docs/calibracao-cuanza-sul.md` e `docs/04` §7. Os testes `data/pipeline/tests/test_pipeline.py` voltam a fazer estas contas à mão.
 
-### 1.2 Quadrantes: estado `PENDENTE`
+### 1.2 Quadrantes do risco de base: estação vizinha como aproximação da lavra
 
-Para pôr cada época em Q1–Q4 é preciso uma **prova de perda independente da chuva da estação**:
-- registos oficiais de seca ou cheia (MINAGRIF, protecção civil);
-- NDVI GGPEN Tech-Agro;
-- ou, pelo menos, uma segunda fonte de chuva no mesmo ponto (ERA5-Land ou CHIRPS).
+**Método (RN-88).** Para cada época, compara-se o que a estação de referência paga (a que decide o contrato) com
+o que a **estação vizinha** pagaria com o seu próprio contrato (a sua normal e os mesmos escalões do Anexo A.5,
+limites estritos). A vizinha é a outra estação INAMET mais próxima, até 40 km, e serve de aproximação da chuva na
+lavra. Só entram épocas válidas nas duas estações (pelo menos 90% dos dias).
 
-Nas estações do piloto (Cela EEAC, Quiminha, Zango) ainda não temos essa segunda fonte. Por isso `GET /admin/quadrants` devolve `status: PENDENTE` e `conflictRatePct: null`, em vez de números inventados.
+| | Vizinha pagaria | Vizinha não pagaria |
+|---|---|---|
+| **Referência paga** | Q1: acerto | Q3: pagamento sem perda provável (assinalado; o contrato paga) |
+| **Referência não paga** | **Q2: possível perda sem pagamento (vai ao Operador)** | Q4: acerto |
 
-**O que falta:**
-- extrair ERA5-Land e CHIRPS nos pontos das três estações;
-- cruzar as 7 épocas da tabela 1.1 com os registos oficiais.
+**Resultados** (`GET /admin/quadrants`, calculado das caches com SHA-256; teste E2E G9-05):
 
-A primeira comparação feita (Cela EEAC contra Cela Bambuca, a cerca de 19 km) mostrou que as fontes diferem 10 p.p. ou mais de I em 14 de 32 épocas. Em 13 dessas, nenhuma das fontes pagaria (`docs/PLANO-EQUIPA-BACKEND.md`).
+| Par | Distância | Janela | Épocas | Q1 | Q2 | Q3 | Q4 | Perdas sem pagamento Q2 ÷ (Q1+Q2) |
+|---|---|---|---|---|---|---|---|---|
+| Cela EEAC × Cela Bambuca | 18,5 km | CS-MILHO, 1/11–31/3 | 32 | 4 (2000/01, 2011/12, 2016/17, 2020/21) | 1 (2013/14) | 0 | 27 | 20,0% |
+| Quiminha × Zango | 37,1 km | IB-*, 1/3–30/4 | 35 | 3 (2000/01, 2006/07, 2010/11) | 2 (2001/02, 2007/08) | 0 | 30 | 40,0% |
+
+Os Q1 coincidem com as épocas que teriam pago na tabela 1.1. Gabela e Mussende não têm vizinha a menos de 40 km e
+ficam fora. As outras janelas do Cuanza Sul (batata-doce, feijão) também saem em `pairs`.
+
+**Como o produto usa isto:**
+- cada pagamento calculado guarda a estação vizinha, a sua chuva, o que pagaria e o quadrante (`neighbourStationId`,
+  `neighbourRainfallMm`, `neighbourPayoutPct`, `basisRiskQuadrant`);
+- **Q2** abre uma excepção `RISCO_DE_BASE` ao Operador. Ele analisa e responde ao cliente por escrito (RN-83), mas
+  **não muda o valor**, que é o do contrato (RN-82);
+- **Q3** não bloqueia o pagamento, porque o contrato paga. Fica só assinalado no painel;
+- a réplica **2013/14** em Cela EEAC é o caso real de Q2: 652,6 mm na referência (88,55% da normal, não paga) e 25%
+  na Cela Bambuca. Junta-se às réplicas 2016/17 (paga) e 1999/00 (não paga).
+
+**Limitação.** Chuva medida noutra estação não é perda medida na lavra: é um indicador do risco de base, não uma
+prova de perda. A amostra é pequena (3 a 5 activações por par). O passo seguinte é juntar sinais independentes da
+chuva, como o NDVI (MODIS ou GGPEN) e a humidade do solo (ERA5-Land), e registos oficiais de seca e cheia.
 
 ### 1.3 Como o produto reduz e mostra o risco de base
 

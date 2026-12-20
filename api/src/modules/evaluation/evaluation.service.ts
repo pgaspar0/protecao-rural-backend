@@ -16,6 +16,8 @@ import {
   SeverityLabel,
 } from '@prisma/client';
 import {
+  BasisRiskQuadrant,
+  basisRiskQuadrant,
   buildExplanation,
   createVerificationReceipt,
   DailyObsInput,
@@ -374,6 +376,10 @@ function serializeClaim(claim: Claim) {
     confirmationRainfallMm: claim.confirmationRainfallMm
       ? claim.confirmationRainfallMm.toString()
       : null,
+    neighbourStationId: claim.neighbourStationId ?? null,
+    neighbourRainfallMm: claim.neighbourRainfallMm ? claim.neighbourRainfallMm.toString() : null,
+    neighbourPayoutPct: claim.neighbourPayoutPct ? claim.neighbourPayoutPct.toString() : null,
+    basisRiskQuadrant: claim.basisRiskQuadrant ?? null,
     payoutPct: claim.payoutPct.toString(),
     indemnityKz: claim.indemnityKz,
     alreadyPaidAdvanceKz: claim.alreadyPaidAdvanceKz,
@@ -562,6 +568,124 @@ export class EvaluationService {
       indicators: evaluatedIndicators,
       modelVersion: soConfig.modelVersion,
       uncertaintyPct,
+    };
+  }
+
+  /**
+   * Risco de base (RN-88): o que a estação vizinha (até 40 km) pagaria na mesma janela e o quadrante Q1–Q4.
+   * Réplica: época da cache. Produção: chuva da vizinha na mesma fonte, com pelo menos 90% dos dias válidos.
+   * Só informa: nunca muda o valor do pagamento (RN-82, RN-85).
+   */
+  private async neighbourBasisRisk(
+    policy: PolicyWithRelations,
+    windowId: string,
+    decisionPayoutPct: string,
+    ctx: { fromDate: string; toDate: string; expectedDays: number; sourceCode: string | null },
+  ): Promise<{
+    neighbourStationId: string;
+    neighbourStationName: string;
+    neighbourDistanceKm: string;
+    neighbourRainfallMm: string;
+    neighbourPayoutPct: string;
+    basisRiskQuadrant: BasisRiskQuadrant;
+  } | null> {
+    let outcome: ReturnType<AngolaClimateDataService['getNeighbourOutcome']> = null;
+    if (policy.campaignMode === CampaignMode.REPLAY) {
+      outcome = this.climateData.getNeighbourOutcome(policy.farm.pixelId, windowId, { season: policy.season });
+    } else {
+      const nb = this.climateData.findNeighbourStation(policy.farm.pixelId);
+      if (nb && ctx.sourceCode && ctx.sourceCode !== 'REPLAY_SOURCE') {
+        const rows = await this.observationsService.getWindowObservations(
+          nb.pixelId,
+          ctx.sourceCode,
+          ctx.fromDate,
+          ctx.toDate,
+        );
+        const valid = rows.filter((o) => o.qualityFlag !== QualityFlag.INVALID);
+        if (valid.length > 0 && ctx.expectedDays > 0 && new Decimal(valid.length).div(ctx.expectedDays).gte('0.90')) {
+          let sum = ZERO;
+          for (const o of valid) sum = sum.plus(new Decimal(o.valueDecimal));
+          outcome = this.climateData.getNeighbourOutcome(policy.farm.pixelId, windowId, {
+            rainfallMm: sum.toDecimalPlaces(1, Decimal.ROUND_HALF_EVEN).toFixed(1),
+          });
+        }
+      }
+    }
+    if (!outcome) {
+      return null;
+    }
+    return {
+      neighbourStationId: outcome.pixelId,
+      neighbourStationName: outcome.stationName,
+      neighbourDistanceKm: outcome.distanceKm,
+      neighbourRainfallMm: outcome.rainfallMm,
+      neighbourPayoutPct: outcome.payoutPct,
+      basisRiskQuadrant: basisRiskQuadrant(decisionPayoutPct, outcome.payoutPct),
+    };
+  }
+
+  /** Q2: a referência não paga e a vizinha pagaria. O caso vai ao Operador, que analisa e responde por escrito. */
+  private async openBasisRiskException(
+    policy: PolicyWithRelations,
+    claim: Claim,
+    windowId: string,
+    decisionRainfallMm: string,
+    nb: NonNullable<Awaited<ReturnType<EvaluationService['neighbourBasisRisk']>>>,
+    actor: EvaluationActor,
+  ): Promise<ExceptionCase | null> {
+    if (nb.basisRiskQuadrant !== 'Q2') {
+      return null;
+    }
+    return this.openExceptionOnce(
+      policy.id,
+      ExceptionReason.RISCO_DE_BASE,
+      {
+        policyId: policy.id,
+        claimId: claim.id,
+        windowId,
+        season: policy.season,
+        referenceStationId: policy.farm.pixelId,
+        decisionRainfallMm,
+        decisionPayoutPct: claim.payoutPct.toString(),
+        neighbourStationId: nb.neighbourStationId,
+        neighbourStationName: nb.neighbourStationName,
+        neighbourDistanceKm: nb.neighbourDistanceKm,
+        neighbourRainfallMm: nb.neighbourRainfallMm,
+        neighbourPayoutPct: nb.neighbourPayoutPct,
+        quadrant: nb.basisRiskQuadrant,
+        message:
+          'A estação de referência não paga e a estação vizinha pagaria: possível perda sem pagamento. ' +
+          'O Operador analisa e responde ao cliente por escrito; o valor do contrato não muda (RN-82).',
+      },
+      actor,
+      'RN-88',
+      claim.id,
+    );
+  }
+
+  /**
+   * Falhas injectadas na demonstração (RN-93) aplicadas também às réplicas: sem isto a réplica pagava mesmo com
+   * a fonte em baixo, com dias em falta ou com fontes em conflito.
+   */
+  private async replayInjectedFailures(): Promise<{
+    unavailableSources: string[];
+    missingOrInvalid: boolean;
+    conflict: boolean;
+  }> {
+    const state = await this.clockService.getState();
+    const failures = state.injectedFailuresJson;
+    const unavailable = await this.sourcesService.getUnavailableSourceCodes();
+    // A réplica usa a série da estação INAMET de referência: qualquer destas fontes em baixo bloqueia a decisão.
+    const decisionCodes = ['REPLAY_SOURCE', 'FONTE_COMBINADA_NACIONAL', 'INAMET_STATION'];
+    return {
+      unavailableSources: decisionCodes.filter((c) => unavailable.has(c)),
+      missingOrInvalid: this.hasSyntheticFailure(failures, [
+        'DIAS_EM_FALTA',
+        'MISSING_DAYS',
+        'VALOR_INVALIDO',
+        'INVALID_VALUE',
+      ]),
+      conflict: this.hasSyntheticFailure(failures, ['CONFLITO_FONTES']),
     };
   }
 
@@ -1376,6 +1500,14 @@ export class EvaluationService {
           indemnityDec.eq(ZERO) &&
           secondOpinion.stressCount >= secondOpinion.thresholdK;
 
+        // RN-88: resultado da estação vizinha (só informa; não muda o valor).
+        const nbRisk = await this.neighbourBasisRisk(policy, windowCfg.windowId, evalRes.payoutPct, {
+          fromDate,
+          toDate,
+          expectedDays: effectiveExpectedDays,
+          sourceCode: decisionSourceCode,
+        });
+
         const initialStatus = hasConflict
           ? ClaimStatus.EM_ANALISE
           : ClaimStatus.APROVADO;
@@ -1404,6 +1536,14 @@ export class EvaluationService {
                   decisionRainfallMm: evalRes.observedRainfallMm,
                   confirmationSourceCode,
                   confirmationRainfallMm,
+                  ...(nbRisk
+                    ? {
+                        neighbourStationId: nbRisk.neighbourStationId,
+                        neighbourRainfallMm: nbRisk.neighbourRainfallMm,
+                        neighbourPayoutPct: nbRisk.neighbourPayoutPct,
+                        basisRiskQuadrant: nbRisk.basisRiskQuadrant,
+                      }
+                    : {}),
                   payoutPct: evalRes.payoutPct,
                   indemnityKz: Number.parseInt(
                     indemnityDec
@@ -1485,6 +1625,20 @@ export class EvaluationService {
             continue;
           }
           throw err;
+        }
+
+        if (nbRisk && !hasConflict) {
+          const brExc = await this.openBasisRiskException(
+            policy,
+            createdClaim,
+            windowCfg.windowId,
+            evalRes.observedRainfallMm,
+            nbRisk,
+            actor,
+          );
+          if (brExc) {
+            exceptions.push(serializeException(brExc));
+          }
         }
 
         if (hasConflict) {
@@ -1717,6 +1871,11 @@ export class EvaluationService {
     );
     const windowCfg = config.windows[0];
     if (!config.earlyPayout?.enabled) {
+      return null;
+    }
+    // RN-93: com uma falha injectada não há adiantamento; a liquidação final abre a excepção certa.
+    const advFailures = await this.replayInjectedFailures();
+    if (advFailures.unavailableSources.length > 0 || advFailures.missingOrInvalid || advFailures.conflict) {
       return null;
     }
 
@@ -1977,6 +2136,42 @@ export class EvaluationService {
       return serializeClaim(existing);
     }
 
+    // RN-93: falhas injectadas também valem na réplica.
+    const failures = await this.replayInjectedFailures();
+    if (failures.unavailableSources.length > 0) {
+      await this.openExceptionOnce(
+        policy.id,
+        ExceptionReason.FONTE_INDISPONIVEL,
+        {
+          policyId: policy.id,
+          season: policy.season,
+          windowId: windowCfg.windowId,
+          unavailableSources: failures.unavailableSources,
+          simulated: true,
+          message: 'Fonte de decisão indisponível: sem decisão nem pagamento até a fonte voltar (RN-35).',
+        },
+        actor,
+        'RN-35',
+      );
+      return null;
+    }
+    if (failures.missingOrInvalid) {
+      await this.openExceptionOnce(
+        policy.id,
+        ExceptionReason.DADOS_INSUFICIENTES,
+        {
+          policyId: policy.id,
+          season: policy.season,
+          windowId: windowCfg.windowId,
+          simulated: true,
+          message: 'Dias em falta ou valores inválidos na série da estação: sem pagamento automático (RN-33).',
+        },
+        actor,
+        'RN-33',
+      );
+      return null;
+    }
+
     const priorAdvances = await this.prisma.claim.findMany({
       where: {
         policyId: policy.id,
@@ -2058,6 +2253,18 @@ export class EvaluationService {
     });
 
     const indemnityDec = new Decimal(evalRes.indemnityKz);
+    // RN-88: estação vizinha (só informa).
+    const nbRisk = await this.neighbourBasisRisk(policy, windowCfg.windowId, evalRes.payoutPct, {
+      fromDate: '',
+      toDate: '',
+      expectedDays: 0,
+      sourceCode: 'REPLAY_SOURCE',
+    });
+    // Conflito simulado (RN-36): a confirmação difere da decisão além da tolerância; o caso vai ao Operador
+    // e nada se paga até ele decidir. O valor da confirmação é simulado e fica marcado como tal.
+    const confirmationRainfallMm = failures.conflict
+      ? new Decimal(evalRes.observedRainfallMm).mul('1.25').toDecimalPlaces(1, Decimal.ROUND_HALF_EVEN).toFixed(1)
+      : null;
     let created: Claim;
     try {
       created = await this.prisma.$transaction(
@@ -2069,12 +2276,20 @@ export class EvaluationService {
               settlementPhase: SettlementPhase.FINAL_SETTLEMENT,
               dekadKey: 'FULL',
               campaignMode: CampaignMode.REPLAY,
-              status: ClaimStatus.APROVADO,
-              ruleCode: indemnityDec.gt(ZERO) ? 'RN-50' : 'RN-56',
+              status: failures.conflict ? ClaimStatus.EM_ANALISE : ClaimStatus.APROVADO,
+              ruleCode: failures.conflict ? 'RN-36' : indemnityDec.gt(ZERO) ? 'RN-50' : 'RN-56',
               decisionSourceCode: 'REPLAY_SOURCE',
               decisionRainfallMm: evalRes.observedRainfallMm,
-              confirmationSourceCode: 'ERA5_LAND',
-              confirmationRainfallMm: evalRes.observedRainfallMm,
+              confirmationSourceCode: failures.conflict ? 'ERA5_LAND' : null,
+              confirmationRainfallMm,
+              ...(nbRisk
+                ? {
+                    neighbourStationId: nbRisk.neighbourStationId,
+                    neighbourRainfallMm: nbRisk.neighbourRainfallMm,
+                    neighbourPayoutPct: nbRisk.neighbourPayoutPct,
+                    basisRiskQuadrant: nbRisk.basisRiskQuadrant,
+                  }
+                : {}),
               payoutPct: evalRes.payoutPct,
               indemnityKz: Number.parseInt(
                 indemnityDec.toDecimalPlaces(0, Decimal.ROUND_DOWN).toFixed(0),
@@ -2146,6 +2361,32 @@ export class EvaluationService {
         return serializeClaim(dup);
       }
       throw err;
+    }
+
+    if (failures.conflict) {
+      await this.openExceptionOnce(
+        policy.id,
+        ExceptionReason.CONFLITO_FONTES,
+        {
+          policyId: policy.id,
+          claimId: created.id,
+          decisionSourceCode: 'REPLAY_SOURCE',
+          decisionRainfallMm: evalRes.observedRainfallMm,
+          confirmationSourceCode: 'ERA5_LAND',
+          confirmationRainfallMm,
+          triggerT: windowCfg.triggerT,
+          syntheticConflict: true,
+          simulated: true,
+          ruleCode: 'RN-36',
+        },
+        actor,
+        'RN-36',
+        created.id,
+      );
+      return serializeClaim(created);
+    }
+    if (nbRisk) {
+      await this.openBasisRiskException(policy, created, windowCfg.windowId, evalRes.observedRainfallMm, nbRisk, actor);
     }
 
     if (created.netPayableKz > 0) {
