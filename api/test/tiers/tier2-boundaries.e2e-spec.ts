@@ -1012,7 +1012,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
           .agent()
           .post(`/api/v1/quotes/${(res.body as { id: string }).id}/accept`)
           .set('Authorization', `Bearer ${client.accessToken}`)
-          .send({ acceptedTermsVersion: 'v1.0' });
+          .send({ acceptedTermsVersion: 'v1.0', acceptBasisRisk: true });
         assertRuleError(accept, [400, 422], 'RN-04');
       } else {
         assertRuleError(res, [400, 422], 'RN-04');
@@ -1048,7 +1048,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
         .agent()
         .post(`/api/v1/quotes/${quote.id}/accept`)
         .set('Authorization', `Bearer ${client.accessToken}`)
-        .send({ acceptedTermsVersion: 'v1.0' });
+        .send({ acceptedTermsVersion: 'v1.0', acceptBasisRisk: true });
       assertRuleError(acceptRes, [400, 422], 'RN-04');
     });
 
@@ -1066,7 +1066,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
           .agent()
           .post(`/api/v1/quotes/${(res.body as { id: string }).id}/accept`)
           .set('Authorization', `Bearer ${client.accessToken}`)
-          .send({ acceptedTermsVersion: 'v1.0' });
+          .send({ acceptedTermsVersion: 'v1.0', acceptBasisRisk: true });
         assertRuleError(acceptRes, [400, 422], 'RN-04');
       } else {
         assertRuleError(res, [400, 422], 'RN-04');
@@ -1437,7 +1437,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
         .agent()
         .post(`/api/v1/quotes/${quote.id}/accept`)
         .set('Authorization', `Bearer ${client.accessToken}`)
-        .send({ acceptedTermsVersion: 'v1.0' });
+        .send({ acceptedTermsVersion: 'v1.0', acceptBasisRisk: true });
       assertRuleError(res, [400, 422], 'RN-12');
     });
 
@@ -1500,7 +1500,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
         .agent()
         .post(`/api/v1/quotes/${quote.id}/accept`)
         .set('Authorization', `Bearer ${client.accessToken}`)
-        .send({ acceptedTermsVersion: 'v1.0' });
+        .send({ acceptedTermsVersion: 'v1.0', acceptBasisRisk: true });
       expect([400, 409, 422]).toContain(second.status);
     });
 
@@ -2247,7 +2247,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
           .agent()
           .post(`/api/v1/quotes/${(res.body as { id: string }).id}/accept`)
           .set('Authorization', `Bearer ${client.accessToken}`)
-          .send({ acceptedTermsVersion: 'v1.0' });
+          .send({ acceptedTermsVersion: 'v1.0', acceptBasisRisk: true });
         assertRuleError(accept, [400, 422], 'RN-04');
       } else {
         assertRuleError(res, [400, 422], 'RN-04');

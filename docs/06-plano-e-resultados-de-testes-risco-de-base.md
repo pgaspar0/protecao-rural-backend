@@ -60,7 +60,7 @@ A primeira comparação feita (Cela EEAC contra Cela Bambuca, a cerca de 19 km) 
 2. **Fontes em desacordo vão ao Operador** (`CONFLITO_FONTES`, `RN-36`), em vez de se pagar ou recusar sozinho.
 3. **Segunda Opinião** (`RN-85`): quando `k ≥ 3` de `n` indicadores complementares mostram stress e a chuva não paga, abre-se uma excepção `SEGUNDA_OPINIAO`. O Operador regista a análise, mas nunca altera a chuva nem a fórmula (`RN-82`).
 4. **Reclamação do cliente** (`RN-83`): vai à fila do Operador, que tem de responder por escrito em linguagem simples.
-5. **Explicação antes de comprar**: a cotação mostra a chuva mínima para receber e o que acontece se a lavra tiver perdas com chuva normal. O cliente aceita esse risco ao aderir.
+5. **Explicação antes de comprar**: a cotação mostra o limite de chuva («se na época chover menos de X mm, recebe dinheiro») e o que acontece se a lavra tiver perdas com chuva normal. O cliente aceita esse risco ao aderir.
 6. **Aviso de chuva esperada** (`rain_alerts`, mensal; só informa, `RN-85`).
 
 ---

@@ -41,7 +41,7 @@
    - Cada entrada guarda `prevHash` e `entryHash = sha256(canonicalPayload + prevHash)` e é verificável via `GET /admin/audit/verify`.
 5. **Linguagem Simples em Duas Camadas (`RN-89`):**
    - Toda decisão de cotação, monitorização ou sinistro devolve:
-     - `summary`: frase simples para o agricultor. **Palavras proibidas no ecrã/texto do cliente:** `"limiar"`, `"indicador"`, `"sinistro"`, `"evento"`. Usar *"chuva mínima para receber"*, *"pagamento"*, *"seca"*, *"chuva medida"*.
+     - `summary`: frase simples para o agricultor. **Palavras proibidas no ecrã/texto do cliente:** `"limiar"`, `"indicador"`, `"sinistro"`, `"evento"`. Usar *"limite"* (ex.: *"se na época chover menos de 552,8 mm, recebe dinheiro"*), *"pagamento"*, *"seca"*, *"choveu X mm"*; evitar *"chuva mínima para receber"* e *"chuva medida"*, que confundiam o agricultor (decisão de 20/12). Milímetros com vírgula e Kz com espaço nos milhares.
      - `calculation`: detalhe técnico auditável (regras `RN-xx`, fontes, versões, `R` por fonte, hash das observações).
 6. **IA / Segunda Opinião Nunca Decide Valores (`RN-85`):**
    - Modelos e scripts Python em `data/` produzem **apenas ficheiros versionados** (`data/ml/*.json`).

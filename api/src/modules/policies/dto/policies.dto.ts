@@ -21,10 +21,13 @@ export class AcceptQuoteDto {
   @IsNotEmpty()
   acceptedTermsVersion!: string;
 
-  @ApiPropertyOptional({ default: true })
-  @IsOptional()
+  @ApiProperty({
+    example: true,
+    description:
+      'Obrigatório e tem de ser true (RN-20): o cliente confirma que o pagamento segue a chuva da estação de referência, não a perda na lavra (risco de base).',
+  })
   @IsBoolean()
-  acceptBasisRisk?: boolean;
+  acceptBasisRisk!: boolean;
 }
 
 export class PayPremiumDto {

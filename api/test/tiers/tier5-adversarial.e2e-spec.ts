@@ -254,7 +254,7 @@ describe('Tier 5 — Adversarial Hardening, Concurrency, Auth/IDOR, USSD, OpenAP
           .agent()
           .post(`/api/v1/quotes/${quoteA.id}/accept`)
           .set('Authorization', `Bearer ${clientB.accessToken}`)
-          .send({ acceptedTermsVersion: 'v1.0' }),
+          .send({ acceptedTermsVersion: 'v1.0', acceptBasisRisk: true }),
         harness
           .agent()
           .post(`/api/v1/policies/${policyA.id}/premium-payment`)

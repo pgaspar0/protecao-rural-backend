@@ -530,7 +530,7 @@ describe('NOSSA Seguros Protecção Rural — 10 Mandatory Demos, T10–T24 & D0
           .agent()
           .post(`/api/v1/quotes/${(decQuoteRes.body as { id: string }).id}/accept`)
           .set('Authorization', `Bearer ${client.accessToken}`)
-          .send({ acceptedTermsVersion: 'v1.0' });
+          .send({ acceptedTermsVersion: 'v1.0', acceptBasisRisk: true });
         assertRuleError(decAcc, [400, 422], 'RN-04');
       } else {
         assertRuleError(decQuoteRes, [400, 422], 'RN-04');
@@ -548,7 +548,7 @@ describe('NOSSA Seguros Protecção Rural — 10 Mandatory Demos, T10–T24 & D0
         .agent()
         .post(`/api/v1/quotes/${q2.id}/accept`)
         .set('Authorization', `Bearer ${client.accessToken}`)
-        .send({ acceptedTermsVersion: 'v1.0' });
+        .send({ acceptedTermsVersion: 'v1.0', acceptBasisRisk: true });
       assertRuleError(dupRes, [400, 409, 422], 'RN-05');
 
       // PDF header

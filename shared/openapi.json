@@ -2900,11 +2900,13 @@
           },
           "acceptBasisRisk": {
             "type": "boolean",
-            "default": true
+            "example": true,
+            "description": "Obrigatório e tem de ser true (RN-20): o cliente confirma que o pagamento segue a chuva da estação de referência, não a perda na lavra (risco de base)."
           }
         },
         "required": [
-          "acceptedTermsVersion"
+          "acceptedTermsVersion",
+          "acceptBasisRisk"
         ]
       },
       "PayPremiumDto": {

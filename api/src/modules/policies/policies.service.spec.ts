@@ -167,7 +167,7 @@ describe('PoliciesService', () => {
     });
 
     await expect(
-      service.acceptQuote(clientUser, 'quote-1', { acceptedTermsVersion: 'v1.0' }),
+      service.acceptQuote(clientUser, 'quote-1', { acceptedTermsVersion: 'v1.0', acceptBasisRisk: true }),
     ).rejects.toMatchObject({ rule: 'RN-04' });
   });
 
@@ -187,7 +187,7 @@ describe('PoliciesService', () => {
     });
 
     await expect(
-      service.acceptQuote(clientUser, 'quote-exp', { acceptedTermsVersion: 'v1.0' }),
+      service.acceptQuote(clientUser, 'quote-exp', { acceptedTermsVersion: 'v1.0', acceptBasisRisk: true }),
     ).rejects.toMatchObject({ rule: 'RN-12' });
 
     prisma.quote.findUnique.mockResolvedValueOnce({
@@ -205,7 +205,7 @@ describe('PoliciesService', () => {
     prisma.policy.findFirst.mockResolvedValueOnce({ id: 'existing-policy' });
 
     await expect(
-      service.acceptQuote(clientUser, 'quote-dup', { acceptedTermsVersion: 'v1.0' }),
+      service.acceptQuote(clientUser, 'quote-dup', { acceptedTermsVersion: 'v1.0', acceptBasisRisk: true }),
     ).rejects.toMatchObject({ rule: 'RN-05' });
   });
 
@@ -240,8 +240,13 @@ describe('PoliciesService', () => {
       updatedAt: nowDate,
     }));
 
+    await expect(
+      service.acceptQuote(clientUser, 'quote-1', { acceptedTermsVersion: 'v1.0', acceptBasisRisk: false }),
+    ).rejects.toMatchObject({ code: 'BASIS_RISK_NOT_ACCEPTED', rule: 'RN-20' });
+
     const pending = await service.acceptQuote(clientUser, 'quote-1', {
       acceptedTermsVersion: 'v1.0',
+      acceptBasisRisk: true,
     });
     expect(pending.status).toBe(PolicyStatus.PENDENTE_PAGAMENTO);
     expect(pending.policyNumber).toBe('NS-PAR-2026-000001');

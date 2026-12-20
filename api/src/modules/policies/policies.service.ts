@@ -236,6 +236,16 @@ export class PoliciesService {
       );
     }
 
+    // RN-20 / RN-89: o cliente confirma, de forma explícita, que o pagamento segue a chuva da estação de
+    // referência e não a perda medida na sua lavra (risco de base). Sem esta confirmação não há apólice.
+    if (dto.acceptBasisRisk !== true) {
+      throw new RuleException(
+        'BASIS_RISK_NOT_ACCEPTED',
+        'Para continuar, confirme que leu: o pagamento depende da chuva na estação da sua zona, não do que acontece na sua lavra.',
+        'RN-20',
+      );
+    }
+
     // Check order strictly required: RN-04 BEFORE RN-12 BEFORE RN-05
     const now = await this.clockService.now();
     const config = this.climateData.resolveForContract(
@@ -349,7 +359,7 @@ export class PoliciesService {
             policyNumber: policy.policyNumber,
             productVersionId: quote.productVersionId,
             acceptedTermsVersion: policy.acceptedTermsVersion,
-            acceptBasisRisk: dto.acceptBasisRisk ?? true,
+            acceptBasisRisk: true,
             campaignMode: policy.campaignMode,
             season: policy.season,
           },
