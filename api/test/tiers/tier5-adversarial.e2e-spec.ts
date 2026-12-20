@@ -11,6 +11,13 @@ import { RuleExceptionFilter } from '../../src/common/filters/rule-exception.fil
 import { AuthController } from '../../src/modules/auth/auth.controller';
 import { AuthService } from '../../src/modules/auth/auth.service';
 import {
+  ADVANCE_PRODUCT,
+  CS_MILHO_EVALUATION_ISO,
+  CS_MILHO_REFERENCE,
+  CS_MILHO_WINDOW_START_2026,
+  createAdvanceProduct,
+  ingestMilhoSeason,
+  milhoSeasonSeries,
   acceptAndPayPolicy,
   assertPlainLanguageClean,
   assertRuleError,
@@ -22,7 +29,6 @@ import {
   ingestDailyObservations,
   loginRole,
   nextSeq,
-  PRODUCT_A_REFERENCE,
   registerClient,
   uniqueDocumentId,
   uniqueEmail,
@@ -223,7 +229,7 @@ describe('Tier 5 — Adversarial Hardening, Concurrency, Auth/IDOR, USSD, OpenAP
       const farmA = await createFarm(harness, clientA.accessToken);
       const quoteA = await createQuote(harness, clientA.accessToken, {
         farmId: farmA.id,
-        capitalKz: PRODUCT_A_REFERENCE.capitalKz,
+        capitalKz: CS_MILHO_REFERENCE.capitalKz,
       });
       const policyA = await acceptAndPayPolicy(harness, clientA.accessToken, quoteA.id);
 
@@ -308,7 +314,7 @@ describe('Tier 5 — Adversarial Hardening, Concurrency, Auth/IDOR, USSD, OpenAP
       const client = await registerClient(harness, {}, managerToken);
       const longDirtyName = `Lavra do Limiar São João 🌱 ${'A'.repeat(160)}`;
       await createFarm(harness, client.accessToken, {
-        ...COORDS.OMBADJA,
+        ...COORDS.CELA_EEAC,
         name: longDirtyName,
       });
 
@@ -386,9 +392,9 @@ describe('Tier 5 — Adversarial Hardening, Concurrency, Auth/IDOR, USSD, OpenAP
       );
       expect(ussdSmsAfter.length).toBe(smsCountBefore);
 
-      // Run REPLAY 2018/19 (193.0 mm) and confirm option 4 does NOT leak 193.0 mm
+      // Run REPLAY 2016/17 (445.1 mm) and confirm option 4 does NOT leak 445.1 mm
       // (both for a normal client and for +244900000003 who owns the REPLAY policy)
-      await harness.runReplay(managerToken, { season: '2018/19', speed: 'full' });
+      await harness.runReplay(managerToken, { season: '2016/17', speed: 'full' });
       for (const testPhone of [client.phone, '+244900000003']) {
         const opt4Res = await harness
           .agent()
@@ -400,7 +406,7 @@ describe('Tier 5 — Adversarial Hardening, Concurrency, Auth/IDOR, USSD, OpenAP
           })
           .expect(200);
         assertUssdFormat(opt4Res.text);
-        expect(opt4Res.text).not.toContain('193.0');
+        expect(opt4Res.text).not.toContain('445.1');
       }
     });
   });
@@ -428,26 +434,29 @@ describe('Tier 5 — Adversarial Hardening, Concurrency, Auth/IDOR, USSD, OpenAP
         mode: 'SIMULATED',
       });
 
+      // Produto do Estúdio com adiantamento ligado (o piloto CS-MILHO só decide no fim + 10 dias).
+      const advProduct = await createAdvanceProduct(harness, managerToken);
       const client = await registerClient(harness, {}, managerToken);
-      const farm = await createFarm(harness, client.accessToken, COORDS.OMBADJA);
+      const farm = await createFarm(harness, client.accessToken, COORDS.CELA_EEAC);
       const quote = await createQuote(harness, client.accessToken, {
         farmId: farm.id,
+        productVersionId: advProduct.versionId,
         capitalKz: 100000,
       });
       const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
 
       const datasetVersion = `t5-invalid-adv-${nextSeq()}`;
       try {
-        // Ingest -5.0 mm (RN-32 marks all INVALID) for 82 days (2026-12-01..2027-02-20)
+        // Ingest -5.0 mm (RN-32 marks all INVALID) for 112 days (2026-11-01..2027-02-20)
         const invalidIngest = await ingestDailyObservations(harness, managerToken, {
           sourceCode: 'FONTE_COMBINADA_NACIONAL',
           datasetVersion,
           pixelId: farm.pixelId,
-          startDate: '2026-12-01',
-          dailyValuesMm: new Array<number>(82).fill(-5.0),
+          startDate: CS_MILHO_WINDOW_START_2026,
+          dailyValuesMm: new Array<number>(112).fill(-5.0),
           isSimulated: true,
         });
-        expect(invalidIngest.invalidCount).toBe(82);
+        expect(invalidIngest.invalidCount).toBe(112);
         expect(invalidIngest.validCount).toBe(0);
 
         await harness.setClock(managerToken, {
@@ -489,10 +498,13 @@ describe('Tier 5 — Adversarial Hardening, Concurrency, Auth/IDOR, USSD, OpenAP
         mode: 'SIMULATED',
       });
 
+      // Produto do Estúdio com adiantamento (RN-95) na estação de Cela EEAC.
+      const advProduct = await createAdvanceProduct(harness, managerToken);
       const client = await registerClient(harness, {}, managerToken);
-      const farm = await createFarm(harness, client.accessToken, COORDS.OMBADJA);
+      const farm = await createFarm(harness, client.accessToken, COORDS.CELA_EEAC);
       const quote = await createQuote(harness, client.accessToken, {
         farmId: farm.id,
+        productVersionId: advProduct.versionId,
         capitalKz: 100000,
       });
 
@@ -529,26 +541,12 @@ describe('Tier 5 — Adversarial Hardening, Concurrency, Auth/IDOR, USSD, OpenAP
       const payStatuses = [pay1.status, pay2.status].sort((a, b) => a - b);
       expect(payStatuses).toEqual([200, 409]);
 
-      // Ingest severe early drought profile (50.0 mm in first 90 days so 50.0 + 199.1 P95 < 310.0 at 2027-02-D3, 193.0 mm total over 121 days)
-      const first90 = buildUniformDailySeries(50.0, 90);
-      const rem31 = buildUniformDailySeries(143.0, 31);
-      const full121 = [...first90, ...rem31];
-      await ingestDailyObservations(harness, managerToken, {
-        sourceCode: 'FONTE_COMBINADA_NACIONAL',
-        pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: full121,
-      });
-      await ingestDailyObservations(harness, managerToken, {
-        sourceCode: 'ERA5_LAND',
-        pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: full121,
-      });
+      // Época seca de 300 mm (1/11–31/3): a 28/2, chuva medida + P95 restante < T -> adiantamento
+      await ingestMilhoSeason(harness, managerToken, farm.pixelId, ADVANCE_PRODUCT.seasonRainfallMm);
 
       // 6c. Concurrent ADVANCE evaluations -> zero 500s, 1 ADVANCE claim, 1 PaymentOrder
       await harness.setClock(managerToken, {
-        isoDate: '2027-03-01T10:00:00Z',
+        isoDate: ADVANCE_PRODUCT.advanceClockIso,
         mode: 'SIMULATED',
       });
       const [adv1, adv2] = await Promise.all([
@@ -556,12 +554,12 @@ describe('Tier 5 — Adversarial Hardening, Concurrency, Auth/IDOR, USSD, OpenAP
           .agent()
           .post('/api/v1/admin/evaluations/run')
           .set('Authorization', `Bearer ${managerToken}`)
-          .send({ policyId, settlementPhase: 'ADVANCE', dekadKey: '2027-02-D3' }),
+          .send({ policyId, settlementPhase: 'ADVANCE', dekadKey: ADVANCE_PRODUCT.advanceDekadKey }),
         harness
           .agent()
           .post('/api/v1/admin/evaluations/run')
           .set('Authorization', `Bearer ${managerToken}`)
-          .send({ policyId, settlementPhase: 'ADVANCE', dekadKey: '2027-02-D3' }),
+          .send({ policyId, settlementPhase: 'ADVANCE', dekadKey: ADVANCE_PRODUCT.advanceDekadKey }),
       ]);
       expect([200, 201]).toContain(adv1.status);
       expect([200, 201]).toContain(adv2.status);
@@ -574,7 +572,7 @@ describe('Tier 5 — Adversarial Hardening, Concurrency, Auth/IDOR, USSD, OpenAP
       // 6d. Inject PAYMENT_FAIL and run concurrent FINAL_SETTLEMENT evaluations -> 1 FINAL claim + 1 FALHADO PaymentOrder
       await harness.injectFailure(managerToken, { type: 'PAYMENT_FAIL' });
       await harness.setClock(managerToken, {
-        isoDate: '2027-04-01T10:00:00Z',
+        isoDate: CS_MILHO_EVALUATION_ISO,
         mode: 'SIMULATED',
       });
       const [fin1, fin2] = await Promise.all([
@@ -660,29 +658,18 @@ describe('Tier 5 — Adversarial Hardening, Concurrency, Auth/IDOR, USSD, OpenAP
       });
 
       const client = await registerClient(harness, {}, managerToken);
-      const farm = await createFarm(harness, client.accessToken, COORDS.OMBADJA);
+      const farm = await createFarm(harness, client.accessToken, COORDS.CELA_EEAC);
       const quote = await createQuote(harness, client.accessToken, {
         farmId: farm.id,
         capitalKz: 100000,
       });
       const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
 
-      // Divergent primary (330 mm >= 310) vs ERA5 (220.0 mm <= 310 - 75 = 235) -> CONFLITO_FONTES
-      await ingestDailyObservations(harness, managerToken, {
-        sourceCode: 'FONTE_COMBINADA_NACIONAL',
-        pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: buildUniformDailySeries(330.0, 121),
-      });
-      await ingestDailyObservations(harness, managerToken, {
-        sourceCode: 'ERA5_LAND',
-        pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: buildUniformDailySeries(220.0, 121),
-      });
+      // Divergent primary (600 mm >= T 552.75) vs ERA5 (400 mm <= T - δ = 479.05) -> CONFLITO_FONTES
+      await ingestMilhoSeason(harness, managerToken, farm.pixelId, 600.0, 400.0);
 
       await harness.setClock(managerToken, {
-        isoDate: '2027-04-01T10:00:00Z',
+        isoDate: CS_MILHO_EVALUATION_ISO,
         mode: 'SIMULATED',
       });
       const evalRes = await harness.runEvaluation(managerToken, { policyId: policy.id });
@@ -759,7 +746,7 @@ describe('Tier 5 — Adversarial Hardening, Concurrency, Auth/IDOR, USSD, OpenAP
     it('isolates GET /admin/second-opinion/flags from REPLAY cases (RN-92)', async () => {
       await harness.resetDemo(managerToken);
       const replayRes = await harness.runReplay(managerToken, {
-        season: '2023/24',
+        season: '1999/00',
         speed: 'full',
       });
       const replayPolicyId = replayRes.policyId as string;
@@ -826,7 +813,7 @@ describe('Tier 5 — Adversarial Hardening, Concurrency, Auth/IDOR, USSD, OpenAP
       // Round-trip a real claim receipt through /public/verify-receipt with ValidationPipe({ whitelist: true })
       await harness.resetDemo(managerToken);
       const replayRes = await harness.runReplay(managerToken, {
-        season: '2018/19',
+        season: '2016/17',
         speed: 'full',
       });
       const claims = replayRes.claims as Array<{ receiptJson: Record<string, unknown> }>;

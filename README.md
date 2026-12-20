@@ -15,6 +15,12 @@ Plataforma modular e configurável de seguro paramétrico agrícola desenvolvida
 - **Caso de referência (`C = 100 000 Kz`, CS-MILHO em Cela EEAC):** 34 épocas válidas, normal `737,0 mm`, limites `552,75 / 442,20 / 331,65 mm`; 4 secas ligeiras (2000/01, 2011/12, 2016/17, 2020/21) → PE `2,94%`, σ `8,05%`, prémio `7 143 Kz` (`7,14%`), dos quais `4 285 Kz` de subsídio (60%) e `2 858 Kz` do agricultor. Réplica 2016/17: `445,1 mm` (`I = 60,39%`) → `25 000 Kz`.
 - **Calibração completa por estação e cultura:** `docs/calibracao-cuanza-sul.md` (gerada por `data/pipeline/build_cuanza_sul.py`).
 
+### Cheias no Icolo e Bengo (`IB-MANDIOCA`, `IB-BANANA`, `IB-CITRINOS`)
+- **Região:** Província do Icolo e Bengo (Zona INAMET `R1`): estações INAMET de **Quiminha** (Catete) e **Zango**, lavra a menos de **20 km** (Anexo A.1/A.4).
+- **Período fixo 01/03–30/04:** culturas perenes, por isso cobre-se o pico das cheias (os dois meses mais chuvosos; a «pequena estiagem» de Jan–Fev fica de fora).
+- **Índice (Anexo A.5, excesso):** `I > 140%` → 25% · `I > 160%` → 50% · `I > 180%` → 100% (limites estritos). Normal e limites em mm por estação (`data/cache/icolo_bengo_inamet_1991_2025.json`, gerada por `data/pipeline/build_icolo_bengo.py`).
+- **Caso de referência (Quiminha, `C = 100 000 Kz`):** 35 épocas, normal `289,7 mm`, limites `405,58 / 463,52 / 521,46 mm`, 3 cheias → PE `2,86%`, σ `9,95%`, taxa `7,79%` (vende). Zango: normal `257,3 mm`, taxa `10,18%`. Decisão a 10/5 (fim + 10 dias).
+
 ### Plataforma Genérica Configurável
 Região, cultura, calendário agrícola, direcção do risco (`SECA`, `EXCESSO`, `AMBOS`), janelas, modo de curva (`LINEAR` ou `ESCALOES`) e modelo de liquidação (`PARAMETRIC_AUTOMATIC`, `HYBRID_REMOTE_SENSING`, `TRADITIONAL_INDEMNITY`) são **configuração versionada de produto** (`ProductVersion`), sem código rígido. Inclui o **Produto B (`PROD_B_EXCESSO`)** configurável via Product Studio (ex.: Milho · Excesso de Chuva · Huíla/Benguela).
 
@@ -58,7 +64,7 @@ nossa/
    - Dependência única de runtime: `decimal.js` + módulo nativo `crypto` do Node.js (zero NestJS, Prisma, `fs` ou `process.env`).
 2. **`data/` (`data/pipeline/`):**
    - Pipeline Python 3.11+ offline com conectores acopláveis (`chirps_connector.py`, `inamet_connector.py`, `era5_connector.py`, `ggpen_tech_agro_connector.py`) que gera:
-     - `data/cache/*.json` e `data/cache/manifest.json` (verificação SHA-256) cobrindo todas as **18 províncias / 7 zonas climáticas do INAMET (`R1`–`R7`)** e séries de 44 anos para Huíla/Benguela e as séries INAMET 1991–2025 das estações do Cuanza Sul.
+     - `data/cache/*.json` e `data/cache/manifest.json` (verificação SHA-256) cobrindo todas as **18 províncias / 7 zonas climáticas do INAMET (`R1`–`R7`)** e séries de 44 anos para Huíla/Benguela e as séries INAMET 1991–2025 das estações do Cuanza Sul e do Icolo e Bengo.
      - `data/replay/{2010_11,2012_13,2018_19,2023_24}.csv` (séries decadiais com `p95_remaining_mm`, NDVI, SPI-3 e CDD).
      - `data/ml/second_opinion.json` e `data/ml/params_pilot.json` (escala oficial GGPEN Tech-Agro NDVI `<= 0.33` e regra explicável `k >= 3 de 6` indicadores em stress).
    - Zero servidores HTTP Python ou chamadas `subprocess` a partir de `api/`.

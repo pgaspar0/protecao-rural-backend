@@ -40,7 +40,8 @@ export interface ClockStateResponse {
 }
 
 export interface ReplayPayload {
-  season: '2010/11' | '2012/13' | '2018/19' | '2023/24';
+  /** Épocas de replay do CS-MILHO em Cela EEAC (data/replay/). */
+  season: '2016/17' | '1999/00';
   speed?: 'decada' | 'full';
   step?: boolean;
   dekadKey?: string;

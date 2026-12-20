@@ -1,10 +1,13 @@
 import { E2EHarness, createE2EHarness } from '../helpers/harness';
 import {
+  ADVANCE_PRODUCT,
   COORDS,
-  PRODUCT_A_REFERENCE,
+  CS_MILHO_EVALUATION_ISO,
+  CS_MILHO_REFERENCE,
+  CS_MILHO_WINDOW_START_2026,
   acceptAndPayPolicy,
   acceptQuote,
-  assert2018_19AdvanceAndFinal,
+  assertAdvanceAndFinal,
   assertHasNonEmptySummary,
   assertPlainLanguageClean,
   assertUssdFormat,
@@ -12,7 +15,11 @@ import {
   createAndPublishProduct,
   createFarm,
   createQuote,
-  getProductAId,
+  getPilotProductId,
+  getPolicyClaims,
+  ingestMilhoSeason,
+  milhoSeasonSeries,
+  runAdvanceScenario,
   ingestDailyObservations,
   loginRole,
   nextSeq,
@@ -46,78 +53,37 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
   // Feature #1: Decimal Arithmetic & Rounding (RN-57)
   // =========================================================================
   describe('Tier 1 — Feature #01: Decimal Arithmetic & Rounding (RN-57)', () => {
-    it('1.1 computes integer Kz premiums on Product A quote without float decimals', async () => {
+    it('1.1 computes integer Kz premiums on the CS-MILHO quote without float decimals', async () => {
       await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
       const client = await registerClient(harness, {}, managerToken);
       const farm = await createFarm(harness, client.accessToken);
       const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
 
-      expect(Number(quote.totalPremiumKz)).toBe(PRODUCT_A_REFERENCE.totalPremiumKz);
-      expect(Number(quote.farmerShareKz)).toBe(PRODUCT_A_REFERENCE.farmerShareKz);
-      expect(Number(quote.sponsorShareKz)).toBe(PRODUCT_A_REFERENCE.sponsorShareKz);
+      expect(Number(quote.totalPremiumKz)).toBe(CS_MILHO_REFERENCE.totalPremiumKz);
+      expect(Number(quote.farmerShareKz)).toBe(CS_MILHO_REFERENCE.farmerShareKz);
+      expect(Number(quote.sponsorShareKz)).toBe(CS_MILHO_REFERENCE.sponsorShareKz);
       expect(Number.isInteger(Number(quote.totalPremiumKz))).toBe(true);
     });
 
-    it('1.2 computes exact 2012/13 payout (226.6 mm -> 66 720 Kz) via replay evaluation', async () => {
+    it('1.2 computes exact 2016/17 payout (445.1 mm = 60.39% -> 25 000 Kz) via replay evaluation', async () => {
       await harness.resetDemo(managerToken);
-      await harness.setClock(managerToken, { isoDate: '2012-10-15T10:00:00Z', mode: 'SIMULATED' });
-      const replayRes = await harness.runReplay(managerToken, { season: '2012/13', speed: 'full' });
-      const claims = (replayRes.claimsGenerated ?? replayRes.claims ?? []) as Array<Record<string, unknown>>;
-      if (claims.length > 0) {
-        const total = claims.reduce((sum, c) => sum + Number(c.netPayableKz ?? c.indemnityKz ?? 0), 0);
-        expect(total).toBe(PRODUCT_A_REFERENCE.payout2012_13);
-      } else {
-        const status = await harness.getReplayStatus(managerToken);
-        const statusClaims = (status.claims ?? []) as Array<Record<string, unknown>>;
-        expect(statusClaims.length).toBeGreaterThan(0);
-        const total = statusClaims.reduce((sum, c) => sum + Number(c.netPayableKz ?? c.indemnityKz ?? 0), 0);
-        expect(total).toBe(PRODUCT_A_REFERENCE.payout2012_13);
-      }
-    });
-
-    it('1.3 computes exact 2018/19 total payout (193.0 mm -> 93 600 Kz)', async () => {
-      await harness.resetDemo(managerToken);
-      await harness.runReplay(managerToken, { season: '2018/19', speed: 'full' });
+      await harness.runReplay(managerToken, { season: '2016/17', speed: 'full' });
       const status = await harness.getReplayStatus(managerToken);
       const claims = (status.claims ?? []) as Array<Record<string, unknown>>;
       expect(claims.length).toBeGreaterThan(0);
       const total = claims.reduce((sum, c) => sum + Number(c.netPayableKz ?? c.indemnityKz ?? 0), 0);
-      expect(total).toBe(PRODUCT_A_REFERENCE.payout2018_19);
+      expect(total).toBe(CS_MILHO_REFERENCE.payout2016_17);
     });
 
-    it('1.4 applies ROUND_DOWN on 309.9 mm -> 80 integer Kz via observation evaluation', async () => {
+    it('1.3 computes exact RN-95 total (ADVANCE + FINAL = 100 000 Kz, never more than C)', async () => {
       await harness.resetDemo(managerToken);
-      await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
-      const client = await registerClient(harness, {}, managerToken);
-      const farm = await createFarm(harness, client.accessToken);
-      const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
-      const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
-
-      const daily = buildUniformDailySeries(309.9, 121);
-      await ingestDailyObservations(harness, managerToken, {
-        sourceCode: 'FONTE_COMBINADA_NACIONAL',
-        pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: daily,
-      });
-      await ingestDailyObservations(harness, managerToken, {
-        sourceCode: 'ERA5_LAND',
-        pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: daily,
-      });
-
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
-      const evalRes = await harness.runEvaluation(managerToken, {
-        policyId: policy.id,
-        settlementPhase: 'FINAL_SETTLEMENT',
-      });
-      const claims = (evalRes.claims ?? []) as Array<Record<string, unknown>>;
-      expect(claims.length).toBeGreaterThan(0);
-      expect(Number(claims[0].indemnityKz)).toBe(PRODUCT_A_REFERENCE.payoutTrunc309_9);
+      const adv = await runAdvanceScenario(harness, managerToken);
+      const claims = await getPolicyClaims(harness, managerToken, adv.policy.id);
+      const total = claims.reduce((sum, c) => sum + Number(c.netPayableKz ?? 0), 0);
+      expect(total).toBe(ADVANCE_PRODUCT.seasonTotalKz);
     });
 
-    it('1.5 rounds final R with ROUND_HALF_EVEN (1 dec) and truncates fractional Kz with ROUND_DOWN', async () => {
+    it('1.4 applies ROUND_DOWN on 50 001 Kz x 25% = 12 500.25 -> 12 500 integer Kz via observation evaluation', async () => {
       await harness.resetDemo(managerToken);
       await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
       const client = await registerClient(harness, {}, managerToken);
@@ -125,29 +91,40 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
       const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 50001 });
       const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
 
-      // 309.1 mm -> (310 - 309.1)/125 * 50001 = 360.0072 -> ROUND_DOWN => 360 Kz
-      const daily = buildUniformDailySeries(309.1, 121);
-      await ingestDailyObservations(harness, managerToken, {
-        sourceCode: 'FONTE_COMBINADA_NACIONAL',
-        pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: daily,
-      });
-      await ingestDailyObservations(harness, managerToken, {
-        sourceCode: 'ERA5_LAND',
-        pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: daily,
-      });
+      // R = 552.7 mm < 552.75 mm (I = 74.99% < 75%) -> escalão de 25%
+      await ingestMilhoSeason(harness, managerToken, farm.pixelId, 552.7);
 
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       const evalRes = await harness.runEvaluation(managerToken, {
         policyId: policy.id,
         settlementPhase: 'FINAL_SETTLEMENT',
       });
       const claims = (evalRes.claims ?? []) as Array<Record<string, unknown>>;
       expect(claims.length).toBeGreaterThan(0);
-      expect(Number(claims[0].indemnityKz)).toBe(360);
+      expect(Number(claims[0].indemnityKz)).toBe(12500);
+      expect(Number.isInteger(Number(claims[0].indemnityKz))).toBe(true);
+    });
+
+    it('1.5 rounds final R with ROUND_HALF_EVEN (552.65 -> 552.6 mm, pays) and truncates fractional Kz with ROUND_DOWN', async () => {
+      await harness.resetDemo(managerToken);
+      await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
+      const client = await registerClient(harness, {}, managerToken);
+      const farm = await createFarm(harness, client.accessToken);
+      const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 50001 });
+      const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
+
+      // Soma diária 552.65 mm -> R = 552.6 (HALF_EVEN, 6 é par) < 552.75 -> 25% x 50 001 = 12 500.25 -> 12 500 Kz
+      await ingestMilhoSeason(harness, managerToken, farm.pixelId, 552.65);
+
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
+      const evalRes = await harness.runEvaluation(managerToken, {
+        policyId: policy.id,
+        settlementPhase: 'FINAL_SETTLEMENT',
+      });
+      const claims = (evalRes.claims ?? []) as Array<Record<string, unknown>>;
+      expect(claims.length).toBeGreaterThan(0);
+      expect(String(claims[0].decisionRainfallMm)).toBe('552.6');
+      expect(Number(claims[0].indemnityKz)).toBe(12500);
       expect(Number.isInteger(Number(claims[0].indemnityKz))).toBe(true);
     });
   });
@@ -156,16 +133,16 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
   // Feature #2: Configurable Curve Engine (evaluateWindow)
   // =========================================================================
   describe('Tier 1 — Feature #02: Configurable Curve Engine (evaluateWindow)', () => {
-    it('2.1 evaluates 2010/11 normal rainfall (707.4 mm) as 0 Kz (SEM_EVENTO)', async () => {
+    it('2.1 evaluates 1999/00 normal rainfall (743.4 mm) as 0 Kz (SEM_EVENTO)', async () => {
       await harness.resetDemo(managerToken);
-      await harness.runReplay(managerToken, { season: '2010/11', speed: 'full' });
+      await harness.runReplay(managerToken, { season: '1999/00', speed: 'full' });
       const status = await harness.getReplayStatus(managerToken);
       const claims = (status.claims ?? []) as Array<Record<string, unknown>>;
       const total = claims.reduce((sum, c) => sum + Number(c.indemnityKz ?? 0), 0);
-      expect(total).toBe(PRODUCT_A_REFERENCE.payout2010_11);
+      expect(total).toBe(CS_MILHO_REFERENCE.payout1999_00);
     });
 
-    it('2.2 evaluates exit rainfall R = 185.0 mm as 100% capital (100 000 Kz)', async () => {
+    it('2.2 evaluates R = 331.6 mm (I = 44.99% < 45%) as 100% capital (100 000 Kz)', async () => {
       await harness.resetDemo(managerToken);
       await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
       const client = await registerClient(harness, {}, managerToken);
@@ -173,27 +150,16 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
       const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
       const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
 
-      const daily = buildUniformDailySeries(185.0, 121);
-      await ingestDailyObservations(harness, managerToken, {
-        sourceCode: 'FONTE_COMBINADA_NACIONAL',
-        pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: daily,
-      });
-      await ingestDailyObservations(harness, managerToken, {
-        sourceCode: 'ERA5_LAND',
-        pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: daily,
-      });
+      await ingestMilhoSeason(harness, managerToken, farm.pixelId, 331.6);
 
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       const evalRes = await harness.runEvaluation(managerToken, {
         policyId: policy.id,
         settlementPhase: 'FINAL_SETTLEMENT',
       });
       const claims = (evalRes.claims ?? []) as Array<Record<string, unknown>>;
-      expect(Number(claims[0].indemnityKz)).toBe(PRODUCT_A_REFERENCE.payoutExit185);
+      expect(Number(claims[0].indemnityKz)).toBe(100000);
+      expect(claims[0].severityLabel).toBe('SEVERA');
     });
 
     it('2.3 evaluates EXCESSO + ESCALOES step curve (T=600, E=800, R=720 -> 50%)', async () => {
@@ -235,7 +201,7 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
         dailyValuesMm: daily,
       });
 
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       const evalRes = await harness.runEvaluation(managerToken, {
         policyId: policy.id,
         settlementPhase: 'FINAL_SETTLEMENT',
@@ -291,7 +257,7 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
         dailyValuesMm: daily,
       });
 
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       const evalRes = await harness.runEvaluation(managerToken, {
         policyId: policy.id,
         settlementPhase: 'FINAL_SETTLEMENT',
@@ -333,21 +299,18 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
       const policy = await acceptAndPayPolicy(harness, client.accessToken, (quoteRes.body as { id: string }).id);
       expect(policy.status).toBe('ACTIVA');
 
+      // Janela do produto do Estúdio: 1/12–31/3 (121 dias); 200 mm = saída E -> 100%
       const daily = buildUniformDailySeries(200.0, 121);
-      await ingestDailyObservations(harness, managerToken, {
-        sourceCode: 'FONTE_COMBINADA_NACIONAL',
-        pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: daily,
-      });
-      await ingestDailyObservations(harness, managerToken, {
-        sourceCode: 'ERA5_LAND',
-        pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: daily,
-      });
+      for (const sourceCode of ['FONTE_COMBINADA_NACIONAL', 'ERA5_LAND']) {
+        await ingestDailyObservations(harness, managerToken, {
+          sourceCode,
+          pixelId: farm.pixelId,
+          startDate: '2026-12-01',
+          dailyValuesMm: daily,
+        });
+      }
 
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       const evalRes = await harness.runEvaluation(managerToken, {
         policyId: policy.id,
         settlementPhase: 'FINAL_SETTLEMENT',
@@ -368,84 +331,67 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
   // Feature #3: Early Guaranteed Payout (RN-95)
   // =========================================================================
   describe('Tier 1 — Feature #03: Early Guaranteed Payout (RN-95)', () => {
-    it('3.1 triggers mid-season ADVANCE claim during 2018/19 dekad replay when R_acum + P95 < T', async () => {
+    let advPolicyId: string;
+
+    it('3.1 triggers mid-season ADVANCE claim at 2027-02-D3 when R_acum + P95 < T (Studio product, Cela EEAC)', async () => {
       await harness.resetDemo(managerToken);
-      const replayRes = await harness.runReplay(managerToken, {
-        season: '2018/19',
-        speed: 'decada',
-        dekadKey: '2019-03-D2',
-      });
-      expect(replayRes.campaignMode).toBe('REPLAY');
-      const status = await harness.getReplayStatus(managerToken);
-      const claims = (status.claims ?? []) as Array<Record<string, unknown>>;
+      const adv = await runAdvanceScenario(harness, managerToken, { runFinal: false });
+      advPolicyId = adv.policy.id;
+      const claims = (adv.advanceEval.claims ?? []) as Array<Record<string, unknown>>;
       const advanceClaims = claims.filter((c) => c.settlementPhase === 'ADVANCE');
-      expect(advanceClaims.length).toBeGreaterThan(0);
+      expect(advanceClaims).toHaveLength(1);
+      expect(Number(advanceClaims[0].netPayableKz)).toBeGreaterThan(0);
+      expect(Number(advanceClaims[0].netPayableKz)).toBeLessThan(ADVANCE_PRODUCT.seasonTotalKz);
     });
 
     it('3.2 creates PaymentOrder and SMS notice for mid-season ADVANCE', async () => {
-      await harness.resetDemo(managerToken);
-      await harness.runReplay(managerToken, { season: '2018/19', speed: 'full' });
+      const claims = await getPolicyClaims(harness, managerToken, advPolicyId);
+      const advance = claims.find((c) => c.settlementPhase === 'ADVANCE');
+      expect(advance).toBeDefined();
       const paymentsRes = await harness
         .agent()
         .get('/api/v1/admin/payments')
         .set('Authorization', `Bearer ${managerToken}`)
         .expect(200);
       const payments = paymentsRes.body as Array<Record<string, unknown>>;
-      expect(payments.length).toBeGreaterThan(0);
+      expect(payments.some((p) => p.claimId === advance?.id)).toBe(true);
     });
 
-    it('3.3 deducts paid ADVANCE from FINAL_SETTLEMENT at 31/03 (total 93 600 Kz)', async () => {
-      await harness.resetDemo(managerToken);
-      await harness.runReplay(managerToken, { season: '2018/19', speed: 'full' });
-      const status = await harness.getReplayStatus(managerToken);
-      const claims = (status.claims ?? []) as Array<Record<string, unknown>>;
-      assert2018_19AdvanceAndFinal(claims);
+    it('3.3 deducts paid ADVANCE from FINAL_SETTLEMENT after 31/03 (total = 100 000 Kz)', async () => {
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
+      await harness.runEvaluation(managerToken, { policyId: advPolicyId });
+      const claims = await getPolicyClaims(harness, managerToken, advPolicyId);
+      assertAdvanceAndFinal(claims, ADVANCE_PRODUCT.seasonTotalKz);
     });
 
     it('3.4 tracks unique dekadKey on ADVANCE claim in admin claims endpoint', async () => {
       const claimsRes = await harness
         .agent()
         .get('/api/v1/admin/claims')
-        .query({ campaignMode: 'REPLAY' })
+        .query({ campaignMode: 'PRODUCTION' })
         .set('Authorization', `Bearer ${managerToken}`)
         .expect(200);
-      const claims = claimsRes.body as Array<Record<string, unknown>>;
-      expect(claims.length).toBeGreaterThan(0);
-      expect(claims.some((c) => typeof c.settlementPhase === 'string')).toBe(true);
+      const claims = (claimsRes.body as Array<Record<string, unknown>>).filter((c) => c.policyId === advPolicyId);
+      const advance = claims.find((c) => c.settlementPhase === 'ADVANCE');
+      expect(advance?.dekadKey).toBe(ADVANCE_PRODUCT.advanceDekadKey);
+      expect(claims.find((c) => c.settlementPhase === 'FINAL_SETTLEMENT')?.dekadKey).toBe('FULL');
     });
 
-    it('3.5 suppresses early advance when product has earlyPayout.enabled = false', async () => {
+    it('3.5 suppresses early advance on the CS-MILHO pilot (earlyPayout.enabled = false, Anexo A: seca só no fim)', async () => {
       await harness.resetDemo(managerToken);
       await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
-      const prodNoAdv = await createAndPublishProduct(harness, managerToken, {
-        regionName: 'Cunene — Ombadja',
-        climateZoneCode: 'R5',
-        crop: 'massango',
-        direction: 'SECA',
-        curveMode: 'LINEAR',
-        triggerT: '310.0',
-        exitE: '185.0',
-        earlyPayoutEnabled: false,
-        breakpoints: [
-          { rainfallMm: '310.0', payoutPct: '0', severity: 'SEM_EVENTO' },
-          { rainfallMm: '185.0', payoutPct: '100', severity: 'MAXIMA' },
-        ],
-      });
-
       const client = await registerClient(harness, {}, managerToken);
       const farm = await createFarm(harness, client.accessToken);
-      const quote = await createQuote(harness, client.accessToken, {
-        farmId: farm.id,
-        productVersionId: prodNoAdv.versionId,
-        capitalKz: 100000,
-      });
+      const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
       const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
+      await ingestMilhoSeason(harness, managerToken, farm.pixelId, 300.0);
 
+      await harness.setClock(managerToken, { isoDate: ADVANCE_PRODUCT.advanceClockIso, mode: 'SIMULATED' });
       const res = await harness
         .agent()
         .post('/api/v1/admin/evaluations/run')
         .set('Authorization', `Bearer ${managerToken}`)
-        .send({ policyId: policy.id, settlementPhase: 'ADVANCE', dekadKey: '2027-02-D2' });
+        .send({ policyId: policy.id, settlementPhase: 'ADVANCE', dekadKey: ADVANCE_PRODUCT.advanceDekadKey });
       expect([200, 201]).toContain(res.status);
       const claims = ((res.body as Record<string, unknown>).claims ?? []) as Array<Record<string, unknown>>;
       expect(claims.filter((c) => c.settlementPhase === 'ADVANCE').length).toBe(0);
@@ -456,7 +402,7 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
   // Feature #4: Pure Pricing Calculator (RN-60–63)
   // =========================================================================
   describe('Tier 1 — Feature #04: Pure Pricing Calculator (RN-60–63)', () => {
-    it('4.1 decomposes pureRatePct, commercialRatePct, finalRatePct and 60/40 shares', async () => {
+    it('4.1 decomposes pureRatePct, commercialRatePct, finalRatePct (Anexo A.3, max 12%) and 60/40 shares', async () => {
       await harness.resetDemo(managerToken);
       await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
       const client = await registerClient(harness, {}, managerToken);
@@ -465,31 +411,34 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
 
       expect(Number(quote.pureRatePct)).toBeGreaterThan(0);
       expect(Number(quote.commercialRatePct)).toBeGreaterThanOrEqual(Number(quote.pureRatePct));
-      expect(Number(quote.finalRatePct)).toBeGreaterThanOrEqual(5);
-      expect(Number(quote.finalRatePct)).toBeLessThanOrEqual(20);
-      expect(Number(quote.totalPremiumKz)).toBe(10620);
-      expect(Number(quote.sponsorShareKz)).toBe(6372);
-      expect(Number(quote.farmerShareKz)).toBe(4248);
+      expect(String(quote.pureRatePct)).toBe(CS_MILHO_REFERENCE.pureRatePct);
+      expect(String(quote.commercialRatePct)).toBe(CS_MILHO_REFERENCE.commercialRatePct);
+      expect(Number(quote.finalRatePct)).toBeLessThanOrEqual(12);
+      expect(Number(quote.totalPremiumKz)).toBe(CS_MILHO_REFERENCE.totalPremiumKz);
+      expect(Number(quote.sponsorShareKz)).toBe(CS_MILHO_REFERENCE.sponsorShareKz);
+      expect(Number(quote.farmerShareKz)).toBe(CS_MILHO_REFERENCE.farmerShareKz);
     });
 
-    it('4.2 returns 44-year historical trigger count (7 in 44)', async () => {
+    it('4.2 returns the Cela EEAC historical trigger count (4 in 34 valid seasons)', async () => {
       await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
       const client = await registerClient(harness, {}, managerToken);
       const farm = await createFarm(harness, client.accessToken);
       const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
-      expect(quote.historicalTriggerCount).toBe(7);
-      expect(quote.historicalTotalYears).toBe(44);
+      expect(quote.historicalTriggerCount).toBe(CS_MILHO_REFERENCE.historicalTriggers);
+      expect(quote.historicalTotalYears).toBe(CS_MILHO_REFERENCE.historicalYears);
     });
 
-    it('4.3 returns named severity table (LEVE, MODERADA, SEVERA, MAXIMA)', async () => {
+    it('4.3 returns the Anexo A.5 severity table (LEVE 25%, MODERADA 50%, SEVERA 100%)', async () => {
       await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
       const client = await registerClient(harness, {}, managerToken);
       const farm = await createFarm(harness, client.accessToken);
       const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
       const table = quote.severityTable ?? quote.severityTableJson ?? [];
-      expect(table.length).toBeGreaterThanOrEqual(4);
+      expect(table).toHaveLength(3);
       const names = table.map((row) => String(row.severity).toUpperCase());
-      expect(names).toEqual(expect.arrayContaining(['LEVE', 'MODERADA', 'SEVERA', 'MAXIMA']));
+      expect(names).toEqual(['LEVE', 'MODERADA', 'SEVERA']);
+      const pcts = table.map((row) => String((row as Record<string, unknown>).payoutPct));
+      expect(pcts).toEqual(['25', '50', '100']);
     });
 
     it('4.4 handles subsidyPct = 0 assigning 100% of premium to farmerShareKz', async () => {
@@ -510,9 +459,9 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
       const client = await registerClient(harness, {}, managerToken);
       const farm = await createFarm(harness, client.accessToken);
       const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 50000 });
-      expect(Number(quote.totalPremiumKz)).toBe(5310);
-      expect(Number(quote.farmerShareKz)).toBe(2124);
-      expect(Number(quote.sponsorShareKz)).toBe(3186);
+      expect(Number(quote.totalPremiumKz)).toBe(CS_MILHO_REFERENCE.totalPremium50kKz);
+      expect(Number(quote.farmerShareKz)).toBe(CS_MILHO_REFERENCE.farmerShare50kKz);
+      expect(Number(quote.sponsorShareKz)).toBe(CS_MILHO_REFERENCE.sponsorShare50kKz);
     });
   });
 
@@ -560,20 +509,8 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
       const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
       const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
 
-      const daily = buildUniformDailySeries(261.4, 121);
-      await ingestDailyObservations(harness, managerToken, {
-        sourceCode: 'FONTE_COMBINADA_NACIONAL',
-        pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: daily,
-      });
-      await ingestDailyObservations(harness, managerToken, {
-        sourceCode: 'ERA5_LAND',
-        pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: daily,
-      });
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      await ingestMilhoSeason(harness, managerToken, farm.pixelId, 500.0);
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       await harness.runEvaluation(managerToken, { policyId: policy.id });
 
       const claimsRes = await harness
@@ -625,20 +562,8 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
       const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
       const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
 
-      const daily = buildUniformDailySeries(261.4, 121);
-      await ingestDailyObservations(harness, managerToken, {
-        sourceCode: 'FONTE_COMBINADA_NACIONAL',
-        pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: daily,
-      });
-      await ingestDailyObservations(harness, managerToken, {
-        sourceCode: 'ERA5_LAND',
-        pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: daily,
-      });
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      await ingestMilhoSeason(harness, managerToken, farm.pixelId, 500.0);
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       const evalRes = await harness.runEvaluation(managerToken, { policyId: policy.id });
       const claims = (evalRes.claims ?? []) as Array<Record<string, unknown>>;
       expect(claims.length).toBeGreaterThan(0);
@@ -670,14 +595,14 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
       });
     });
 
-    it('6.3 recomputedIndemnityKz matches claim.indemnityKz (38 880 Kz)', async () => {
+    it('6.3 recomputedIndemnityKz matches claim.indemnityKz (500 mm = 67.84% -> 25 000 Kz)', async () => {
       const claimsRes = await harness
         .agent()
         .get('/api/v1/admin/claims')
         .set('Authorization', `Bearer ${managerToken}`)
         .expect(200);
       const claims = claimsRes.body as Array<Record<string, unknown>>;
-      const target = claims.find((c) => Number(c.indemnityKz) === 38880 && Boolean(c.receiptJson));
+      const target = claims.find((c) => Number(c.indemnityKz) === 25000 && Boolean(c.receiptJson));
       expect(target).toBeDefined();
 
       const verifyRes = await harness
@@ -685,15 +610,14 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
         .post('/api/v1/public/verify-receipt')
         .send(target?.receiptJson as Record<string, unknown>)
         .expect(200);
-      expect((verifyRes.body as Record<string, unknown>).recomputedIndemnityKz).toBe('38880');
+      expect((verifyRes.body as Record<string, unknown>).recomputedIndemnityKz).toBe('25000');
     });
 
-    it('6.4 verifies ADVANCE receipt generated during 2018/19 replay', async () => {
+    it('6.4 verifies the ADVANCE receipt of the RN-95 scenario (Studio product, Cela EEAC)', async () => {
       await harness.resetDemo(managerToken);
-      await harness.runReplay(managerToken, { season: '2018/19', speed: 'full' });
-      const status = await harness.getReplayStatus(managerToken);
-      const claims = (status.claims ?? []) as Array<Record<string, unknown>>;
-      const receiptClaim = claims.find((c) => Boolean(c.receiptJson));
+      const adv = await runAdvanceScenario(harness, managerToken, { runFinal: false });
+      const claims = await getPolicyClaims(harness, managerToken, adv.policy.id);
+      const receiptClaim = claims.find((c) => c.settlementPhase === 'ADVANCE' && Boolean(c.receiptJson));
       expect(receiptClaim).toBeDefined();
 
       const verifyRes = await harness
@@ -727,17 +651,20 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
   // Feature #7: Angola 18 Provinces & 7 INAMET Zones (R1–R7)
   // =========================================================================
   describe('Tier 1 — Feature #07: Angola 18 Provinces & 7 INAMET Zones (R1–R7)', () => {
-    it('7.1 resolves Ombadja (Cunene) coordinates to climateZone R5', async () => {
+    it('7.1 resolves Cela (Cuanza Sul) coordinates to climateZone R3 and the Cela EEAC station pixel', async () => {
       const client = await registerClient(harness, {}, managerToken);
-      const farm = await createFarm(harness, client.accessToken, COORDS.OMBADJA);
-      expect(farm.climateZone).toBe('R5');
-      expect(farm.pixelId.length).toBeGreaterThan(0);
+      const farm = await createFarm(harness, client.accessToken, COORDS.CELA_EEAC);
+      expect(farm.climateZone).toBe('R3');
+      expect(farm.pixelId).toBe(CS_MILHO_REFERENCE.pixelId);
     });
 
-    it('7.2 resolves Cuanhama (Cunene) coordinates to climateZone R6 (dual-zone Cunene)', async () => {
+    it('7.2 resolves each Cuanza Sul farm to the nearest INAMET station within 20 km (Anexo A.1)', async () => {
       const client = await registerClient(harness, {}, managerToken);
-      const farm = await createFarm(harness, client.accessToken, COORDS.CUANHAMA);
-      expect(farm.climateZone).toBe('R6');
+      const bambuca = await createFarm(harness, client.accessToken, COORDS.CELA_BAMBUCA);
+      const gabela = await createFarm(harness, client.accessToken, COORDS.GABELA);
+      expect(bambuca.climateZone).toBe('R3');
+      expect(bambuca.pixelId).toBe('AO-CSU-CELA-BAMBUCA');
+      expect(gabela.pixelId).toBe('AO-CSU-GABELA');
     });
 
     it('7.3 resolves Huíla/Matala coordinates to R6 and quotes Huíla product', async () => {
@@ -768,7 +695,7 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
         { coord: COORDS.MALANJE, region: 'Malanje — Malanje', crop: 'milho', expected: 'R2' as const },
         { coord: COORDS.BENGUELA, region: 'Benguela — Benguela', crop: 'feijao', expected: 'R3' as const },
         { coord: COORDS.BIE, region: 'Bié — Cuíto', crop: 'milho', expected: 'R4' as const },
-        { coord: COORDS.CUANDO_CUBANGO, region: 'Cuando Cubango — Menongue', crop: 'massango', expected: 'R7' as const },
+        { coord: COORDS.CUANDO_CUBANGO, region: 'Cuando Cubango — Menongue', crop: 'milho', expected: 'R7' as const },
       ];
 
       for (const item of targets) {
@@ -951,7 +878,7 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
 
     it('9.4 GET /admin/claims/:id includes observation SHA-256 hash inside receiptJson', async () => {
       await harness.resetDemo(managerToken);
-      await harness.runReplay(managerToken, { season: '2018/19', speed: 'full' });
+      await harness.runReplay(managerToken, { season: '2016/17', speed: 'full' });
       const claimsRes = await harness
         .agent()
         .get('/api/v1/admin/claims')
@@ -984,34 +911,43 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
   // Feature #10: 44-Year High-Res Series & Dekadal Replay CSVs
   // =========================================================================
   describe('Tier 1 — Feature #10: 44-Year Series & Dekadal Replay CSVs', () => {
-    it('10.1 executes 2010/11 replay yielding 707.4 mm total and 0 Kz', async () => {
+    it('10.1 executes 1999/00 replay (Cela EEAC) yielding 743.4 mm total and 0 Kz', async () => {
       await harness.resetDemo(managerToken);
-      const res = await harness.runReplay(managerToken, { season: '2010/11', speed: 'full' });
-      expect(Number(res.accumulatedMm)).toBeCloseTo(707.4, 1);
+      const res = await harness.runReplay(managerToken, { season: '1999/00', speed: 'full' });
+      expect(String(res.accumulatedMm)).toBe(CS_MILHO_REFERENCE.rainfall1999_00);
     });
 
-    it('10.2 executes 2012/13 replay yielding 226.6 mm total and 66 720 Kz', async () => {
+    it('10.2 executes 2016/17 replay (Cela EEAC) yielding 445.1 mm total and 25 000 Kz', async () => {
       await harness.resetDemo(managerToken);
-      const res = await harness.runReplay(managerToken, { season: '2012/13', speed: 'full' });
-      expect(Number(res.accumulatedMm)).toBeCloseTo(226.6, 1);
+      const res = await harness.runReplay(managerToken, { season: '2016/17', speed: 'full' });
+      expect(String(res.accumulatedMm)).toBe(CS_MILHO_REFERENCE.rainfall2016_17);
     });
 
-    it('10.3 executes 2018/19 replay yielding 193.0 mm total and 93 600 Kz', async () => {
+    it('10.3 2016/17 replay settles only at the end of the season (FINAL_SETTLEMENT, no ADVANCE on CS-MILHO)', async () => {
       await harness.resetDemo(managerToken);
-      const res = await harness.runReplay(managerToken, { season: '2018/19', speed: 'full' });
-      expect(Number(res.accumulatedMm)).toBeCloseTo(193.0, 1);
+      await harness.runReplay(managerToken, { season: '2016/17', speed: 'full' });
+      const status = await harness.getReplayStatus(managerToken);
+      const claims = (status.claims ?? []) as Array<Record<string, unknown>>;
+      expect(claims.some((c) => c.settlementPhase === 'FINAL_SETTLEMENT')).toBe(true);
+      expect(claims.some((c) => c.settlementPhase === 'ADVANCE')).toBe(false);
     });
 
-    it('10.4 executes 2023/24 El Niño replay cleanly', async () => {
+    it('10.4 executes 1999/00 replay cleanly and rejects seasons outside the Cela EEAC replay set', async () => {
       await harness.resetDemo(managerToken);
-      const res = await harness.runReplay(managerToken, { season: '2023/24', speed: 'full' });
-      expect(res.season).toBe('2023/24');
+      const res = await harness.runReplay(managerToken, { season: '1999/00', speed: 'full' });
+      expect(res.season).toBe('1999/00');
       expect(res.campaignMode).toBe('REPLAY');
+      const bad = await harness
+        .agent()
+        .post('/api/v1/demo/replay')
+        .set('Authorization', `Bearer ${managerToken}`)
+        .send({ season: '2030/31', speed: 'full' });
+      expect(bad.status).toBe(400);
     });
 
     it('10.5 supports dekad-by-dekad replay stepping with p95RemainingMm', async () => {
       await harness.resetDemo(managerToken);
-      const res = await harness.runReplay(managerToken, { season: '2018/19', speed: 'decada', step: true });
+      const res = await harness.runReplay(managerToken, { season: '2016/17', speed: 'decada', step: true });
       expect(res.currentDekad).toBeDefined();
       expect(res.accumulatedMm).toBeDefined();
     });
@@ -1124,9 +1060,9 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
 
     it('12.3 executes PostGIS spatial coordinate storage & lookup on farms', async () => {
       const client = await registerClient(harness, {}, managerToken);
-      const farm = await createFarm(harness, client.accessToken, COORDS.OMBADJA);
-      expect(Number(farm.lat)).toBeCloseTo(COORDS.OMBADJA.lat, 3);
-      expect(Number(farm.lon)).toBeCloseTo(COORDS.OMBADJA.lon, 3);
+      const farm = await createFarm(harness, client.accessToken, COORDS.CELA_EEAC);
+      expect(Number(farm.lat)).toBeCloseTo(COORDS.CELA_EEAC.lat, 3);
+      expect(Number(farm.lon)).toBeCloseTo(COORDS.CELA_EEAC.lon, 3);
     });
 
     it('12.4 exposes terms endpoint under /api/v1/terms/current', async () => {
@@ -1157,14 +1093,16 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
       expect(op.user.role).toBe('OPERATOR');
     });
 
-    it('13.2 seeds Product A (PROD_A_CUNENE) with PUBLISHED version', async () => {
+    it('13.2 seeds the CS-MILHO pilot (Cuanza Sul) with PUBLISHED version', async () => {
       const res = await harness
         .agent()
         .get('/api/v1/admin/products')
         .set('Authorization', `Bearer ${managerToken}`)
         .expect(200);
       const products = res.body as Array<{ code: string; isPilot?: boolean }>;
-      expect(products.some((p) => p.code === 'PROD_A_CUNENE' || p.isPilot)).toBe(true);
+      expect(products.some((p) => p.code === CS_MILHO_REFERENCE.code)).toBe(true);
+      const pilotId = await getPilotProductId(harness, managerToken);
+      expect(pilotId).toBeTruthy();
     });
 
     it('13.3 seeds all required DataSource records', async () => {
@@ -1354,7 +1292,7 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
           name: 'Lavra Luanda',
           ...COORDS.LUANDA,
           declaredAreaHa: 1.5,
-          declaredCrop: 'massango',
+          declaredCrop: CS_MILHO_REFERENCE.crop,
         });
       expect([400, 422]).toContain(res.status);
       expect(res.body).toHaveProperty('code');
@@ -1400,7 +1338,7 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
 
     it('17.4 PAYMENT_EXTERNAL_PORT generates PaymentOrder with referenceCode on approved claim', async () => {
       await harness.resetDemo(managerToken);
-      await harness.runReplay(managerToken, { season: '2012/13', speed: 'full' });
+      await harness.runReplay(managerToken, { season: '2016/17', speed: 'full' });
       const payRes = await harness
         .agent()
         .get('/api/v1/admin/payments')
@@ -1427,7 +1365,7 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
   // =========================================================================
   describe('Tier 1 — Feature #18: Auth Module', () => {
     it('18.1 registers a new client account via POST /auth/register', async () => {
-      const session = await registerClient(harness, { cooperativeName: 'FRESAN' }, managerToken);
+      const session = await registerClient(harness, { cooperativeName: 'Cooperativa Agrícola da Cela' }, managerToken);
       expect(session.user.role).toBe('CLIENT');
     });
 
@@ -1464,12 +1402,12 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
   // Feature #19: Farms Module & GGPEN Tech-Agro Profile
   // =========================================================================
   describe('Tier 1 — Feature #19: Farms Module & GGPEN Tech-Agro', () => {
-    it('19.1 creates Ombadja farm with nearest INAMET station and pixelId', async () => {
+    it('19.1 creates Cela farm with nearest INAMET station (Cela EEAC) and pixelId', async () => {
       const client = await registerClient(harness, {}, managerToken);
-      const farm = await createFarm(harness, client.accessToken, COORDS.OMBADJA);
-      expect(farm.province).toBe('Cunene');
-      expect(farm.municipality).toBe('Ombadja');
-      expect(farm.pixelId).toBeDefined();
+      const farm = await createFarm(harness, client.accessToken, COORDS.CELA_EEAC);
+      expect(farm.province).toBe('Cuanza Sul');
+      expect(farm.municipality).toBe(COORDS.CELA_EEAC.municipality);
+      expect(farm.pixelId).toBe(CS_MILHO_REFERENCE.pixelId);
     });
 
     it('19.2 lists only caller farms via GET /farms', async () => {
@@ -1531,7 +1469,7 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
   describe('Tier 1 — Feature #20: Products Module & Studio', () => {
     it('20.1 GET /products/active?farm_id= returns matching published products for farm', async () => {
       const client = await registerClient(harness, {}, managerToken);
-      const farm = await createFarm(harness, client.accessToken, COORDS.OMBADJA);
+      const farm = await createFarm(harness, client.accessToken, COORDS.CELA_EEAC);
       const res = await harness
         .agent()
         .get('/api/v1/products/active')
@@ -1640,23 +1578,23 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
   // Feature #21: Quotes Module (POST/GET /quotes)
   // =========================================================================
   describe('Tier 1 — Feature #21: Quotes Module', () => {
-    it('21.1 creates quote with Product A exact premium and shares', async () => {
+    it('21.1 creates quote with CS-MILHO exact premium (7.14%) and shares', async () => {
       await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
       const client = await registerClient(harness, {}, managerToken);
       const farm = await createFarm(harness, client.accessToken);
       const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
-      expect(Number(quote.totalPremiumKz)).toBe(10620);
-      expect(Number(quote.farmerShareKz)).toBe(4248);
-      expect(Number(quote.sponsorShareKz)).toBe(6372);
+      expect(Number(quote.totalPremiumKz)).toBe(CS_MILHO_REFERENCE.totalPremiumKz);
+      expect(Number(quote.farmerShareKz)).toBe(CS_MILHO_REFERENCE.farmerShareKz);
+      expect(Number(quote.sponsorShareKz)).toBe(CS_MILHO_REFERENCE.sponsorShareKz);
     });
 
-    it('21.2 includes trigger T = 310 and exit E = 185 in quote response', async () => {
+    it('21.2 includes the 75% and 45% limits of the Cela EEAC normal (552.75 / 331.65 mm) in quote response', async () => {
       await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
       const client = await registerClient(harness, {}, managerToken);
       const farm = await createFarm(harness, client.accessToken);
       const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
-      expect(Number(quote.triggerT)).toBe(310);
-      expect(Number(quote.exitE)).toBe(185);
+      expect(String(quote.triggerT)).toBe(CS_MILHO_REFERENCE.limit75Mm);
+      expect(String(quote.exitE)).toBe(CS_MILHO_REFERENCE.limit45Mm);
     });
 
     it('21.3 retrieves persisted quote via GET /quotes/:id', async () => {
@@ -1816,11 +1754,19 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
         seasonsCompared: number;
         cacheSha256: string;
       };
-      expect(cmpBody.pixelId).toBe('AO-CUN-CUANHAMA-01');
-      expect(cmpBody.primarySourceCode).toBe('CHIRPS_V3_FINAL');
+      expect(cmpBody.pixelId).toBe('AO-HUI-01');
       expect(cmpBody.confirmationSourceCode).toBe('ERA5_LAND');
-      expect(cmpBody.seasonsCompared).toBe(44);
+      expect(cmpBody.seasonsCompared).toBeGreaterThan(0);
       expect(cmpBody.cacheSha256).toMatch(/^[a-f0-9]{64}$/);
+
+      // Estação INAMET do Cuanza Sul: comparação honestamente marcada como pendente (sem ERA5-Land extraído).
+      const cela = await harness
+        .agent()
+        .get('/api/v1/admin/sources/comparison')
+        .query({ pixel: CS_MILHO_REFERENCE.pixelId })
+        .set('Authorization', `Bearer ${managerToken}`)
+        .expect(200);
+      expect(cela.body).toMatchObject({ pixelId: CS_MILHO_REFERENCE.pixelId, status: 'PENDENTE', ruleCode: 'RN-36' });
     });
 
     it('23.3 ingests valid daily rainfall values [0, 300] and marks qualityFlag=VALID', async () => {
@@ -1897,25 +1843,13 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
       const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
       const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
 
-      const daily = buildUniformDailySeries(250.0, 121);
-      await ingestDailyObservations(harness, managerToken, {
-        sourceCode: 'FONTE_COMBINADA_NACIONAL',
-        pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: daily,
-      });
-      await ingestDailyObservations(harness, managerToken, {
-        sourceCode: 'ERA5_LAND',
-        pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: daily,
-      });
+      await ingestMilhoSeason(harness, managerToken, farm.pixelId, 400.0);
 
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       const evalRes = await harness.runEvaluation(managerToken, { policyId: policy.id });
       const claims = (evalRes.claims ?? []) as Array<Record<string, unknown>>;
       expect(claims.length).toBe(1);
-      expect(Number(claims[0].indemnityKz)).toBe(48000);
+      expect(Number(claims[0].indemnityKz)).toBe(50000); // 400 mm = 54.27% < 60% -> 50%
       expect(['APROVADO', 'PAGO']).toContain(String(claims[0].status));
     });
 
@@ -1959,20 +1893,8 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
       const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
       const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
 
-      const daily = buildUniformDailySeries(250.0, 121);
-      await ingestDailyObservations(harness, managerToken, {
-        sourceCode: 'FONTE_COMBINADA_NACIONAL',
-        pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: daily,
-      });
-      await ingestDailyObservations(harness, managerToken, {
-        sourceCode: 'ERA5_LAND',
-        pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: daily,
-      });
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      await ingestMilhoSeason(harness, managerToken, farm.pixelId, 400.0);
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       await harness.runEvaluation(managerToken, { policyId: policy.id });
 
       const res = await harness
@@ -2013,21 +1935,10 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
       const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
       const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
 
-      // Decision 330 mm (above T=310) vs Confirmation 220 mm (below T - delta=235) -> RN-36 conflict
-      await ingestDailyObservations(harness, managerToken, {
-        sourceCode: 'FONTE_COMBINADA_NACIONAL',
-        pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: buildUniformDailySeries(330.0, 121),
-      });
-      await ingestDailyObservations(harness, managerToken, {
-        sourceCode: 'ERA5_LAND',
-        pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: buildUniformDailySeries(220.0, 121),
-      });
+      // Decisão 600 mm (>= T 552.75) vs confirmação 400 mm (<= T - δ = 479.05) -> RN-36 conflict
+      await ingestMilhoSeason(harness, managerToken, farm.pixelId, 600.0, 400.0);
 
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       await harness.runEvaluation(managerToken, { policyId: policy.id });
 
       const opsRes = await harness
@@ -2137,7 +2048,7 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
   describe('Tier 1 — Feature #26: Payments & Notifications', () => {
     it('26.1 GET /admin/payments lists PaymentOrders created from approved claims', async () => {
       await harness.resetDemo(managerToken);
-      await harness.runReplay(managerToken, { season: '2012/13', speed: 'full' });
+      await harness.runReplay(managerToken, { season: '2016/17', speed: 'full' });
       const res = await harness
         .agent()
         .get('/api/v1/admin/payments')
@@ -2159,7 +2070,7 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
     it('26.3 POST /admin/payments/:id/retry retries a FALHADO payment order cleanly', async () => {
       await harness.resetDemo(managerToken);
       await harness.injectFailure(managerToken, { type: 'PAYMENT_FAIL' });
-      await harness.runReplay(managerToken, { season: '2012/13', speed: 'full' });
+      await harness.runReplay(managerToken, { season: '2016/17', speed: 'full' });
 
       const listRes = await harness
         .agent()
@@ -2290,7 +2201,7 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
     });
 
     it('28.2 GET /admin/portfolio/stress returns worst-year loss ratio with & without subsidy for product_id', async () => {
-      const productId = await getProductAId(harness, managerToken);
+      const productId = await getPilotProductId(harness, managerToken);
       const res = await harness
         .agent()
         .get('/api/v1/admin/portfolio/stress')
@@ -2303,7 +2214,7 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
     });
 
     it('28.3 GET /admin/quadrants returns Four Quadrants basis-risk matrix for product_id', async () => {
-      const productId = await getProductAId(harness, managerToken);
+      const productId = await getPilotProductId(harness, managerToken);
       const res = await harness
         .agent()
         .get('/api/v1/admin/quadrants')
@@ -2347,7 +2258,7 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
       const res = await harness
         .agent()
         .get('/api/v1/admin/policies')
-        .query({ status: 'ACTIVA', municipio: 'Ombadja' })
+        .query({ status: 'ACTIVA', municipio: 'Cela' })
         .set('Authorization', `Bearer ${managerToken}`)
         .expect(200);
       expect(Array.isArray(res.body)).toBe(true);
@@ -2365,9 +2276,9 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
 
     it('29.2 POST /demo/replay and GET /demo/replay/status track REPLAY execution', async () => {
       await harness.resetDemo(managerToken);
-      await harness.runReplay(managerToken, { season: '2018/19', speed: 'full' });
+      await harness.runReplay(managerToken, { season: '2016/17', speed: 'full' });
       const status = await harness.getReplayStatus(managerToken);
-      expect(status.replaySeason).toBe('2018/19');
+      expect(status.replaySeason).toBe('2016/17');
     });
 
     it('29.3 POST /demo/failures injects and clears synthetic failures', async () => {

@@ -134,3 +134,34 @@ O aviso aparece **um mês antes do fim da janela**, com o mesmo valor que a liqu
 
 **Rotas.** `GET /policies/:id/rain-outlook` (cliente, gestor, operador), `GET /admin/portfolio/rain-outlook?campaignMode=` (gestor: apólices por escalão projectado e reserva estimada, REPLAY separado de PRODUCTION, `RN-92`) e `GET /admin/sources/rain-outlook` (gestor, operador). Todas as respostas levam `label: "PREVISAO"` e `decidesPayment: false`.
 
+
+## 7. Icolo e Bengo: seguro de cheias (excesso de chuva)
+
+**Dados:** séries diárias do INAMET de **Quiminha** (Catete, −9,055 / 13,756, 36 m) e **Zango** (−9,076 / 13,422, 149 m), 1991–2025, sem dias em falta. Ficheiros originais em `data/datasets/icolo-bengo-inamet/`. A cache `data/cache/icolo_bengo_inamet_1991_2025.json` é gerada por `data/pipeline/build_icolo_bengo.py`, está no manifesto com SHA-256 e só guarda totais por época (licença INAMET).
+
+**Período fixo das cheias, 1 de Março a 30 de Abril.** Mandioca, banana e citrinos são culturas perenes, por isso não seguimos o ciclo da planta. A zona R1 tem duas chuvas, com a «pequena estiagem» em Janeiro e Fevereiro. Média mensal em Quiminha: Out 74 · Nov 93 · Dez 74 · Jan 45 · Fev 63 · **Mar 117 · Abr 172** mm. Março e Abril são os dois meses seguidos mais chuvosos nas duas estações. O pipeline volta a verificar isto a cada execução (`flood_window_from_monthly_means`).
+
+**Produtos** (seed, configuração versionada; nenhum valor no código): `IB-MANDIOCA`, `IB-BANANA` e `IB-CITRINOS`.
+- Direcção `EXCESSO`, curva `ESCALOES`, limites em % da normal (Anexo A.5): I > 140% → 25%, I > 160% → 50%, I > 180% → 100%. Os limites são estritos: I = 140% exactos não paga.
+- Subscrição de 1/12 a 15/2, antes do período coberto (RN-04).
+- Adiantamento desligado.
+- Decisão no fim do período + 10 dias, a 10/5 (RN-50).
+- Lavra a menos de 20 km de uma das estações; senão `REGION_NOT_COVERED` (RN-02).
+
+| Estação | Normal 1/3–30/4 | 140% / 160% / 180% (mm) | Activações (35 épocas) | PE | σ | λ | Taxa comercial | Pior época |
+|---|---|---|---|---|---|---|---|---|
+| Quiminha | 289,7 mm | 405,58 / 463,52 / 521,46 | 3 | 2,86% | 9,95% | 0,30 | **7,79%** (vende) | 2006/07 (171,9%) |
+| Zango | 257,3 mm | 360,22 / 411,68 / 463,14 | 5 | 4,29% | 11,16% | 0,30 | **10,18%** (vende) | 2006/07 (178,9%) |
+
+Exemplos (Quiminha, `C = 100 000 Kz`):
+- 300 mm (103,56%) → 0 Kz;
+- 405,5 mm (139,97%) → 0 Kz;
+- 405,6 mm (140,01%) → 25 000 Kz;
+- 530 mm (182,95%) → 100 000 Kz.
+
+Todos estão nos testes `api/test/icolo-bengo.e2e-spec.ts` e `data/pipeline/tests/test_pipeline.py`.
+
+**Pendente:**
+- Confirmar com o INAMET o período das cheias.
+- ERA5-Land para as duas estações (a comparação de fontes fica `PENDENTE`, como no Cuanza Sul).
+- O custo de produção por hectare de cada cultura (capital, R5).

@@ -1,9 +1,12 @@
 import { E2EHarness, createE2EHarness } from '../helpers/harness';
 import {
+  ADVANCE_PRODUCT,
   COORDS,
-  PRODUCT_A_REFERENCE,
+  CS_MILHO_EVALUATION_ISO,
+  CS_MILHO_REFERENCE,
+  CS_MILHO_WINDOW_START_2026,
   acceptAndPayPolicy,
-  assert2018_19AdvanceAndFinal,
+  assertAdvanceAndFinal,
   assertHasNonEmptySummary,
   assertPlainLanguageClean,
   assertRuleError,
@@ -13,7 +16,11 @@ import {
   createAndPublishProduct,
   createFarm,
   createQuote,
-  getProductAId,
+  getPilotProductId,
+  getPolicyClaims,
+  ingestMilhoSeason,
+  milhoSeasonSeries,
+  runAdvanceScenario,
   ingestDailyObservations,
   loginRole,
   nextSeq,
@@ -45,16 +52,16 @@ describe('Tier 4 — Real-World End-to-End Application Scenarios (15 Scenarios)'
   });
 
   // Scenario 1
-  it('Scenario 01: Dona Ndapandula 2018/19 Severe Drought Lifecycle (Register -> Quote -> Policy -> ADVANCE + FINAL 91.76k -> Receipt Verify)', async () => {
+  it('Scenario 01: Dona Esperança (Cela) 2026/27 drought lifecycle (Register -> Quote 7 143 Kz -> Policy -> 445.1 mm = 60.39% -> FINAL 25 000 Kz -> Receipt Verify)', async () => {
     await harness.resetDemo(managerToken);
     await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
 
-    const client = await registerClient(harness, { name: 'Dona Ndapandula (Cenário 1)', cooperativeName: 'FRESAN' }, managerToken);
-    const farm = await createFarm(harness, client.accessToken, { ...COORDS.OMBADJA, declaredAreaHa: 1.5, declaredCrop: 'massango' });
+    const client = await registerClient(harness, { name: 'Dona Esperança (Cenário 1)', cooperativeName: 'Cooperativa Agrícola da Cela' }, managerToken);
+    const farm = await createFarm(harness, client.accessToken, { ...COORDS.CELA_EEAC, declaredAreaHa: 1.5, declaredCrop: 'milho' });
     const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
-    expect(Number(quote.totalPremiumKz)).toBe(PRODUCT_A_REFERENCE.totalPremiumKz);
-    expect(Number(quote.farmerShareKz)).toBe(PRODUCT_A_REFERENCE.farmerShareKz);
-    expect(Number(quote.sponsorShareKz)).toBe(PRODUCT_A_REFERENCE.sponsorShareKz);
+    expect(Number(quote.totalPremiumKz)).toBe(CS_MILHO_REFERENCE.totalPremiumKz);
+    expect(Number(quote.farmerShareKz)).toBe(CS_MILHO_REFERENCE.farmerShareKz);
+    expect(Number(quote.sponsorShareKz)).toBe(CS_MILHO_REFERENCE.sponsorShareKz);
     assertHasNonEmptySummary(quote, 'scenario1.quote');
 
     const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
@@ -67,12 +74,14 @@ describe('Tier 4 — Real-World End-to-End Application Scenarios (15 Scenarios)'
       .expect(200);
     expect((myPolicies.body as Array<{ id: string }>).some((p) => p.id === policy.id)).toBe(true);
 
-    // Execute 2018/19 replay (includes mid-season ADVANCE + FINAL_SETTLEMENT)
-    await harness.runReplay(managerToken, { season: '2018/19', speed: 'full' });
-    const status = await harness.getReplayStatus(managerToken);
-    const claims = (status.claims ?? []) as Array<Record<string, unknown>>;
-    expect(claims.length).toBeGreaterThan(0);
-    assert2018_19AdvanceAndFinal(claims);
+    // Época 2026/27 medida na estação de Cela EEAC: 445.1 mm (60.39% da normal) -> escalão de 25%
+    await ingestMilhoSeason(harness, managerToken, farm.pixelId, 445.1);
+    await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
+    await harness.runEvaluation(managerToken, { policyId: policy.id });
+    const claims = await getPolicyClaims(harness, managerToken, policy.id);
+    expect(claims).toHaveLength(1);
+    expect(claims[0].settlementPhase).toBe('FINAL_SETTLEMENT');
+    expect(Number(claims[0].indemnityKz)).toBe(CS_MILHO_REFERENCE.payout2016_17);
 
     for (const c of claims) {
       let receipt = c.receiptJson as Record<string, unknown> | undefined;
@@ -95,10 +104,10 @@ describe('Tier 4 — Real-World End-to-End Application Scenarios (15 Scenarios)'
   });
 
   // Scenario 2
-  it('Scenario 02: Normal Season 2010/11 Zero-Activation (707.4 mm -> 0 Kz) & Audit Continuity', async () => {
+  it('Scenario 02: Normal Season 1999/00 Zero-Activation (743.4 mm -> 0 Kz) & Audit Continuity', async () => {
     await harness.resetDemo(managerToken);
-    const replay = await harness.runReplay(managerToken, { season: '2010/11', speed: 'full' });
-    expect(Number(replay.accumulatedMm)).toBeCloseTo(707.4, 1);
+    const replay = await harness.runReplay(managerToken, { season: '1999/00', speed: 'full' });
+    expect(String(replay.accumulatedMm)).toBe(CS_MILHO_REFERENCE.rainfall1999_00);
 
     const status = await harness.getReplayStatus(managerToken);
     const claims = (status.claims ?? []) as Array<Record<string, unknown>>;
@@ -113,14 +122,14 @@ describe('Tier 4 — Real-World End-to-End Application Scenarios (15 Scenarios)'
   });
 
   // Scenario 3
-  it('Scenario 03: Moderate Drought 2012/13 Exact Payout (226.6 mm -> 66 720 Kz) & Public Receipt Verification', async () => {
+  it('Scenario 03: Drought 2016/17 replay at Cela EEAC Exact Payout (445.1 mm -> 25 000 Kz) & Public Receipt Verification', async () => {
     await harness.resetDemo(managerToken);
-    await harness.runReplay(managerToken, { season: '2012/13', speed: 'full' });
+    await harness.runReplay(managerToken, { season: '2016/17', speed: 'full' });
 
     const status = await harness.getReplayStatus(managerToken);
     const claims = (status.claims ?? []) as Array<Record<string, unknown>>;
     const total = claims.reduce((s, c) => s + Number(c.netPayableKz ?? c.indemnityKz ?? 0), 0);
-    expect(total).toBe(PRODUCT_A_REFERENCE.payout2012_13);
+    expect(total).toBe(CS_MILHO_REFERENCE.payout2016_17);
 
     const receiptClaim =
       claims.find((c) => c.settlementPhase === 'FINAL_SETTLEMENT' && Boolean(c.receiptJson)) ??
@@ -134,17 +143,17 @@ describe('Tier 4 — Real-World End-to-End Application Scenarios (15 Scenarios)'
     expect(verify.body).toMatchObject({
       hashValid: true,
       mathValid: true,
-      recomputedIndemnityKz: '66720',
+      recomputedIndemnityKz: String(CS_MILHO_REFERENCE.payout2016_17),
       discrepancyKz: '0',
     });
   });
 
   // Scenario 4
-  it('Scenario 04: El Niño 2023/24 Basis-Risk & Second Opinion (SEGUNDA_OPINIAO, Operator O1/O2 Inspection Without Mutating R)', async () => {
+  it('Scenario 04: Normal 1999/00 replay (SIMULADO) + Basis-Risk & Second Opinion (SEGUNDA_OPINIAO, Operator O1/O2 Inspection Without Mutating R)', async () => {
     await harness.resetDemo(managerToken);
-    const replay2023 = await harness.runReplay(managerToken, { season: '2023/24', speed: 'full' });
-    expect(replay2023.campaignMode).toBe('REPLAY');
-    expect(replay2023.label).toBe('SIMULADO');
+    const replayNormal = await harness.runReplay(managerToken, { season: '1999/00', speed: 'full' });
+    expect(replayNormal.campaignMode).toBe('REPLAY');
+    expect(replayNormal.label).toBe('SIMULADO');
 
     const { evalRes } = await setupSecondOpinionStressScenario(harness, managerToken);
     const claims = (evalRes.claims ?? []) as Array<Record<string, unknown>>;
@@ -203,8 +212,8 @@ describe('Tier 4 — Real-World End-to-End Application Scenarios (15 Scenarios)'
 
     const members: Array<{ token: string; phone: string; farmId: string }> = [];
     for (let i = 0; i < 3; i += 1) {
-      const c = await registerClient(harness, { cooperativeName: 'COOP_OMBADJA_UNIDA' }, managerToken);
-      const f = await createFarm(harness, c.accessToken, COORDS.OMBADJA);
+      const c = await registerClient(harness, { cooperativeName: 'COOP_CELA_UNIDA' }, managerToken);
+      const f = await createFarm(harness, c.accessToken, COORDS.CELA_EEAC);
       members.push({ token: c.accessToken, phone: c.phone, farmId: f.id });
     }
 
@@ -213,7 +222,7 @@ describe('Tier 4 — Real-World End-to-End Application Scenarios (15 Scenarios)'
       .post('/api/v1/policies/cooperative-enroll')
       .set('Authorization', `Bearer ${managerToken}`)
       .send({
-        cooperativeName: 'COOP_OMBADJA_UNIDA',
+        cooperativeName: 'COOP_CELA_UNIDA',
         members: members.map((m) => ({ farmId: m.farmId, capitalKz: 50000 })),
       });
 
@@ -255,19 +264,17 @@ describe('Tier 4 — Real-World End-to-End Application Scenarios (15 Scenarios)'
     const policies: Array<{ id: string; pixelId: string }> = [];
     for (let i = 0; i < needed; i += 1) {
       const c = await registerClient(harness, {}, managerToken);
-      const f = await createFarm(harness, c.accessToken, COORDS.OMBADJA);
+      const f = await createFarm(harness, c.accessToken, COORDS.CELA_EEAC);
       const q = await createQuote(harness, c.accessToken, { farmId: f.id, capitalKz: 100000 });
       const p = await acceptAndPayPolicy(harness, c.accessToken, q.id);
       policies.push({ id: p.id, pixelId: f.pixelId });
     }
 
-    const severe = buildUniformDailySeries(140.0, 121);
     for (const pixelId of Array.from(new Set(policies.map((p) => p.pixelId)))) {
-      await ingestDailyObservations(harness, managerToken, { sourceCode: 'FONTE_COMBINADA_NACIONAL', pixelId, startDate: '2026-12-01', dailyValuesMm: severe });
-      await ingestDailyObservations(harness, managerToken, { sourceCode: 'ERA5_LAND', pixelId, startDate: '2026-12-01', dailyValuesMm: severe });
+      await ingestMilhoSeason(harness, managerToken, pixelId, 250.0); // 33.92% < 45% -> 100%
     }
 
-    await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+    await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
     await harness.runEvaluation(managerToken, { campaignMode: 'PRODUCTION' });
 
     const opsRes = await harness
@@ -278,7 +285,7 @@ describe('Tier 4 — Real-World End-to-End Application Scenarios (15 Scenarios)'
       .expect(200);
     expect((opsRes.body as unknown[]).length).toBeGreaterThan(0);
 
-    const productId = await getProductAId(harness, managerToken);
+    const productId = await getPilotProductId(harness, managerToken);
     const stressRes = await harness
       .agent()
       .get('/api/v1/admin/portfolio/stress')
@@ -323,7 +330,7 @@ describe('Tier 4 — Real-World End-to-End Application Scenarios (15 Scenarios)'
     await ingestDailyObservations(harness, managerToken, { sourceCode: 'FONTE_COMBINADA_NACIONAL', pixelId: farm.pixelId, startDate: '2026-12-01', dailyValuesMm: excess });
     await ingestDailyObservations(harness, managerToken, { sourceCode: 'ERA5_LAND', pixelId: farm.pixelId, startDate: '2026-12-01', dailyValuesMm: excess });
 
-    await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+    await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
     const evalRes = await harness.runEvaluation(managerToken, { policyId: policy.id });
     const claims = (evalRes.claims ?? []) as Array<Record<string, unknown>>;
     expect(Number(claims[0].indemnityKz)).toBe(50000);
@@ -364,7 +371,7 @@ describe('Tier 4 — Real-World End-to-End Application Scenarios (15 Scenarios)'
     await ingestDailyObservations(harness, managerToken, { sourceCode: 'FONTE_COMBINADA_NACIONAL', pixelId: farm.pixelId, startDate: '2026-12-01', dailyValuesMm: severe });
     await ingestDailyObservations(harness, managerToken, { sourceCode: 'ERA5_LAND', pixelId: farm.pixelId, startDate: '2026-12-01', dailyValuesMm: severe });
 
-    await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+    await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
     const evalRes = await harness.runEvaluation(managerToken, { policyId: policy.id });
     const claims = (evalRes.claims ?? []) as Array<Record<string, unknown>>;
     const exceptions = (evalRes.exceptions ?? []) as Array<Record<string, unknown>>;
@@ -383,7 +390,7 @@ describe('Tier 4 — Real-World End-to-End Application Scenarios (15 Scenarios)'
     await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
 
     const client = await registerClient(harness, {}, managerToken);
-    const farm = await createFarm(harness, client.accessToken, COORDS.OMBADJA);
+    const farm = await createFarm(harness, client.accessToken, COORDS.CELA_EEAC);
     const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
     const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
 
@@ -394,26 +401,15 @@ describe('Tier 4 — Real-World End-to-End Application Scenarios (15 Scenarios)'
         sourceCode: 'CHIRPS_V3_FINAL',
         datasetVersion: invalidVersion,
         pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: [-10, 350, ...buildUniformDailySeries(330.0, 119)],
+        startDate: CS_MILHO_WINDOW_START_2026,
+        dailyValuesMm: [-10, 350, ...buildUniformDailySeries(600.0, CS_MILHO_REFERENCE.windowDays - 2)],
       });
       expect(invRes.invalidCount).toBe(2);
 
-      // 2. Conflicting confirmation ERA5_LAND = 220.0 mm (< 310 - 75 = 235) -> RN-36 conflict
-      await ingestDailyObservations(harness, managerToken, {
-        sourceCode: 'FONTE_COMBINADA_NACIONAL',
-        pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: buildUniformDailySeries(330.0, 121),
-      });
-      await ingestDailyObservations(harness, managerToken, {
-        sourceCode: 'ERA5_LAND',
-        pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: buildUniformDailySeries(220.0, 121),
-      });
+      // 2. Decisão 600 mm (>= T 552.75) vs confirmação ERA5_LAND 400 mm (<= T - δ = 479.05) -> RN-36 conflict
+      await ingestMilhoSeason(harness, managerToken, farm.pixelId, 600.0, 400.0);
 
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       const evalRes = await harness.runEvaluation(managerToken, { policyId: policy.id });
       const exc = ((evalRes.exceptions ?? []) as Array<{ id: string; reason: string }>).find(
         (e) => e.reason === 'CONFLITO_FONTES',
@@ -436,8 +432,8 @@ describe('Tier 4 — Real-World End-to-End Application Scenarios (15 Scenarios)'
         sourceCode: 'CHIRPS_V3_FINAL',
         datasetVersion: invalidVersion,
         pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: new Array<number>(121).fill(0.0),
+        startDate: CS_MILHO_WINDOW_START_2026,
+        dailyValuesMm: new Array<number>(CS_MILHO_REFERENCE.windowDays).fill(0.0),
         isSimulated: true,
       });
       await harness.resetDemo(managerToken);
@@ -448,7 +444,7 @@ describe('Tier 4 — Real-World End-to-End Application Scenarios (15 Scenarios)'
   it('Scenario 10: Payment Failure Injection, 3-Retry Recovery & 4th-Retry Block (RN-70, RN-71)', async () => {
     await harness.resetDemo(managerToken);
     await harness.injectFailure(managerToken, { type: 'PAYMENT_FAIL' });
-    await harness.runReplay(managerToken, { season: '2012/13', speed: 'full' });
+    await harness.runReplay(managerToken, { season: '2016/17', speed: 'full' });
 
     const payRes = await harness
       .agent()
@@ -476,7 +472,7 @@ describe('Tier 4 — Real-World End-to-End Application Scenarios (15 Scenarios)'
     await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
 
     const client = await registerClient(harness, {}, managerToken);
-    const farm = await createFarm(harness, client.accessToken, COORDS.OMBADJA);
+    const farm = await createFarm(harness, client.accessToken, COORDS.CELA_EEAC);
     const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
     await acceptAndPayPolicy(harness, client.accessToken, quote.id);
 
@@ -493,7 +489,7 @@ describe('Tier 4 — Real-World End-to-End Application Scenarios (15 Scenarios)'
 
     // Also exercise Aderir ('2' -> '2*1') on a registered farmer with a farm and no policy yet
     const cUssd = await registerClient(harness, {}, managerToken);
-    await createFarm(harness, cUssd.accessToken, COORDS.OMBADJA);
+    await createFarm(harness, cUssd.accessToken, COORDS.CELA_EEAC);
     const enrollSession = `ussd-s11-enroll-${nextSeq()}`;
     for (const text of ['2', '2*1']) {
       const res = await harness
@@ -511,25 +507,28 @@ describe('Tier 4 — Real-World End-to-End Application Scenarios (15 Scenarios)'
     await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
 
     const prod = await createAndPublishProduct(harness, managerToken, {
-      regionName: 'Cunene — Ombadja',
-      climateZoneCode: 'R5',
-      crop: 'massango',
+      regionName: 'Cuanza Sul',
+      climateZoneCode: 'R3',
+      crop: CS_MILHO_REFERENCE.crop,
       direction: 'SECA',
       curveMode: 'LINEAR',
-      triggerT: '310.0',
-      exitE: '185.0',
+      triggerT: ADVANCE_PRODUCT.triggerT,
+      exitE: ADVANCE_PRODUCT.exitE,
+      windowId: ADVANCE_PRODUCT.windowId,
+      startMonthDay: '11-01',
+      endMonthDay: '03-31',
       breakpoints: [
-        { rainfallMm: '310.0', payoutPct: '0', severity: 'SEM_EVENTO' },
-        { rainfallMm: '185.0', payoutPct: '100', severity: 'MAXIMA' },
+        { rainfallMm: ADVANCE_PRODUCT.triggerT, payoutPct: '0', severity: 'SEM_EVENTO' },
+        { rainfallMm: ADVANCE_PRODUCT.exitE, payoutPct: '100', severity: 'MAXIMA' },
       ],
     });
 
     const client = await registerClient(harness, {}, managerToken);
-    const farm = await createFarm(harness, client.accessToken, COORDS.OMBADJA);
+    const farm = await createFarm(harness, client.accessToken, COORDS.CELA_EEAC);
     const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, productVersionId: prod.versionId, capitalKz: 100000 });
     const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
 
-    // Publish v2 with stricter trigger T=250.0
+    // Publish v2 with stricter trigger T=500.0
     const v2Res = await harness
       .agent()
       .post(`/api/v1/admin/products/${prod.productId}/versions`)
@@ -541,9 +540,9 @@ describe('Tier 4 — Real-World End-to-End Application Scenarios (15 Scenarios)'
           productCode: prod.code,
           version: 2,
           inametParams: {
-            regionName: 'Cunene — Ombadja',
-            climateZoneCode: 'R5',
-            crop: 'massango',
+            regionName: 'Cuanza Sul',
+            climateZoneCode: 'R3',
+            crop: CS_MILHO_REFERENCE.crop,
             agriculturalCalendar: 'Out–Mai',
             cycleDurationDays: 120,
             phenologicalPhases: ['Floração'],
@@ -562,18 +561,18 @@ describe('Tier 4 — Real-World End-to-End Application Scenarios (15 Scenarios)'
           defaultSubsidyPct: '60',
           windows: [
             {
-              windowId: 'JANELA_UNICA',
-              label: 'Dez-Mar',
-              startMonthDay: '12-01',
+              windowId: ADVANCE_PRODUCT.windowId,
+              label: 'Milho (1 Nov – 31 Mar)',
+              startMonthDay: '11-01',
               endMonthDay: '03-31',
               weightPct: '100',
               direction: 'SECA',
-              triggerT: '250.0',
-              exitE: '150.0',
+              triggerT: '500.0',
+              exitE: '300.0',
               curveMode: 'LINEAR',
               breakpoints: [
-                { rainfallMm: '250.0', payoutPct: '0', severity: 'SEM_EVENTO' },
-                { rainfallMm: '150.0', payoutPct: '100', severity: 'MAXIMA' },
+                { rainfallMm: '500.0', payoutPct: '0', severity: 'SEM_EVENTO' },
+                { rainfallMm: '300.0', payoutPct: '100', severity: 'MAXIMA' },
               ],
             },
           ],
@@ -588,15 +587,13 @@ describe('Tier 4 — Real-World End-to-End Application Scenarios (15 Scenarios)'
       .send({})
       .expect((r) => expect([200, 201]).toContain(r.status));
 
-    // Existing v1 policy must still evaluate against v1 (T=310, E=185 -> 261.4 mm = 38 880 Kz)
-    const daily = buildUniformDailySeries(261.4, 121);
-    await ingestDailyObservations(harness, managerToken, { sourceCode: 'FONTE_COMBINADA_NACIONAL', pixelId: farm.pixelId, startDate: '2026-12-01', dailyValuesMm: daily });
-    await ingestDailyObservations(harness, managerToken, { sourceCode: 'ERA5_LAND', pixelId: farm.pixelId, startDate: '2026-12-01', dailyValuesMm: daily });
+    // Existing v1 policy must still evaluate against v1 (T=550, E=330 -> 440 mm = 50% = 50 000 Kz; v2 would give 30 000 Kz)
+    await ingestMilhoSeason(harness, managerToken, farm.pixelId, 440.0);
 
-    await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+    await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
     const evalRes = await harness.runEvaluation(managerToken, { policyId: policy.id });
     const claims = (evalRes.claims ?? []) as Array<Record<string, unknown>>;
-    expect(Number(claims[0].indemnityKz)).toBe(38880);
+    expect(Number(claims[0].indemnityKz)).toBe(50000);
   });
 
   // Scenario 13
@@ -605,7 +602,7 @@ describe('Tier 4 — Real-World End-to-End Application Scenarios (15 Scenarios)'
     await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
 
     const client = await registerClient(harness, {}, managerToken);
-    const farm = await createFarm(harness, client.accessToken, COORDS.OMBADJA);
+    const farm = await createFarm(harness, client.accessToken, COORDS.CELA_EEAC);
     const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
     const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
 
@@ -633,12 +630,12 @@ describe('Tier 4 — Real-World End-to-End Application Scenarios (15 Scenarios)'
   });
 
   // Scenario 14
-  it('Scenario 14: REPLAY vs PRODUCTION Strict Isolation Across Full 2018/19 Replay & /demo/reset', async () => {
+  it('Scenario 14: REPLAY vs PRODUCTION Strict Isolation Across Full 2016/17 Replay & /demo/reset', async () => {
     await harness.resetDemo(managerToken);
     await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
 
     const client = await registerClient(harness, {}, managerToken);
-    const farm = await createFarm(harness, client.accessToken, COORDS.OMBADJA);
+    const farm = await createFarm(harness, client.accessToken, COORDS.CELA_EEAC);
     const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
     await acceptAndPayPolicy(harness, client.accessToken, quote.id);
 
@@ -651,7 +648,7 @@ describe('Tier 4 — Real-World End-to-End Application Scenarios (15 Scenarios)'
         .expect(200)
     ).body as { activePoliciesCount: number; claimsCount: number };
 
-    await harness.runReplay(managerToken, { season: '2018/19', speed: 'full' });
+    await harness.runReplay(managerToken, { season: '2016/17', speed: 'full' });
 
     const prodDashDuring = (
       await harness
@@ -686,10 +683,10 @@ describe('Tier 4 — Real-World End-to-End Application Scenarios (15 Scenarios)'
       .agent()
       .post('/api/v1/farms')
       .set('Authorization', `Bearer ${client.accessToken}`)
-      .send({ name: 'Bad Area', ...COORDS.OMBADJA, declaredAreaHa: 0.1, declaredCrop: 'massango' });
+      .send({ name: 'Bad Area', ...COORDS.CELA_EEAC, declaredAreaHa: 0.1, declaredCrop: 'milho' });
     assertRuleError(badArea, [400, 422], 'RN-06');
 
-    const farm = await createFarm(harness, client.accessToken, { ...COORDS.OMBADJA, declaredAreaHa: 4.5 });
+    const farm = await createFarm(harness, client.accessToken, { ...COORDS.CELA_EEAC, declaredAreaHa: 4.5 });
     const landUse = await harness
       .agent()
       .get('/api/v1/admin/land-use')

@@ -1,10 +1,13 @@
 import { E2EHarness, createE2EHarness } from './helpers/harness';
 import {
+  ADVANCE_PRODUCT,
   COORDS,
-  PRODUCT_A_REFERENCE,
+  CS_MILHO_EVALUATION_ISO,
+  CS_MILHO_REFERENCE,
+  CS_MILHO_WINDOW_START_2026,
   acceptAndPayPolicy,
   acceptQuote,
-  assert2018_19AdvanceAndFinal,
+  assertAdvanceAndFinal,
   assertHasNonEmptySummary,
   assertPlainLanguageClean,
   assertRuleError,
@@ -13,12 +16,14 @@ import {
   createAndPublishProduct,
   createFarm,
   createQuote,
-  getProductAId,
+  getPilotProductId,
+  getPolicyClaims,
   ingestDailyObservations,
   loginRole,
   nextSeq,
   payPolicyPremium,
   registerClient,
+  runAdvanceScenario,
   setupSecondOpinionStressScenario,
 } from './helpers/auth-and-assertions';
 
@@ -53,11 +58,11 @@ describe('NOSSA Seguros Protecção Rural — 10 Mandatory Demos, T10–T24 & D0
     let demoQuoteId: string;
     let demoPolicyId: string;
 
-    it('Demo 1 (C1, C2): Register fictional client + OTP + Farm in Ombadja + GGPEN land-use (RN-02, RN-06)', async () => {
+    it('Demo 1 (C1, C2): Register fictional client + OTP + Farm in Cela (Cuanza Sul) + GGPEN land-use (RN-02, RN-06)', async () => {
       await harness.resetDemo(managerToken);
       const client = await registerClient(
         harness,
-        { name: 'Dona Ndapandula Demo', cooperativeName: 'FRESAN' },
+        { name: 'Dona Esperança Demo', cooperativeName: 'Cooperativa da Cela' },
         managerToken,
       );
       demoClientToken = client.accessToken;
@@ -72,19 +77,41 @@ describe('NOSSA Seguros Protecção Rural — 10 Mandatory Demos, T10–T24 & D0
           name: 'Lavra Fora Cobertura',
           ...COORDS.LUANDA,
           declaredAreaHa: 1.5,
-          declaredCrop: 'massango',
+          declaredCrop: CS_MILHO_REFERENCE.crop,
         });
       assertRuleError(outsideRes, [400, 422], 'RN-02');
 
-      // Inside Ombadja -> 201
+      // Cuanza Sul sem estação INAMET a menos de 20 km (Sumbe): o piloto CS-MILHO nunca a cobre (RN-02).
+      // A lavra pode ser aceite se houver um produto do Estúdio em mm para a província (pixel provincial).
+      const noStationRes = await harness
+        .agent()
+        .post('/api/v1/farms')
+        .set('Authorization', `Bearer ${demoClientToken}`)
+        .send({ name: 'Lavra Sumbe', ...COORDS.SUMBE, declaredAreaHa: 1.5, declaredCrop: CS_MILHO_REFERENCE.crop });
+      if (noStationRes.status === 201) {
+        // Pixel provincial (AO-CSU-01), nunca uma estação INAMET (AO-CSU-<ESTAÇÃO>)
+        expect((noStationRes.body as { pixelId: string }).pixelId).toMatch(/^AO-CSU-\d+$/);
+        const pilotId = await getPilotProductId(harness, managerToken);
+        const pilotQuote = await harness
+          .agent()
+          .post('/api/v1/quotes')
+          .set('Authorization', `Bearer ${demoClientToken}`)
+          .send({ farmId: (noStationRes.body as { id: string }).id, productId: pilotId, capitalKz: 100000 });
+        assertRuleError(pilotQuote, [400, 422], 'RN-02');
+      } else {
+        assertRuleError(noStationRes, [400, 422], 'RN-02');
+      }
+
+      // Cela, a menos de 20 km da estação INAMET Cela EEAC -> 201
       const farm = await createFarm(harness, demoClientToken, {
-        name: 'Lavra Ombadja Piloto',
-        ...COORDS.OMBADJA,
+        name: 'Lavra Cela Piloto',
+        ...COORDS.CELA_EEAC,
         declaredAreaHa: 1.5,
-        declaredCrop: 'massango',
+        declaredCrop: CS_MILHO_REFERENCE.crop,
       });
       demoFarmId = farm.id;
-      expect(farm.climateZone).toBe('R5');
+      expect(farm.climateZone).toBe('R3');
+      expect(farm.pixelId).toBe(CS_MILHO_REFERENCE.pixelId);
 
       const landUseRes = await harness
         .agent()
@@ -96,7 +123,7 @@ describe('NOSSA Seguros Protecção Rural — 10 Mandatory Demos, T10–T24 & D0
       expect(landUseRes.body).toHaveProperty('ggpenNdviTier');
     });
 
-    it('Demo 2 (C3): Quote simulation with severity table, 8 em 44, two-layer RN-89 clean summary', async () => {
+    it('Demo 2 (C3): Quote simulation with severity table, 4 em 34, two-layer RN-89 clean summary', async () => {
       await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
 
       const activeProds = await harness
@@ -109,21 +136,22 @@ describe('NOSSA Seguros Protecção Rural — 10 Mandatory Demos, T10–T24 & D0
 
       const quote = await createQuote(harness, demoClientToken, {
         farmId: demoFarmId,
-        capitalKz: PRODUCT_A_REFERENCE.capitalKz,
+        capitalKz: CS_MILHO_REFERENCE.capitalKz,
       });
       demoQuoteId = quote.id;
 
-      expect(Number(quote.totalPremiumKz)).toBe(PRODUCT_A_REFERENCE.totalPremiumKz);
-      expect(Number(quote.farmerShareKz)).toBe(PRODUCT_A_REFERENCE.farmerShareKz);
-      expect(Number(quote.sponsorShareKz)).toBe(PRODUCT_A_REFERENCE.sponsorShareKz);
-      expect(Number(quote.triggerT)).toBe(PRODUCT_A_REFERENCE.triggerT);
-      expect(Number(quote.exitE)).toBe(PRODUCT_A_REFERENCE.exitE);
-      expect(quote.historicalTriggerCount).toBe(PRODUCT_A_REFERENCE.historicalTriggers);
-      expect(quote.historicalTotalYears).toBe(PRODUCT_A_REFERENCE.historicalYears);
+      expect(Number(quote.totalPremiumKz)).toBe(CS_MILHO_REFERENCE.totalPremiumKz);
+      expect(Number(quote.farmerShareKz)).toBe(CS_MILHO_REFERENCE.farmerShareKz);
+      expect(Number(quote.sponsorShareKz)).toBe(CS_MILHO_REFERENCE.sponsorShareKz);
+      // Anexo A.5: limites em mm da estação de referência com 2 casas (75% e 45% de 737,0 mm).
+      expect(String(quote.triggerT)).toBe(CS_MILHO_REFERENCE.limit75Mm);
+      expect(String(quote.exitE)).toBe(CS_MILHO_REFERENCE.limit45Mm);
+      expect(quote.historicalTriggerCount).toBe(CS_MILHO_REFERENCE.historicalTriggers);
+      expect(quote.historicalTotalYears).toBe(CS_MILHO_REFERENCE.historicalYears);
 
       const sevTable = quote.severityTable ?? quote.severityTableJson ?? [];
       const sevNames = sevTable.map((r) => String(r.severity).toUpperCase());
-      expect(sevNames).toEqual(expect.arrayContaining(['LEVE', 'MODERADA', 'SEVERA', 'MAXIMA']));
+      expect(sevNames).toEqual(['LEVE', 'MODERADA', 'SEVERA']);
       assertHasNonEmptySummary(quote, 'Demo2.quote');
     });
 
@@ -185,7 +213,7 @@ describe('NOSSA Seguros Protecção Rural — 10 Mandatory Demos, T10–T24 & D0
       const ingestRes = await ingestDailyObservations(harness, managerToken, {
         sourceCode: 'CHIRPS_V3_FINAL',
         pixelId: `DEMO5_${nextSeq()}`,
-        startDate: '2026-12-01',
+        startDate: CS_MILHO_WINDOW_START_2026,
         dailyValuesMm: [4.5, 0.0, 12.2],
       });
       expect(ingestRes.ingestedCount).toBe(3);
@@ -208,22 +236,30 @@ describe('NOSSA Seguros Protecção Rural — 10 Mandatory Demos, T10–T24 & D0
       expect(rows[0].rawFileSha256).toBeDefined();
     });
 
-    it('Demo 6 (G9, G5, G3): No-activation (2010/11 = 0 Kz), Activation (2018/19 = 34k + 59.6k = 93 600 Kz) & Product B', async () => {
-      // 2010/11 -> 0 Kz
+    it('Demo 6 (G9, G5, G3): No-activation (1999/00 = 0 Kz), Activation (2016/17 = 25 000 Kz), RN-95 advance & Product B', async () => {
+      // 1999/00 em Cela EEAC: 743,4 mm (100,87% da normal) -> 0 Kz
       await harness.resetDemo(managerToken);
-      const r2010 = await harness.runReplay(managerToken, { season: '2010/11', speed: 'full' });
-      expect(Number(r2010.accumulatedMm)).toBeCloseTo(707.4, 1);
-      const s2010 = await harness.getReplayStatus(managerToken);
-      const c2010 = (s2010.claims ?? []) as Array<Record<string, unknown>>;
-      expect(c2010.reduce((sum, c) => sum + Number(c.indemnityKz ?? 0), 0)).toBe(0);
+      const rNormal = await harness.runReplay(managerToken, { season: '1999/00', speed: 'full' });
+      expect(String(rNormal.accumulatedMm)).toBe(CS_MILHO_REFERENCE.rainfall1999_00);
+      const sNormal = await harness.getReplayStatus(managerToken);
+      const cNormal = (sNormal.claims ?? []) as Array<Record<string, unknown>>;
+      expect(cNormal.reduce((sum, c) => sum + Number(c.indemnityKz ?? 0), 0)).toBe(0);
 
-      // 2018/19 -> ADVANCE + FINAL = 93 600 Kz
+      // 2016/17 em Cela EEAC: 445,1 mm (60,39% < 75%) -> escalão de 25% = 25 000 Kz, decidido só no fim
       await harness.resetDemo(managerToken);
-      const r2018 = await harness.runReplay(managerToken, { season: '2018/19', speed: 'full' });
-      expect(Number(r2018.accumulatedMm)).toBeCloseTo(193.0, 1);
-      const s2018 = await harness.getReplayStatus(managerToken);
-      const c2018 = (s2018.claims ?? []) as Array<Record<string, unknown>>;
-      assert2018_19AdvanceAndFinal(c2018);
+      const rDrought = await harness.runReplay(managerToken, { season: '2016/17', speed: 'full' });
+      expect(String(rDrought.accumulatedMm)).toBe(CS_MILHO_REFERENCE.rainfall2016_17);
+      const sDrought = await harness.getReplayStatus(managerToken);
+      const cDrought = (sDrought.claims ?? []) as Array<Record<string, unknown>>;
+      expect(cDrought.filter((c) => c.settlementPhase === 'ADVANCE')).toHaveLength(0);
+      const finDrought = cDrought.find((c) => c.settlementPhase === 'FINAL_SETTLEMENT');
+      expect(Number(finDrought?.indemnityKz)).toBe(CS_MILHO_REFERENCE.payout2016_17);
+      expect(String(finDrought?.payoutPct)).toBe('25');
+
+      // RN-95: adiantamento garantido num produto do Estúdio com adiantamento ligado
+      await harness.resetDemo(managerToken);
+      const adv = await runAdvanceScenario(harness, managerToken);
+      assertAdvanceAndFinal(await getPolicyClaims(harness, managerToken, adv.policy.id), ADVANCE_PRODUCT.seasonTotalKz);
 
       // Product B in G3 (EXCESSO + ESCALOES in Huíla) without code change (RN-08, RN-87)
       await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
@@ -249,18 +285,18 @@ describe('NOSSA Seguros Protecção Rural — 10 Mandatory Demos, T10–T24 & D0
       });
       expect(quoteB.productVersionId).toBe(prodB.versionId);
 
-      const productAId = await getProductAId(harness, managerToken);
+      const pilotId = await getPilotProductId(harness, managerToken);
       await harness
         .agent()
         .get('/api/v1/admin/quadrants')
-        .query({ product_id: productAId })
+        .query({ product_id: pilotId })
         .set('Authorization', `Bearer ${managerToken}`)
         .expect(200);
     });
 
     it('Demo 7 (G5, RN-96): Automatic indemnity evaluation & public VerificationReceipt check + tamper detection', async () => {
       await harness.resetDemo(managerToken);
-      await harness.runReplay(managerToken, { season: '2012/13', speed: 'full' });
+      await harness.runReplay(managerToken, { season: '2016/17', speed: 'full' });
       const status = await harness.getReplayStatus(managerToken);
       const claims = (status.claims ?? []) as Array<Record<string, unknown>>;
       expect(claims.length).toBeGreaterThan(0);
@@ -274,7 +310,7 @@ describe('NOSSA Seguros Protecção Rural — 10 Mandatory Demos, T10–T24 & D0
         .set('Authorization', `Bearer ${managerToken}`)
         .expect(200);
       const detail = detailRes.body as { receiptJson: Record<string, unknown>; indemnityKz: string | number };
-      expect(Number(detail.indemnityKz)).toBe(PRODUCT_A_REFERENCE.payout2012_13);
+      expect(Number(detail.indemnityKz)).toBe(CS_MILHO_REFERENCE.payout2016_17);
 
       // Valid receipt
       const validVerify = await harness
@@ -285,7 +321,7 @@ describe('NOSSA Seguros Protecção Rural — 10 Mandatory Demos, T10–T24 & D0
       expect(validVerify.body).toMatchObject({
         hashValid: true,
         mathValid: true,
-        recomputedIndemnityKz: '66720',
+        recomputedIndemnityKz: String(CS_MILHO_REFERENCE.payout2016_17),
         discrepancyKz: '0',
       });
 
@@ -335,11 +371,11 @@ describe('NOSSA Seguros Protecção Rural — 10 Mandatory Demos, T10–T24 & D0
       expect(dashRes.body).toHaveProperty('activePoliciesCount');
       expect(dashRes.body).toHaveProperty('exposedCapitalKz');
 
-      const productAId = await getProductAId(harness, managerToken);
+      const pilotId = await getPilotProductId(harness, managerToken);
       const stressRes = await harness
         .agent()
         .get('/api/v1/admin/portfolio/stress')
-        .query({ product_id: productAId, scenario: 'worst_year' })
+        .query({ product_id: pilotId, scenario: 'worst_year' })
         .set('Authorization', `Bearer ${managerToken}`)
         .expect(200);
       expect(stressRes.body).toHaveProperty('worstSeason');
@@ -353,21 +389,21 @@ describe('NOSSA Seguros Protecção Rural — 10 Mandatory Demos, T10–T24 & D0
 
       // 0. Synthetic failure injection via POST /api/v1/demo/failures
       const cFail = await registerClient(harness, {}, managerToken);
-      const fFail = await createFarm(harness, cFail.accessToken, COORDS.OMBADJA);
+      const fFail = await createFarm(harness, cFail.accessToken, COORDS.CELA_EEAC);
       const qFail = await createQuote(harness, cFail.accessToken, { farmId: fFail.id, capitalKz: 100000 });
       const pFail = await acceptAndPayPolicy(harness, cFail.accessToken, qFail.id);
       await harness.injectFailure(managerToken, {
         type: 'FONTE_INDISPONIVEL',
         sourceCode: 'FONTE_COMBINADA_NACIONAL',
       });
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       const failEval = await harness.runEvaluation(managerToken, { policyId: pFail.id });
       expect(((failEval.exceptions ?? []) as unknown[]).length).toBeGreaterThan(0);
       await harness.injectFailure(managerToken, { type: 'CLEAR' });
 
       await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
       const client = await registerClient(harness, {}, managerToken);
-      const farm = await createFarm(harness, client.accessToken, COORDS.OMBADJA);
+      const farm = await createFarm(harness, client.accessToken, COORDS.CELA_EEAC);
       const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
       const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
 
@@ -375,30 +411,30 @@ describe('NOSSA Seguros Protecção Rural — 10 Mandatory Demos, T10–T24 & D0
       await ingestDailyObservations(harness, managerToken, {
         sourceCode: 'FONTE_COMBINADA_NACIONAL',
         pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: buildUniformDailySeries(330.0, 121),
+        startDate: CS_MILHO_WINDOW_START_2026,
+        dailyValuesMm: buildUniformDailySeries(600.0, CS_MILHO_REFERENCE.windowDays),
       });
       await ingestDailyObservations(harness, managerToken, {
         sourceCode: 'ERA5_LAND',
         pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: buildUniformDailySeries(220.0, 121),
+        startDate: CS_MILHO_WINDOW_START_2026,
+        dailyValuesMm: buildUniformDailySeries(400.0, CS_MILHO_REFERENCE.windowDays),
       });
 
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       await harness.runEvaluation(managerToken, { policyId: policy.id });
 
       // 2. Duplicate evaluation on another valid policy -> RN-51 "duplicado rejeitado"
       const c2 = await registerClient(harness, {}, managerToken);
-      const f2 = await createFarm(harness, c2.accessToken, COORDS.OMBADJA);
+      const f2 = await createFarm(harness, c2.accessToken, COORDS.CELA_EEAC);
       await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
       const q2 = await createQuote(harness, c2.accessToken, { farmId: f2.id, capitalKz: 100000 });
       const p2 = await acceptAndPayPolicy(harness, c2.accessToken, q2.id);
 
-      const rain261 = buildUniformDailySeries(261.4, 121);
-      await ingestDailyObservations(harness, managerToken, { sourceCode: 'FONTE_COMBINADA_NACIONAL', pixelId: f2.pixelId, startDate: '2026-12-01', dailyValuesMm: rain261 });
-      await ingestDailyObservations(harness, managerToken, { sourceCode: 'ERA5_LAND', pixelId: f2.pixelId, startDate: '2026-12-01', dailyValuesMm: rain261 });
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      const rainPayout = buildUniformDailySeries(500.0, CS_MILHO_REFERENCE.windowDays); // 67,84% -> 25%
+      await ingestDailyObservations(harness, managerToken, { sourceCode: 'FONTE_COMBINADA_NACIONAL', pixelId: f2.pixelId, startDate: CS_MILHO_WINDOW_START_2026, dailyValuesMm: rainPayout });
+      await ingestDailyObservations(harness, managerToken, { sourceCode: 'ERA5_LAND', pixelId: f2.pixelId, startDate: CS_MILHO_WINDOW_START_2026, dailyValuesMm: rainPayout });
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       await harness.runEvaluation(managerToken, { policyId: p2.id });
       const dupEval = await harness.runEvaluation(managerToken, { policyId: p2.id });
       expect(Number(dupEval.duplicatesRejected ?? 0)).toBeGreaterThanOrEqual(1);
@@ -462,24 +498,25 @@ describe('NOSSA Seguros Protecção Rural — 10 Mandatory Demos, T10–T24 & D0
         .agent()
         .post('/api/v1/farms')
         .set('Authorization', `Bearer ${client.accessToken}`)
-        .send({ name: 'Small', ...COORDS.OMBADJA, declaredAreaHa: 0.1, declaredCrop: 'massango' });
+        .send({ name: 'Small', ...COORDS.CELA_EEAC, declaredAreaHa: 0.1, declaredCrop: CS_MILHO_REFERENCE.crop });
       assertRuleError(badArea, [400, 422], 'RN-06');
 
       const outside = await harness
         .agent()
         .post('/api/v1/farms')
         .set('Authorization', `Bearer ${client.accessToken}`)
-        .send({ name: 'Luanda', ...COORDS.LUANDA, declaredAreaHa: 1.5, declaredCrop: 'massango' });
+        .send({ name: 'Luanda', ...COORDS.LUANDA, declaredAreaHa: 1.5, declaredCrop: CS_MILHO_REFERENCE.crop });
       assertRuleError(outside, [400, 422], 'RN-02');
 
-      const validFarm = await createFarm(harness, client.accessToken, COORDS.CUANHAMA);
-      expect(validFarm.climateZone).toBe('R6');
+      const validFarm = await createFarm(harness, client.accessToken, COORDS.GABELA);
+      expect(validFarm.climateZone).toBe('R3');
+      expect(validFarm.pixelId).toBe('AO-CSU-GABELA');
     });
 
     it('T13–T14: Anti-selection RN-04 (Dec 5 vs Oct 15), duplicate RN-05, PDF %PDF-1. & ProductVersion freeze RN-23', async () => {
       await harness.resetDemo(managerToken);
       const client = await registerClient(harness, {}, managerToken);
-      const farm = await createFarm(harness, client.accessToken, COORDS.OMBADJA);
+      const farm = await createFarm(harness, client.accessToken, COORDS.CELA_EEAC);
 
       // Dec 5 -> RN-04 anti-selection rejection
       await harness.setClock(managerToken, { isoDate: '2026-12-05T10:00:00Z', mode: 'SIMULATED' });
@@ -528,16 +565,16 @@ describe('NOSSA Seguros Protecção Rural — 10 Mandatory Demos, T10–T24 & D0
 
       // RN-23: ProductVersion immutability after PUBLISHED
       const prodV = await createAndPublishProduct(harness, managerToken, {
-        regionName: 'Cunene — Ombadja',
-        climateZoneCode: 'R5',
-        crop: 'massango',
+        regionName: 'Cuanza Sul',
+        climateZoneCode: 'R3',
+        crop: CS_MILHO_REFERENCE.crop,
         direction: 'SECA',
         curveMode: 'LINEAR',
-        triggerT: '310.0',
-        exitE: '185.0',
+        triggerT: ADVANCE_PRODUCT.triggerT,
+        exitE: ADVANCE_PRODUCT.exitE,
         breakpoints: [
-          { rainfallMm: '310.0', payoutPct: '0', severity: 'SEM_EVENTO' },
-          { rainfallMm: '185.0', payoutPct: '100', severity: 'MAXIMA' },
+          { rainfallMm: ADVANCE_PRODUCT.triggerT, payoutPct: '0', severity: 'SEM_EVENTO' },
+          { rainfallMm: ADVANCE_PRODUCT.exitE, payoutPct: '100', severity: 'MAXIMA' },
         ],
       });
       const repubRes = await harness
@@ -552,7 +589,7 @@ describe('NOSSA Seguros Protecção Rural — 10 Mandatory Demos, T10–T24 & D0
       await harness.resetDemo(managerToken);
       await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
       const client = await registerClient(harness, {}, managerToken);
-      const farm = await createFarm(harness, client.accessToken, COORDS.OMBADJA);
+      const farm = await createFarm(harness, client.accessToken, COORDS.CELA_EEAC);
       const q = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
       const p = await acceptAndPayPolicy(harness, client.accessToken, q.id);
 
@@ -562,12 +599,12 @@ describe('NOSSA Seguros Protecção Rural — 10 Mandatory Demos, T10–T24 & D0
           sourceCode: 'FONTE_COMBINADA_NACIONAL',
           datasetVersion: invalidVersion,
           pixelId: farm.pixelId,
-          startDate: '2026-12-01',
-          dailyValuesMm: [-5, 350, ...buildUniformDailySeries(200.0, 100)],
+          startDate: CS_MILHO_WINDOW_START_2026,
+          dailyValuesMm: [-5, 350, ...buildUniformDailySeries(400.0, 100)], // 100 dias válidos de 151 < 90%
         });
         expect(ingest.invalidCount).toBe(2);
 
-        await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+        await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
         const evalRes = await harness.runEvaluation(managerToken, { policyId: p.id });
         const exceptions = (evalRes.exceptions ?? []) as Array<{ reason: string }>;
         expect(exceptions.some((e) => e.reason === 'DADOS_INSUFICIENTES')).toBe(true);
@@ -576,7 +613,7 @@ describe('NOSSA Seguros Protecção Rural — 10 Mandatory Demos, T10–T24 & D0
           sourceCode: 'FONTE_COMBINADA_NACIONAL',
           datasetVersion: invalidVersion,
           pixelId: farm.pixelId,
-          startDate: '2026-12-01',
+          startDate: CS_MILHO_WINDOW_START_2026,
           dailyValuesMm: [0.0, 0.0],
           isSimulated: true,
         });
@@ -588,15 +625,15 @@ describe('NOSSA Seguros Protecção Rural — 10 Mandatory Demos, T10–T24 & D0
       await harness.resetDemo(managerToken);
       await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
       const client = await registerClient(harness, {}, managerToken);
-      const farm = await createFarm(harness, client.accessToken, COORDS.OMBADJA);
+      const farm = await createFarm(harness, client.accessToken, COORDS.CELA_EEAC);
       const q = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
       const p = await acceptAndPayPolicy(harness, client.accessToken, q.id);
 
-      const daily = buildUniformDailySeries(185.0, 121);
-      await ingestDailyObservations(harness, managerToken, { sourceCode: 'FONTE_COMBINADA_NACIONAL', pixelId: farm.pixelId, startDate: '2026-12-01', dailyValuesMm: daily });
-      await ingestDailyObservations(harness, managerToken, { sourceCode: 'ERA5_LAND', pixelId: farm.pixelId, startDate: '2026-12-01', dailyValuesMm: daily });
+      const daily = buildUniformDailySeries(300.0, CS_MILHO_REFERENCE.windowDays); // 40,7% < 45% -> 100%
+      await ingestDailyObservations(harness, managerToken, { sourceCode: 'FONTE_COMBINADA_NACIONAL', pixelId: farm.pixelId, startDate: CS_MILHO_WINDOW_START_2026, dailyValuesMm: daily });
+      await ingestDailyObservations(harness, managerToken, { sourceCode: 'ERA5_LAND', pixelId: farm.pixelId, startDate: CS_MILHO_WINDOW_START_2026, dailyValuesMm: daily });
 
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       await harness.runEvaluation(managerToken, { policyId: p.id });
       const paymentsBefore = ((await harness.agent().get('/api/v1/admin/payments').set('Authorization', `Bearer ${managerToken}`).expect(200)).body as unknown[]).length;
 
@@ -615,22 +652,22 @@ describe('NOSSA Seguros Protecção Rural — 10 Mandatory Demos, T10–T24 & D0
       // 1. Source conflict (RN-36)
       await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
       const cConflict = await registerClient(harness, {}, managerToken);
-      const fConflict = await createFarm(harness, cConflict.accessToken, COORDS.OMBADJA);
+      const fConflict = await createFarm(harness, cConflict.accessToken, COORDS.CELA_EEAC);
       const qConflict = await createQuote(harness, cConflict.accessToken, { farmId: fConflict.id, capitalKz: 100000 });
       const pConflict = await acceptAndPayPolicy(harness, cConflict.accessToken, qConflict.id);
       await ingestDailyObservations(harness, managerToken, {
         sourceCode: 'FONTE_COMBINADA_NACIONAL',
         pixelId: fConflict.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: buildUniformDailySeries(330.0, 121),
+        startDate: CS_MILHO_WINDOW_START_2026,
+        dailyValuesMm: buildUniformDailySeries(600.0, CS_MILHO_REFERENCE.windowDays),
       });
       await ingestDailyObservations(harness, managerToken, {
         sourceCode: 'ERA5_LAND',
         pixelId: fConflict.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: buildUniformDailySeries(220.0, 121),
+        startDate: CS_MILHO_WINDOW_START_2026,
+        dailyValuesMm: buildUniformDailySeries(400.0, CS_MILHO_REFERENCE.windowDays),
       });
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       const conflictEval = await harness.runEvaluation(managerToken, { policyId: pConflict.id });
       const conflictCases = ((conflictEval.exceptions ?? []) as Array<{ id: string; reason: string }>).filter(
         (e) => e.reason === 'CONFLITO_FONTES',
@@ -687,7 +724,7 @@ describe('NOSSA Seguros Protecção Rural — 10 Mandatory Demos, T10–T24 & D0
     it('T21–T22: Payment 3-retry limit (RN-71), SMS outbox & USSD <= 160 ASCII chars (RN-89)', async () => {
       await harness.resetDemo(managerToken);
       await harness.injectFailure(managerToken, { type: 'PAYMENT_FAIL' });
-      await harness.runReplay(managerToken, { season: '2012/13', speed: 'full' });
+      await harness.runReplay(managerToken, { season: '2016/17', speed: 'full' });
 
       const orders = (await harness.agent().get('/api/v1/admin/payments').query({ status: 'FALHADO' }).set('Authorization', `Bearer ${managerToken}`).expect(200)).body as Array<{ id: string; attemptCount: number }>;
       expect(orders.length).toBeGreaterThan(0);
@@ -724,33 +761,34 @@ describe('NOSSA Seguros Protecção Rural — 10 Mandatory Demos, T10–T24 & D0
   // PART C: REPLAY & ISOLATION SUITE D01–D05 (docs/06, RN-90–93)
   // =========================================================================
   describe('Part C — Historical Replay & Isolation Suite D01–D05', () => {
-    it('D01: 2010/11 normal season replay -> 707.4 mm -> 0 Kz (SEM_EVENTO)', async () => {
+    it('D01: 1999/00 normal season replay -> 743.4 mm -> 0 Kz (SEM_EVENTO)', async () => {
       await harness.resetDemo(managerToken);
-      const res = await harness.runReplay(managerToken, { season: '2010/11', speed: 'full' });
-      expect(Number(res.accumulatedMm)).toBeCloseTo(707.4, 1);
+      const res = await harness.runReplay(managerToken, { season: '1999/00', speed: 'full' });
+      expect(String(res.accumulatedMm)).toBe(CS_MILHO_REFERENCE.rainfall1999_00);
       const status = await harness.getReplayStatus(managerToken);
       const claims = (status.claims ?? []) as Array<Record<string, unknown>>;
       expect(claims.reduce((s, c) => s + Number(c.indemnityKz ?? 0), 0)).toBe(0);
+      expect(claims.every((c) => c.severityLabel === 'SEM_EVENTO')).toBe(true);
     });
 
-    it('D02: 2018/19 severe drought replay -> ADVANCE + FINAL = 93 600 Kz', async () => {
+    it('D02: RN-95 guaranteed advance (Studio product, Cela EEAC) -> ADVANCE + FINAL = capital, never paid twice', async () => {
       await harness.resetDemo(managerToken);
-      const res = await harness.runReplay(managerToken, { season: '2018/19', speed: 'full' });
-      expect(Number(res.accumulatedMm)).toBeCloseTo(193.0, 1);
-      const status = await harness.getReplayStatus(managerToken);
-      const claims = (status.claims ?? []) as Array<Record<string, unknown>>;
-      assert2018_19AdvanceAndFinal(claims);
+      const adv = await runAdvanceScenario(harness, managerToken);
+      const claims = await getPolicyClaims(harness, managerToken, adv.policy.id);
+      assertAdvanceAndFinal(claims, ADVANCE_PRODUCT.seasonTotalKz);
+      const advance = claims.find((c) => c.settlementPhase === 'ADVANCE');
+      expect(advance?.dekadKey).toBe(ADVANCE_PRODUCT.advanceDekadKey);
     });
 
-    it('D03: 2012/13 moderate drought replay -> 226.6 mm -> 66 720 Kz + RN-96 receipt valid', async () => {
+    it('D03: 2016/17 drought replay -> 445.1 mm (60.39%) -> 25 000 Kz + RN-96 receipt valid', async () => {
       await harness.resetDemo(managerToken);
-      const res = await harness.runReplay(managerToken, { season: '2012/13', speed: 'full' });
-      expect(Number(res.accumulatedMm)).toBeCloseTo(226.6, 1);
+      const res = await harness.runReplay(managerToken, { season: '2016/17', speed: 'full' });
+      expect(String(res.accumulatedMm)).toBe(CS_MILHO_REFERENCE.rainfall2016_17);
       const status = await harness.getReplayStatus(managerToken);
       const claims = (status.claims ?? []) as Array<Record<string, unknown>>;
       expect(claims.length).toBeGreaterThan(0);
       const total = claims.reduce((s, c) => s + Number(c.netPayableKz ?? c.indemnityKz ?? 0), 0);
-      expect(total).toBe(PRODUCT_A_REFERENCE.payout2012_13);
+      expect(total).toBe(CS_MILHO_REFERENCE.payout2016_17);
 
       const finalClaim = claims.find((c) => c.settlementPhase === 'FINAL_SETTLEMENT') ?? claims[0];
       let receipt = finalClaim.receiptJson as Record<string, unknown> | undefined;
@@ -771,14 +809,14 @@ describe('NOSSA Seguros Protecção Rural — 10 Mandatory Demos, T10–T24 & D0
       expect(verify.body).toMatchObject({
         hashValid: true,
         mathValid: true,
-        recomputedIndemnityKz: '66720',
+        recomputedIndemnityKz: String(CS_MILHO_REFERENCE.payout2016_17),
         discrepancyKz: '0',
       });
     });
 
-    it('D04: 2023/24 El Niño near-threshold replay + Second Opinion flags (RN-85)', async () => {
+    it('D04: replay is labelled SIMULADO + Second Opinion flags when the season pays 0 Kz (RN-85)', async () => {
       await harness.resetDemo(managerToken);
-      const res = await harness.runReplay(managerToken, { season: '2023/24', speed: 'full' });
+      const res = await harness.runReplay(managerToken, { season: '1999/00', speed: 'full' });
       expect(res.campaignMode).toBe('REPLAY');
       expect(res.label).toBe('SIMULADO');
 
@@ -821,7 +859,7 @@ describe('NOSSA Seguros Protecção Rural — 10 Mandatory Demos, T10–T24 & D0
           .expect(200)
       ).body as { activePoliciesCount: number; claimsCount: number };
 
-      await harness.runReplay(managerToken, { season: '2018/19', speed: 'full' });
+      await harness.runReplay(managerToken, { season: '2016/17', speed: 'full' });
 
       const prodDuring = (
         await harness

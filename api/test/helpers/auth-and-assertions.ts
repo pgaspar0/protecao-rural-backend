@@ -155,8 +155,13 @@ export const FORBIDDEN_CLIENT_REGEX = /\b(limiar|indicador|sinistro|evento)/i;
 export const FORBIDDEN_SUBSTRING_REGEX = /(limiar|indicador|sinistro|evento)/i;
 
 export const COORDS = {
-  OMBADJA: { province: 'Cunene', municipality: 'Ombadja', lat: -16.7467, lon: 14.98, climateZone: 'R5' as const },
-  CUANHAMA: { province: 'Cunene', municipality: 'Cuanhama', lat: -17.0667, lon: 15.7333, climateZone: 'R6' as const },
+  // Cuanza Sul: lavras a menos de 20 km de uma estação INAMET de referência (RN-02).
+  CELA_EEAC: { province: 'Cuanza Sul', municipality: 'Cela', lat: -11.29, lon: 15.0, climateZone: 'R3' as const },
+  CELA_BAMBUCA: { province: 'Cuanza Sul', municipality: 'Cela', lat: -11.12, lon: 15.02, climateZone: 'R3' as const },
+  GABELA: { province: 'Cuanza Sul', municipality: 'Amboim', lat: -10.87, lon: 14.37, climateZone: 'R3' as const },
+  MUSSENDE: { province: 'Cuanza Sul', municipality: 'Mussende', lat: -10.53, lon: 16.02, climateZone: 'R3' as const },
+  // Cuanza Sul sem estação a menos de 20 km: fora da cobertura (RN-02).
+  SUMBE: { province: 'Cuanza Sul', municipality: 'Sumbe', lat: -11.2, lon: 13.84, climateZone: 'R3' as const },
   HUILA_MATALA: { province: 'Huíla', municipality: 'Matala', lat: -14.74, lon: 15.03, climateZone: 'R6' as const },
   BENGUELA: { province: 'Benguela', municipality: 'Benguela', lat: -12.5763, lon: 13.4055, climateZone: 'R3' as const },
   LUANDA: { province: 'Luanda', municipality: 'Belas', lat: -8.8383, lon: 13.2344, climateZone: 'R1' as const },
@@ -168,24 +173,44 @@ export const COORDS = {
   CUANDO_CUBANGO: { province: 'Cuando Cubango', municipality: 'Menongue', lat: -14.6583, lon: 17.691, climateZone: 'R7' as const },
 } as const;
 
-export const PRODUCT_A_REFERENCE = {
-  code: 'PROD_A_CUNENE',
+/**
+ * Piloto CS-MILHO na estação INAMET Cela EEAC (Anexo A): janela 1/11–31/3, normal 737,0 mm,
+ * escalões estritos em % da normal (I < 75% → 25%, I < 60% → 50%, I < 45% → 100%), prémio do
+ * Anexo A.3 (7,14%). Valores lidos da API e da cache data/cache/cuanza_sul_inamet_1991_2025.json.
+ */
+export const CS_MILHO_REFERENCE = {
+  code: 'CS-MILHO',
+  pixelId: 'AO-CSU-CELA-EEAC',
+  windowId: 'MILHO_NOV_MAR',
+  crop: 'Milho',
+  windowStart: '11-01',
+  windowDays: 151,
   capitalKz: 100000,
-  triggerT: 310,
-  exitE: 185,
-  totalPremiumKz: 10620,
-  farmerShareKz: 4248,
-  sponsorShareKz: 6372,
-  historicalTriggers: 7,
-  historicalYears: 44,
-  payout2010_11: 0,
-  payout2012_13: 66720,
-  payout2018_19: 93600,
-  advance2018_19: 34000,
-  final2018_19: 59600,
-  payoutExit185: 100000,
-  payoutTrunc309_9: 80,
+  normalMm: '737.0',
+  limit75Mm: '552.75',
+  limit60Mm: '442.20',
+  limit45Mm: '331.65',
+  totalPremiumKz: 7143,
+  farmerShareKz: 2858,
+  sponsorShareKz: 4285,
+  totalPremium50kKz: 3571,
+  farmerShare50kKz: 1429,
+  sponsorShare50kKz: 2142,
+  pureRatePct: '2.94',
+  commercialRatePct: '7.14',
+  historicalTriggers: 4,
+  historicalYears: 34,
+  replaySeasonDrought: '2016/17',
+  rainfall2016_17: '445.1',
+  payout2016_17: 25000,
+  replaySeasonNormal: '1999/00',
+  rainfall1999_00: '743.4',
+  payout1999_00: 0,
 } as const;
+
+/** Data de avaliação da época 2026/27: fim da janela (31/3) + 10 dias (Anexo A: seca só no fim). */
+export const CS_MILHO_EVALUATION_ISO = '2027-04-11T10:00:00Z';
+export const CS_MILHO_WINDOW_START_2026 = '2026-11-01';
 
 const FILE_PREFIX_NUM = randomBytes(3).readUIntBE(0, 3);
 const FILE_TAG = FILE_PREFIX_NUM.toString(36).toUpperCase().padStart(5, '0');
@@ -503,14 +528,14 @@ export async function createFarm(
   overrides: Partial<FarmPayload> = {},
 ): Promise<FarmResponse> {
   const payload: FarmPayload = {
-    name: `Lavra Ombadja ${nextSeq()}`,
-    province: COORDS.OMBADJA.province,
-    municipality: COORDS.OMBADJA.municipality,
-    lat: COORDS.OMBADJA.lat,
-    lon: COORDS.OMBADJA.lon,
+    name: `Lavra Cela ${nextSeq()}`,
+    province: COORDS.CELA_EEAC.province,
+    municipality: COORDS.CELA_EEAC.municipality,
+    lat: COORDS.CELA_EEAC.lat,
+    lon: COORDS.CELA_EEAC.lon,
     declaredAreaHa: 1.5,
-    declaredCrop: 'massango',
-    climateZone: COORDS.OMBADJA.climateZone,
+    declaredCrop: CS_MILHO_REFERENCE.crop,
+    climateZone: COORDS.CELA_EEAC.climateZone,
     ...overrides,
   };
 
@@ -544,7 +569,7 @@ export async function createQuote(
     .post('/api/v1/quotes')
     .set('Authorization', `Bearer ${clientToken}`)
     .send({
-      capitalKz: PRODUCT_A_REFERENCE.capitalKz,
+      capitalKz: CS_MILHO_REFERENCE.capitalKz,
       ...payload,
     });
 
@@ -684,6 +709,11 @@ export function buildProductConfigPayload(overrides: {
   excessExitE?: string;
   deductiblePct?: string;
   earlyPayoutEnabled?: boolean;
+  minElapsedDekads?: number;
+  windowId?: string;
+  windowLabel?: string;
+  startMonthDay?: string;
+  endMonthDay?: string;
   breakpoints?: Array<{
     rainfallMm: string;
     payoutPct: string;
@@ -729,10 +759,10 @@ export function buildProductConfigPayload(overrides: {
     defaultSubsidyPct: '60',
     windows: [
       {
-        windowId: 'JANELA_UNICA',
-        label: 'Campanha Principal (Dez–Mar)',
-        startMonthDay: '12-01',
-        endMonthDay: '03-31',
+        windowId: overrides.windowId ?? 'JANELA_UNICA',
+        label: overrides.windowLabel ?? 'Campanha Principal (Dez–Mar)',
+        startMonthDay: overrides.startMonthDay ?? '12-01',
+        endMonthDay: overrides.endMonthDay ?? '03-31',
         weightPct: '100',
         direction,
         triggerT,
@@ -746,7 +776,7 @@ export function buildProductConfigPayload(overrides: {
     earlyPayout: {
       enabled: overrides.earlyPayoutEnabled ?? false,
       percentileKey: 'P95_RESTANTE',
-      minElapsedDekads: 3,
+      minElapsedDekads: overrides.minElapsedDekads ?? 3,
     },
   };
 
@@ -822,7 +852,8 @@ export async function createAndPublishProduct(
   };
 }
 
-export function assert2018_19AdvanceAndFinal(claims: Array<Record<string, unknown>>): void {
+/** RN-95: adiantamentos + liquidação final somam o valor da época, sem pagar duas vezes. */
+export function assertAdvanceAndFinal(claims: Array<Record<string, unknown>>, expectedTotalKz: number): void {
   const advClaims = claims.filter((c) => c.settlementPhase === 'ADVANCE');
   const fin = claims.find((c) => c.settlementPhase === 'FINAL_SETTLEMENT');
   expect(advClaims.length).toBeGreaterThanOrEqual(1);
@@ -834,20 +865,20 @@ export function assert2018_19AdvanceAndFinal(claims: Array<Record<string, unknow
   );
   expect(advSum).toBeGreaterThan(0);
   expect(advSum).toBe(Number(fin!.alreadyPaidAdvanceKz));
-  expect(advSum + Number(fin!.netPayableKz)).toBe(PRODUCT_A_REFERENCE.payout2018_19);
-  expect(Number(fin!.indemnityKz)).toBe(PRODUCT_A_REFERENCE.payout2018_19);
+  expect(advSum + Number(fin!.netPayableKz)).toBe(expectedTotalKz);
+  expect(Number(fin!.indemnityKz)).toBe(expectedTotalKz);
 }
 
-export async function getProductAId(harness: E2EHarness, managerToken: string): Promise<string> {
+export async function getPilotProductId(harness: E2EHarness, managerToken: string): Promise<string> {
   const res = await harness
     .agent()
     .get('/api/v1/admin/products')
     .set('Authorization', `Bearer ${managerToken}`)
     .expect(200);
   const products = res.body as Array<{ id: string; code: string; isPilot?: boolean }>;
-  const prodA = products.find((p) => p.code === PRODUCT_A_REFERENCE.code || p.isPilot) ?? products[0];
-  expect(prodA).toBeDefined();
-  return prodA.id;
+  const pilot = products.find((p) => p.code === CS_MILHO_REFERENCE.code);
+  expect(pilot).toBeDefined();
+  return pilot!.id;
 }
 
 export async function computePoliciesNeededForPortfolioCap(
@@ -880,26 +911,30 @@ export async function setupSecondOpinionStressScenario(
   await harness.resetDemo(managerToken);
   await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
   const client = await registerClient(harness, {}, managerToken);
-  const farm = await createFarm(harness, client.accessToken, COORDS.OMBADJA);
+  const farm = await createFarm(harness, client.accessToken, COORDS.CELA_EEAC);
   const quote = await createQuote(harness, client.accessToken, {
     farmId: farm.id,
-    capitalKz: PRODUCT_A_REFERENCE.capitalKz,
+    capitalKz: CS_MILHO_REFERENCE.capitalKz,
   });
   const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
 
-  // R = 330.0 mm >= T (310.0) -> payoutKz == 0, with 30 trailing dry days (CDD=30 >= 15, P30=0 < 42.0)
-  const rain330WithDrySpell = [...buildUniformDailySeries(330.0, 91), ...new Array<number>(30).fill(0)];
+  // R = 600.0 mm (81,4% da normal de 737,0 mm, acima dos 75%) -> 0 Kz, mas com 30 dias secos no fim
+  // (CDD = 30 >= 15, P30 = 0 < 42,0): a Segunda Opinião deve abrir caso sem mexer no valor.
+  const rainNoPayoutWithDrySpell = [
+    ...buildUniformDailySeries(600.0, CS_MILHO_REFERENCE.windowDays - 30),
+    ...new Array<number>(30).fill(0),
+  ];
   await ingestDailyObservations(harness, managerToken, {
     sourceCode: 'FONTE_COMBINADA_NACIONAL',
     pixelId: farm.pixelId,
-    startDate: '2026-12-01',
-    dailyValuesMm: rain330WithDrySpell,
+    startDate: CS_MILHO_WINDOW_START_2026,
+    dailyValuesMm: rainNoPayoutWithDrySpell,
   });
   await ingestDailyObservations(harness, managerToken, {
     sourceCode: 'ERA5_LAND',
     pixelId: farm.pixelId,
-    startDate: '2026-12-01',
-    dailyValuesMm: rain330WithDrySpell,
+    startDate: CS_MILHO_WINDOW_START_2026,
+    dailyValuesMm: rainNoPayoutWithDrySpell,
   });
 
   const sha = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
@@ -951,7 +986,198 @@ export async function setupSecondOpinionStressScenario(
     })
     .expect((r) => expect([200, 201]).toContain(r.status));
 
-  await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+  await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
   const evalRes = await harness.runEvaluation(managerToken, { policyId: policy.id });
   return { client, farm, policy, evalRes };
+}
+
+/**
+ * Produto do Estúdio (G3) com pagamento antecipado garantido (RN-95) sobre o Cuanza Sul: seca LINEAR
+ * na janela do milho (1/11–31/3), T = 550,0 mm e E = 330,0 mm. O piloto CS-MILHO não adianta (Anexo A:
+ * a seca só se decide no fim), por isso o adiantamento é demonstrado com um produto configurado.
+ */
+export const ADVANCE_PRODUCT = {
+  triggerT: '550.0',
+  exitE: '330.0',
+  windowId: 'MILHO_NOV_MAR',
+  seasonRainfallMm: 300.0,
+  /** R = 300,0 mm < E = 330,0 mm → 100% do capital no fim da época. */
+  seasonTotalKz: 100000,
+  /** 28/2: chuva medida ≈ 238,6 mm + P95 restante de Cela EEAC (281,3 mm) < T → adiantamento. */
+  advanceDekadKey: '2027-02-D3',
+  advanceClockIso: '2027-03-01T10:00:00Z',
+} as const;
+
+export async function createAdvanceProduct(
+  harness: E2EHarness,
+  managerToken: string,
+): Promise<{ productId: string; code: string; versionId: string; versionNumber: number }> {
+  return createAndPublishProduct(harness, managerToken, {
+    name: 'Seca com adiantamento (Cuanza Sul)',
+    regionName: 'Cuanza Sul',
+    climateZoneCode: 'R3',
+    crop: CS_MILHO_REFERENCE.crop,
+    direction: 'SECA',
+    curveMode: 'LINEAR',
+    triggerT: ADVANCE_PRODUCT.triggerT,
+    exitE: ADVANCE_PRODUCT.exitE,
+    windowId: ADVANCE_PRODUCT.windowId,
+    windowLabel: 'Milho (1 Nov – 31 Mar)',
+    startMonthDay: '11-01',
+    endMonthDay: '03-31',
+    earlyPayoutEnabled: true,
+    minElapsedDekads: 3,
+    breakpoints: [
+      { rainfallMm: ADVANCE_PRODUCT.triggerT, payoutPct: '0', severity: 'SEM_EVENTO' },
+      { rainfallMm: ADVANCE_PRODUCT.exitE, payoutPct: '100', severity: 'MAXIMA' },
+    ],
+  });
+}
+
+/**
+ * Cenário completo de adiantamento (RN-95) numa lavra de Cela: apólice do produto com adiantamento,
+ * época seca de 300,0 mm (fonte de decisão e confirmação iguais), avaliação ADVANCE a 28/2 e FINAL
+ * a 11/4. Devolve as respostas das duas avaliações.
+ */
+export async function runAdvanceScenario(
+  harness: E2EHarness,
+  managerToken: string,
+  options: { runFinal?: boolean } = {},
+): Promise<{
+  client: AuthSession;
+  farm: FarmResponse;
+  policy: PolicyResponse;
+  productVersionId: string;
+  advanceEval: Record<string, unknown>;
+  finalEval: Record<string, unknown> | null;
+}> {
+  await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
+  const product = await createAdvanceProduct(harness, managerToken);
+  const client = await registerClient(harness, {}, managerToken);
+  const farm = await createFarm(harness, client.accessToken, COORDS.CELA_EEAC);
+  const quote = await createQuote(harness, client.accessToken, {
+    farmId: farm.id,
+    productVersionId: product.versionId,
+    capitalKz: CS_MILHO_REFERENCE.capitalKz,
+  });
+  const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
+
+  const season = buildUniformDailySeries(ADVANCE_PRODUCT.seasonRainfallMm, CS_MILHO_REFERENCE.windowDays);
+  for (const sourceCode of ['FONTE_COMBINADA_NACIONAL', 'ERA5_LAND']) {
+    await ingestDailyObservations(harness, managerToken, {
+      sourceCode,
+      pixelId: farm.pixelId,
+      startDate: CS_MILHO_WINDOW_START_2026,
+      dailyValuesMm: season,
+    });
+  }
+
+  await harness.setClock(managerToken, { isoDate: ADVANCE_PRODUCT.advanceClockIso, mode: 'SIMULATED' });
+  const advanceEval = await harness.runEvaluation(managerToken, {
+    policyId: policy.id,
+    settlementPhase: 'ADVANCE',
+    dekadKey: ADVANCE_PRODUCT.advanceDekadKey,
+  });
+
+  let finalEval: Record<string, unknown> | null = null;
+  if (options.runFinal !== false) {
+    await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
+    finalEval = await harness.runEvaluation(managerToken, { policyId: policy.id });
+  }
+  return { client, farm, policy, productVersionId: product.versionId, advanceEval, finalEval };
+}
+
+/** Todos os pedidos de pagamento de uma apólice (admin), para somar ADVANCE + FINAL. */
+export async function getPolicyClaims(
+  harness: E2EHarness,
+  token: string,
+  policyId: string,
+): Promise<Array<Record<string, unknown>>> {
+  const res = await harness
+    .agent()
+    .get(`/api/v1/policies/${policyId}/claims`)
+    .set('Authorization', `Bearer ${token}`)
+    .expect(200);
+  return res.body as Array<Record<string, unknown>>;
+}
+
+/** Série diária uniforme da janela do CS-MILHO (1/11–31/3, 151 dias) que soma exactamente `totalMm`. */
+export function milhoSeasonSeries(totalMm: number): number[] {
+  return buildUniformDailySeries(totalMm, CS_MILHO_REFERENCE.windowDays);
+}
+
+/**
+ * Ingere a mesma época na fonte de decisão (FONTE_COMBINADA_NACIONAL) e na confirmação (ERA5_LAND),
+ * para a avaliação não abrir CONFLITO_FONTES (RN-36).
+ */
+export async function ingestMilhoSeason(
+  harness: E2EHarness,
+  managerToken: string,
+  pixelId: string,
+  totalMm: number,
+  confirmationTotalMm: number = totalMm,
+): Promise<void> {
+  await ingestDailyObservations(harness, managerToken, {
+    sourceCode: 'FONTE_COMBINADA_NACIONAL',
+    pixelId,
+    startDate: CS_MILHO_WINDOW_START_2026,
+    dailyValuesMm: milhoSeasonSeries(totalMm),
+  });
+  await ingestDailyObservations(harness, managerToken, {
+    sourceCode: 'ERA5_LAND',
+    pixelId,
+    startDate: CS_MILHO_WINDOW_START_2026,
+    dailyValuesMm: milhoSeasonSeries(confirmationTotalMm),
+  });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Icolo e Bengo (excesso de chuva e cheias): estações INAMET de Quiminha e Zango.
+// Normal 1/3–30/4 (35 épocas válidas, 1991–2025): Quiminha 289.7 mm · Zango 257.3 mm.
+// Anexo A.5, excesso: I > 140% → 25%, I > 160% → 50%, I > 180% → 100% (limites estritos).
+// ---------------------------------------------------------------------------------------------
+export const IB_COORDS = {
+  QUIMINHA: { province: 'Icolo e Bengo', municipality: 'Catete', lat: -9.06, lon: 13.76, climateZone: 'R1' as const },
+  ZANGO: { province: 'Icolo e Bengo', municipality: 'Zango', lat: -9.08, lon: 13.43, climateZone: 'R1' as const },
+  /** Icolo e Bengo a mais de 20 km das duas estações (leste de Catete). */
+  FAR_EAST: { province: 'Icolo e Bengo', municipality: 'Cabiri', lat: -9.15, lon: 14.1, climateZone: 'R1' as const },
+};
+
+export const IB_REFERENCE = {
+  codes: ['IB-MANDIOCA', 'IB-BANANA', 'IB-CITRINOS'] as const,
+  windowId: 'CHEIAS_MAR_ABR',
+  windowStart2027: '2027-03-01',
+  windowDays: 61,
+  evaluationIso: '2027-05-11T10:00:00Z',
+  subscriptionClockIso: '2026-12-15T10:00:00Z',
+  quiminha: { pixelId: 'AO-ICB-QUIMINHA', normalMm: '289.7', limit140Mm: '405.58', limit160Mm: '463.52', limit180Mm: '521.46' },
+  zango: { pixelId: 'AO-ICB-ZANGO', normalMm: '257.3', limit140Mm: '360.22', limit180Mm: '463.14' },
+};
+
+export async function getProductIdByCode(harness: E2EHarness, managerToken: string, code: string): Promise<string> {
+  const res = await harness
+    .agent()
+    .get('/api/v1/admin/products')
+    .set('Authorization', `Bearer ${managerToken}`)
+    .expect(200);
+  const product = (res.body as Array<{ id: string; code: string }>).find((p) => p.code === code);
+  expect(product).toBeDefined();
+  return product!.id;
+}
+
+/** Ingere a mesma época das cheias (1/3–30/4/2027, 61 dias) na decisão e na confirmação. */
+export async function ingestFloodSeason(
+  harness: E2EHarness,
+  managerToken: string,
+  pixelId: string,
+  totalMm: number,
+): Promise<void> {
+  for (const sourceCode of ['FONTE_COMBINADA_NACIONAL', 'ERA5_LAND']) {
+    await ingestDailyObservations(harness, managerToken, {
+      sourceCode,
+      pixelId,
+      startDate: IB_REFERENCE.windowStart2027,
+      dailyValuesMm: buildUniformDailySeries(totalMm, IB_REFERENCE.windowDays),
+    });
+  }
 }

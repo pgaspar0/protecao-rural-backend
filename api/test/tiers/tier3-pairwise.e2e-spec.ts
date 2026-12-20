@@ -1,6 +1,10 @@
 import { E2EHarness, createE2EHarness } from '../helpers/harness';
 import {
   COORDS,
+  CS_MILHO_EVALUATION_ISO,
+  CS_MILHO_WINDOW_START_2026,
+  ingestMilhoSeason,
+  milhoSeasonSeries,
   acceptAndPayPolicy,
   assertHasNonEmptySummary,
   assertRuleError,
@@ -50,9 +54,9 @@ describe('Tier 3 — Pairwise Combinatorial E2E Testing (>= 30 combinations)', (
       testRainMm: number;
       expectedMinKz: number;
     }> = [
-      { direction: 'SECA', curveMode: 'LINEAR', settlementModel: 'PARAMETRIC_AUTOMATIC', testRainMm: 261.4, expectedMinKz: 38880 },
+      { direction: 'SECA', curveMode: 'LINEAR', settlementModel: 'PARAMETRIC_AUTOMATIC', testRainMm: 275.0, expectedMinKz: 50000 },
       { direction: 'SECA', curveMode: 'ESCALOES', settlementModel: 'HYBRID_REMOTE_SENSING', testRainMm: 200.0, expectedMinKz: 50000 },
-      { direction: 'SECA', curveMode: 'LINEAR', settlementModel: 'TRADITIONAL_INDEMNITY', testRainMm: 200.0, expectedMinKz: 78000 },
+      { direction: 'SECA', curveMode: 'LINEAR', settlementModel: 'TRADITIONAL_INDEMNITY', testRainMm: 230.0, expectedMinKz: 70000 },
       { direction: 'EXCESSO', curveMode: 'ESCALOES', settlementModel: 'PARAMETRIC_AUTOMATIC', testRainMm: 720.0, expectedMinKz: 50000 },
       { direction: 'EXCESSO', curveMode: 'LINEAR', settlementModel: 'HYBRID_REMOTE_SENSING', testRainMm: 700.0, expectedMinKz: 50000 },
       { direction: 'EXCESSO', curveMode: 'ESCALOES', settlementModel: 'TRADITIONAL_INDEMNITY', testRainMm: 820.0, expectedMinKz: 90000 },
@@ -70,13 +74,13 @@ describe('Tier 3 — Pairwise Combinatorial E2E Testing (>= 30 combinations)', (
           direction === 'SECA'
             ? curveMode === 'LINEAR'
               ? [
-                  { rainfallMm: '310.0', payoutPct: '0', severity: 'SEM_EVENTO' as const },
-                  { rainfallMm: '185.0', payoutPct: '100', severity: 'MAXIMA' as const },
+                  { rainfallMm: '350.0', payoutPct: '0', severity: 'SEM_EVENTO' as const },
+                  { rainfallMm: '200.0', payoutPct: '100', severity: 'MAXIMA' as const },
                 ]
               : [
-                  { rainfallMm: '310.0', payoutPct: '0', severity: 'SEM_EVENTO' as const },
-                  { rainfallMm: '260.0', payoutPct: '50', severity: 'MODERADA' as const },
-                  { rainfallMm: '185.0', payoutPct: '100', severity: 'MAXIMA' as const },
+                  { rainfallMm: '350.0', payoutPct: '0', severity: 'SEM_EVENTO' as const },
+                  { rainfallMm: '275.0', payoutPct: '50', severity: 'MODERADA' as const },
+                  { rainfallMm: '200.0', payoutPct: '100', severity: 'MAXIMA' as const },
                 ]
             : direction === 'EXCESSO'
               ? [
@@ -99,8 +103,8 @@ describe('Tier 3 — Pairwise Combinatorial E2E Testing (>= 30 combinations)', (
           curveMode,
           settlementModel,
           deductiblePct: settlementModel === 'TRADITIONAL_INDEMNITY' ? '10' : undefined,
-          triggerT: direction === 'EXCESSO' ? '600.0' : direction === 'AMBOS' ? '300.0' : '310.0',
-          exitE: direction === 'EXCESSO' ? '800.0' : direction === 'AMBOS' ? '200.0' : '185.0',
+          triggerT: direction === 'EXCESSO' ? '600.0' : direction === 'AMBOS' ? '300.0' : '350.0',
+          exitE: direction === 'EXCESSO' ? '800.0' : direction === 'AMBOS' ? '200.0' : '200.0',
           excessTriggerT: direction === 'AMBOS' ? '700.0' : undefined,
           excessExitE: direction === 'AMBOS' ? '900.0' : undefined,
           breakpoints,
@@ -134,7 +138,7 @@ describe('Tier 3 — Pairwise Combinatorial E2E Testing (>= 30 combinations)', (
           dailyValuesMm: daily,
         });
 
-        await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+        await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
         const evalRes = await harness.runEvaluation(managerToken, { policyId: policy.id });
         const claims = (evalRes.claims ?? []) as Array<Record<string, unknown>>;
         const exceptions = (evalRes.exceptions ?? []) as Array<Record<string, unknown>>;
@@ -221,9 +225,9 @@ describe('Tier 3 — Pairwise Combinatorial E2E Testing (>= 30 combinations)', (
       { campaignMode: 'PRODUCTION', isoDate: '2026-09-10T10:00:00Z', windowLabel: 'PRE_SUBSCRIPTION', allowSubscribe: false },
       { campaignMode: 'PRODUCTION', isoDate: '2026-10-15T10:00:00Z', windowLabel: 'IN_SUBSCRIPTION', allowSubscribe: true },
       { campaignMode: 'PRODUCTION', isoDate: '2026-12-05T10:00:00Z', windowLabel: 'MONITORING_WINDOW', allowSubscribe: false },
-      { campaignMode: 'REPLAY', isoDate: '2018-09-01T10:00:00Z', windowLabel: 'PRE_SUBSCRIPTION', allowSubscribe: false },
-      { campaignMode: 'REPLAY', isoDate: '2018-10-15T10:00:00Z', windowLabel: 'IN_SUBSCRIPTION', allowSubscribe: true },
-      { campaignMode: 'REPLAY', isoDate: '2018-12-05T10:00:00Z', windowLabel: 'MONITORING_WINDOW', allowSubscribe: false },
+      { campaignMode: 'REPLAY', isoDate: '2016-09-01T10:00:00Z', windowLabel: 'PRE_SUBSCRIPTION', allowSubscribe: false },
+      { campaignMode: 'REPLAY', isoDate: '2016-10-15T10:00:00Z', windowLabel: 'IN_SUBSCRIPTION', allowSubscribe: true },
+      { campaignMode: 'REPLAY', isoDate: '2016-12-05T10:00:00Z', windowLabel: 'MONITORING_WINDOW', allowSubscribe: false },
     ];
 
     it.each(clockCases)(
@@ -272,7 +276,7 @@ describe('Tier 3 — Pairwise Combinatorial E2E Testing (>= 30 combinations)', (
       const q = await createQuote(harness, c.accessToken, { farmId: f.id, capitalKz: 100000 });
       const p = await acceptAndPayPolicy(harness, c.accessToken, q.id);
 
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       const evalRes = await harness.runEvaluation(managerToken, { policyId: p.id });
       const exc = ((evalRes.exceptions ?? []) as Array<{ id: string; reason: string }>).find(
         (e) => e.reason === 'DADOS_INSUFICIENTES',
@@ -296,10 +300,9 @@ describe('Tier 3 — Pairwise Combinatorial E2E Testing (>= 30 combinations)', (
       const q = await createQuote(harness, c.accessToken, { farmId: f.id, capitalKz: 100000 });
       const p = await acceptAndPayPolicy(harness, c.accessToken, q.id);
 
-      await ingestDailyObservations(harness, managerToken, { sourceCode: 'FONTE_COMBINADA_NACIONAL', pixelId: f.pixelId, startDate: '2026-12-01', dailyValuesMm: buildUniformDailySeries(330.0, 121) });
-      await ingestDailyObservations(harness, managerToken, { sourceCode: 'ERA5_LAND', pixelId: f.pixelId, startDate: '2026-12-01', dailyValuesMm: buildUniformDailySeries(220.0, 121) });
+      await ingestMilhoSeason(harness, managerToken, f.pixelId, 600.0, 400.0);
 
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       const evalRes = await harness.runEvaluation(managerToken, { policyId: p.id });
       const exc = ((evalRes.exceptions ?? []) as Array<{ id: string; reason: string }>).find(
         (e) => e.reason === 'CONFLITO_FONTES',
@@ -323,10 +326,9 @@ describe('Tier 3 — Pairwise Combinatorial E2E Testing (>= 30 combinations)', (
       const q = await createQuote(harness, c.accessToken, { farmId: f.id, capitalKz: 100000 });
       const p = await acceptAndPayPolicy(harness, c.accessToken, q.id);
 
-      await ingestDailyObservations(harness, managerToken, { sourceCode: 'FONTE_COMBINADA_NACIONAL', pixelId: f.pixelId, startDate: '2026-12-01', dailyValuesMm: buildUniformDailySeries(330.0, 121) });
-      await ingestDailyObservations(harness, managerToken, { sourceCode: 'ERA5_LAND', pixelId: f.pixelId, startDate: '2026-12-01', dailyValuesMm: buildUniformDailySeries(220.0, 121) });
+      await ingestMilhoSeason(harness, managerToken, f.pixelId, 600.0, 400.0);
 
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       const evalRes = await harness.runEvaluation(managerToken, { policyId: p.id });
       const exc = ((evalRes.exceptions ?? []) as Array<{ id: string; reason: string }>).find(
         (e) => e.reason === 'CONFLITO_FONTES',
@@ -337,7 +339,7 @@ describe('Tier 3 — Pairwise Combinatorial E2E Testing (>= 30 combinations)', (
         .agent()
         .post(`/api/v1/ops/exceptions/${exc!.id}/decision`)
         .set('Authorization', `Bearer ${operatorToken}`)
-        .send({ decision: 'RECUSAR', chosenSourceCode: 'FONTE_COMBINADA_NACIONAL', justification: 'Estação local valida 330 mm.' });
+        .send({ decision: 'RECUSAR', chosenSourceCode: 'FONTE_COMBINADA_NACIONAL', justification: 'Estação local valida 600 mm.' });
       expect([200, 201]).toContain(dec.status);
       expect((dec.body as { status: string }).status).toBe('RECUSADA');
     });
@@ -420,10 +422,10 @@ describe('Tier 3 — Pairwise Combinatorial E2E Testing (>= 30 combinations)', (
       invalidDays: number;
       expectException: boolean;
     }> = [
-      { label: 'ALL_VALID × FULL_100 (121/121)', validDays: 121, invalidDays: 0, expectException: false },
-      { label: 'ALL_VALID × AT_90 (109/121)', validDays: 109, invalidDays: 0, expectException: false },
-      { label: 'MIXED_INVALID × BELOW_90 (105 valid + 16 invalid)', validDays: 105, invalidDays: 16, expectException: true },
-      { label: 'ZERO_OBS × BELOW_90 (0/121)', validDays: 0, invalidDays: 0, expectException: true },
+      { label: 'ALL_VALID × FULL_100 (151/151)', validDays: 151, invalidDays: 0, expectException: false },
+      { label: 'ALL_VALID × AT_90 (136/151)', validDays: 136, invalidDays: 0, expectException: false },
+      { label: 'MIXED_INVALID × BELOW_90 (130 valid + 21 invalid)', validDays: 130, invalidDays: 21, expectException: true },
+      { label: 'ZERO_OBS × BELOW_90 (0/151)', validDays: 0, invalidDays: 0, expectException: true },
     ];
 
     it.each(qualityCases)(
@@ -440,25 +442,25 @@ describe('Tier 3 — Pairwise Combinatorial E2E Testing (>= 30 combinations)', (
         try {
           if (validDays > 0 || invalidDays > 0) {
             const series = [
-              ...buildUniformDailySeries(250.0, validDays),
+              ...buildUniformDailySeries(400.0, validDays),
               ...new Array<number>(invalidDays).fill(350.0),
             ];
             await ingestDailyObservations(harness, managerToken, {
               sourceCode: 'FONTE_COMBINADA_NACIONAL',
               ...(invalidVersion ? { datasetVersion: invalidVersion } : {}),
               pixelId: f.pixelId,
-              startDate: '2026-12-01',
+              startDate: CS_MILHO_WINDOW_START_2026,
               dailyValuesMm: series,
             });
             await ingestDailyObservations(harness, managerToken, {
               sourceCode: 'ERA5_LAND',
               pixelId: f.pixelId,
-              startDate: '2026-12-01',
-              dailyValuesMm: buildUniformDailySeries(250.0, 121),
+              startDate: CS_MILHO_WINDOW_START_2026,
+              dailyValuesMm: milhoSeasonSeries(400.0),
             });
           }
 
-          await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+          await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
           const evalRes = await harness.runEvaluation(managerToken, { policyId: p.id });
           const exceptions = (evalRes.exceptions ?? []) as unknown[];
           if (expectException) {
@@ -466,7 +468,7 @@ describe('Tier 3 — Pairwise Combinatorial E2E Testing (>= 30 combinations)', (
           } else {
             const claims = (evalRes.claims ?? []) as Array<Record<string, unknown>>;
             expect(claims.length).toBe(1);
-            expect(Number(claims[0].indemnityKz)).toBe(48000);
+            expect(Number(claims[0].indemnityKz)).toBe(50000); // 400 mm = 54.27% < 60% -> 50%
           }
         } finally {
           if (invalidVersion) {
@@ -474,7 +476,7 @@ describe('Tier 3 — Pairwise Combinatorial E2E Testing (>= 30 combinations)', (
               sourceCode: 'FONTE_COMBINADA_NACIONAL',
               datasetVersion: invalidVersion,
               pixelId: f.pixelId,
-              startDate: '2026-12-01',
+              startDate: CS_MILHO_WINDOW_START_2026,
               dailyValuesMm: new Array<number>(validDays + invalidDays).fill(0.0),
               isSimulated: true,
             });
@@ -491,7 +493,7 @@ describe('Tier 3 — Pairwise Combinatorial E2E Testing (>= 30 combinations)', (
   describe('Pairwise Axis 6 — PaymentAttempt × FailureType', () => {
     it('P6.1 attempt=1 × NONE succeeds immediately (CONFIRMADO)', async () => {
       await harness.resetDemo(managerToken);
-      await harness.runReplay(managerToken, { season: '2012/13', speed: 'full' });
+      await harness.runReplay(managerToken, { season: '2016/17', speed: 'full' });
       const res = await harness
         .agent()
         .get('/api/v1/admin/payments')
@@ -504,7 +506,7 @@ describe('Tier 3 — Pairwise Combinatorial E2E Testing (>= 30 combinations)', (
     it('P6.2 attempt=1 × PAYMENT_FAIL enters FALHADO', async () => {
       await harness.resetDemo(managerToken);
       await harness.injectFailure(managerToken, { type: 'PAYMENT_FAIL' });
-      await harness.runReplay(managerToken, { season: '2012/13', speed: 'full' });
+      await harness.runReplay(managerToken, { season: '2016/17', speed: 'full' });
       const res = await harness
         .agent()
         .get('/api/v1/admin/payments')
@@ -536,7 +538,7 @@ describe('Tier 3 — Pairwise Combinatorial E2E Testing (>= 30 combinations)', (
     it('P6.4 attempt=4 × PERMANENT_FAIL blocked with rule RN-71', async () => {
       await harness.resetDemo(managerToken);
       await harness.injectFailure(managerToken, { type: 'PAYMENT_FAIL' });
-      await harness.runReplay(managerToken, { season: '2012/13', speed: 'full' });
+      await harness.runReplay(managerToken, { season: '2016/17', speed: 'full' });
       const list = await harness
         .agent()
         .get('/api/v1/admin/payments')

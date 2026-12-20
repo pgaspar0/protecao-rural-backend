@@ -1,6 +1,16 @@
 import { E2EHarness, createE2EHarness } from '../helpers/harness';
 import {
+  ADVANCE_PRODUCT,
   COORDS,
+  CS_MILHO_EVALUATION_ISO,
+  CS_MILHO_REFERENCE,
+  CS_MILHO_WINDOW_START_2026,
+  assertAdvanceAndFinal,
+  getPilotProductId,
+  getPolicyClaims,
+  ingestMilhoSeason,
+  milhoSeasonSeries,
+  runAdvanceScenario,
   acceptAndPayPolicy,
   acceptQuote,
   assertHasNonEmptySummary,
@@ -50,7 +60,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
   // Feature #1: Decimal Arithmetic & Rounding Boundaries (RN-57)
   // =========================================================================
   describe('Tier 2 — Feature #01 Boundaries: Decimal & Rounding (RN-57)', () => {
-    it('1.1 exact trigger boundary R = 310.0 mm yields 0 Kz', async () => {
+    it('1.1 just above the 75% limit: R = 552.8 mm (I = 75.01%, limite 552.75) yields 0 Kz', async () => {
       await harness.resetDemo(managerToken);
       await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
       const client = await registerClient(harness, {}, managerToken);
@@ -58,30 +68,16 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
       const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
       const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
 
-      const daily = buildUniformDailySeries(310.0, 121);
-      await ingestDailyObservations(harness, managerToken, {
-        sourceCode: 'FONTE_COMBINADA_NACIONAL',
-        pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: daily,
-      });
-      await ingestDailyObservations(harness, managerToken, {
-        sourceCode: 'ERA5_LAND',
-        pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: daily,
-      });
+      await ingestMilhoSeason(harness, managerToken, farm.pixelId, 552.8);
 
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       const evalRes = await harness.runEvaluation(managerToken, { policyId: policy.id });
       expect((evalRes.exceptions ?? []) as unknown[]).toHaveLength(0);
       const claims = (evalRes.claims ?? []) as Array<Record<string, unknown>>;
-      if (claims.length > 0) {
-        expect(Number(claims[0].indemnityKz)).toBe(0);
-      }
+      expect(claims.reduce((sum, c) => sum + Number(c.indemnityKz ?? 0), 0)).toBe(0);
     });
 
-    it('1.2 just below trigger R = 309.9 mm yields exact 80 Kz', async () => {
+    it('1.2 just below the 75% limit: R = 552.7 mm (I = 74.99%) yields exact 25% = 25 000 Kz', async () => {
       await harness.resetDemo(managerToken);
       await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
       const client = await registerClient(harness, {}, managerToken);
@@ -89,27 +85,18 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
       const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
       const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
 
-      const daily = buildUniformDailySeries(309.9, 121);
-      await ingestDailyObservations(harness, managerToken, {
-        sourceCode: 'FONTE_COMBINADA_NACIONAL',
-        pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: daily,
-      });
-      await ingestDailyObservations(harness, managerToken, {
-        sourceCode: 'ERA5_LAND',
-        pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: daily,
-      });
+      await ingestMilhoSeason(harness, managerToken, farm.pixelId, 552.7);
 
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       const evalRes = await harness.runEvaluation(managerToken, { policyId: policy.id });
+      expect((evalRes.exceptions ?? []) as unknown[]).toHaveLength(0);
       const claims = (evalRes.claims ?? []) as Array<Record<string, unknown>>;
-      expect(Number(claims[0].indemnityKz)).toBe(80);
+      expect(claims).toHaveLength(1);
+      expect(Number(claims[0].indemnityKz)).toBe(25000);
+      expect(claims[0].severityLabel).toBe('LEVE');
     });
 
-    it('1.3 deep below exit R = 120.0 mm clamps payout at 100% (100 000 Kz, never > C)', async () => {
+    it('1.3 deep below the 45% limit R = 200.0 mm clamps payout at 100% (100 000 Kz, never > C)', async () => {
       await harness.resetDemo(managerToken);
       await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
       const client = await registerClient(harness, {}, managerToken);
@@ -117,21 +104,9 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
       const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
       const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
 
-      const daily = buildUniformDailySeries(120.0, 121);
-      await ingestDailyObservations(harness, managerToken, {
-        sourceCode: 'FONTE_COMBINADA_NACIONAL',
-        pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: daily,
-      });
-      await ingestDailyObservations(harness, managerToken, {
-        sourceCode: 'ERA5_LAND',
-        pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: daily,
-      });
+      await ingestMilhoSeason(harness, managerToken, farm.pixelId, 200.0);
 
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       const evalRes = await harness.runEvaluation(managerToken, { policyId: policy.id });
       expect((evalRes.exceptions ?? []) as unknown[]).toHaveLength(0);
       const claims = (evalRes.claims ?? []) as Array<Record<string, unknown>>;
@@ -139,7 +114,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
       expect(Number(claims[0].indemnityKz)).toBe(100000);
     });
 
-    it('1.4 ROUND_DOWN truncates fractional Kz (50 001 Kz at R=309.1 -> 360 Kz, never 361)', async () => {
+    it('1.4 ROUND_DOWN truncates fractional Kz (50 001 Kz x 50% at R = 442.1 mm -> 25 000 Kz, never 25 001)', async () => {
       await harness.resetDemo(managerToken);
       await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
       const client = await registerClient(harness, {}, managerToken);
@@ -147,27 +122,16 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
       const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 50001 });
       const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
 
-      const daily = buildUniformDailySeries(309.1, 121);
-      await ingestDailyObservations(harness, managerToken, {
-        sourceCode: 'FONTE_COMBINADA_NACIONAL',
-        pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: daily,
-      });
-      await ingestDailyObservations(harness, managerToken, {
-        sourceCode: 'ERA5_LAND',
-        pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: daily,
-      });
+      await ingestMilhoSeason(harness, managerToken, farm.pixelId, 442.1); // I = 59.99% < 60% -> 50%
 
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       const evalRes = await harness.runEvaluation(managerToken, { policyId: policy.id });
+      expect((evalRes.exceptions ?? []) as unknown[]).toHaveLength(0);
       const claims = (evalRes.claims ?? []) as Array<Record<string, unknown>>;
-      expect(Number(claims[0].indemnityKz)).toBe(360);
+      expect(Number(claims[0].indemnityKz)).toBe(25000);
     });
 
-    it('1.5 ROUND_HALF_EVEN on final R (261.45 -> 261.4 mm -> 38 880 Kz)', async () => {
+    it('1.5 ROUND_HALF_EVEN on final R (331.65 -> 331.6 mm = 44.99% -> 100%; HALF_UP would give 331.7 -> 50%)', async () => {
       await harness.resetDemo(managerToken);
       await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
       const client = await registerClient(harness, {}, managerToken);
@@ -175,25 +139,25 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
       const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
       const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
 
-      const daily = new Array<number>(121).fill(0);
-      daily[0] = 261.45;
-      await ingestDailyObservations(harness, managerToken, {
-        sourceCode: 'FONTE_COMBINADA_NACIONAL',
-        pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: daily,
-      });
-      await ingestDailyObservations(harness, managerToken, {
-        sourceCode: 'ERA5_LAND',
-        pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: daily,
-      });
+      // Dois dias (165.85 + 165.80 = 331.65 mm), o resto a zero; cada dia fica abaixo de 300 mm (RN-32).
+      const daily = new Array<number>(CS_MILHO_REFERENCE.windowDays).fill(0);
+      daily[0] = 165.85;
+      daily[1] = 165.8;
+      for (const sourceCode of ['FONTE_COMBINADA_NACIONAL', 'ERA5_LAND']) {
+        await ingestDailyObservations(harness, managerToken, {
+          sourceCode,
+          pixelId: farm.pixelId,
+          startDate: CS_MILHO_WINDOW_START_2026,
+          dailyValuesMm: daily,
+        });
+      }
 
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       const evalRes = await harness.runEvaluation(managerToken, { policyId: policy.id });
+      expect((evalRes.exceptions ?? []) as unknown[]).toHaveLength(0);
       const claims = (evalRes.claims ?? []) as Array<Record<string, unknown>>;
-      expect(Number(claims[0].indemnityKz)).toBe(38880);
+      expect(String(claims[0].decisionRainfallMm)).toBe('331.6');
+      expect(Number(claims[0].indemnityKz)).toBe(100000);
     });
   });
 
@@ -219,7 +183,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
       await ingestDailyObservations(harness, managerToken, { sourceCode: 'FONTE_COMBINADA_NACIONAL', pixelId: farm.pixelId, startDate: '2026-12-01', dailyValuesMm: daily });
       await ingestDailyObservations(harness, managerToken, { sourceCode: 'ERA5_LAND', pixelId: farm.pixelId, startDate: '2026-12-01', dailyValuesMm: daily });
 
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       const evalRes = await harness.runEvaluation(managerToken, { policyId: policy.id });
       expect((evalRes.exceptions ?? []) as unknown[]).toHaveLength(0);
       const claims = (evalRes.claims ?? []) as Array<Record<string, unknown>>;
@@ -246,7 +210,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
       await ingestDailyObservations(harness, managerToken, { sourceCode: 'FONTE_COMBINADA_NACIONAL', pixelId: farm.pixelId, startDate: '2026-12-01', dailyValuesMm: daily });
       await ingestDailyObservations(harness, managerToken, { sourceCode: 'ERA5_LAND', pixelId: farm.pixelId, startDate: '2026-12-01', dailyValuesMm: daily });
 
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       const evalRes = await harness.runEvaluation(managerToken, { policyId: policy.id });
       expect((evalRes.exceptions ?? []) as unknown[]).toHaveLength(0);
       const claims = (evalRes.claims ?? []) as Array<Record<string, unknown>>;
@@ -272,7 +236,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
       await ingestDailyObservations(harness, managerToken, { sourceCode: 'FONTE_COMBINADA_NACIONAL', pixelId: farm.pixelId, startDate: '2026-12-01', dailyValuesMm: daily });
       await ingestDailyObservations(harness, managerToken, { sourceCode: 'ERA5_LAND', pixelId: farm.pixelId, startDate: '2026-12-01', dailyValuesMm: daily });
 
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       const evalRes = await harness.runEvaluation(managerToken, { policyId: policy.id });
       expect((evalRes.exceptions ?? []) as unknown[]).toHaveLength(0);
       const claims = (evalRes.claims ?? []) as Array<Record<string, unknown>>;
@@ -298,7 +262,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
       await ingestDailyObservations(harness, managerToken, { sourceCode: 'FONTE_COMBINADA_NACIONAL', pixelId: farm.pixelId, startDate: '2026-12-01', dailyValuesMm: daily });
       await ingestDailyObservations(harness, managerToken, { sourceCode: 'ERA5_LAND', pixelId: farm.pixelId, startDate: '2026-12-01', dailyValuesMm: daily });
 
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       const evalRes = await harness.runEvaluation(managerToken, { policyId: policy.id });
       expect((evalRes.exceptions ?? []) as unknown[]).toHaveLength(0);
       const claims = (evalRes.claims ?? []) as Array<Record<string, unknown>>;
@@ -335,7 +299,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
       await ingestDailyObservations(harness, managerToken, { sourceCode: 'FONTE_COMBINADA_NACIONAL', pixelId: farm.pixelId, startDate: '2026-12-01', dailyValuesMm: daily });
       await ingestDailyObservations(harness, managerToken, { sourceCode: 'ERA5_LAND', pixelId: farm.pixelId, startDate: '2026-12-01', dailyValuesMm: daily });
 
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       const evalRes = await harness.runEvaluation(managerToken, { policyId: policy.id });
       expect((evalRes.exceptions ?? []) as unknown[]).toHaveLength(0);
       const claims = (evalRes.claims ?? []) as Array<Record<string, unknown>>;
@@ -349,47 +313,45 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
   // Feature #3: Early Guaranteed Payout Boundaries (RN-95)
   // =========================================================================
   describe('Tier 2 — Feature #03 Boundaries: Early Guaranteed Payout (RN-95)', () => {
-    it('3.1 early dekad k < minElapsedDekads (2018-12-D1) does NOT trigger ADVANCE prematurely', async () => {
+    let advPolicyId: string;
+
+    it('3.1 early dekad k < minElapsedDekads (2026-11-D2) does NOT trigger ADVANCE prematurely', async () => {
       await harness.resetDemo(managerToken);
-      const res = await harness.runReplay(managerToken, {
-        season: '2018/19',
-        speed: 'decada',
-        dekadKey: '2018-12-D1',
+      const adv = await runAdvanceScenario(harness, managerToken, { runFinal: false });
+      advPolicyId = adv.policy.id;
+      const res = await harness.runEvaluation(managerToken, {
+        policyId: advPolicyId,
+        settlementPhase: 'ADVANCE',
+        dekadKey: '2026-11-D2',
       });
-      const advances = Number(res.advancesGenerated ?? 0);
-      expect(advances).toBe(0);
+      const claims = (res.claims ?? []) as Array<Record<string, unknown>>;
+      expect(claims.filter((c) => c.dekadKey === '2026-11-D2' && Number(c.netPayableKz ?? 0) > 0)).toHaveLength(0);
     });
 
     it('3.2 repeat ADVANCE evaluation on same dekadKey is idempotent (RN-51)', async () => {
-      await harness.resetDemo(managerToken);
-      await harness.runReplay(managerToken, { season: '2018/19', speed: 'decada', dekadKey: '2019-03-D2' });
-      const firstStatus = await harness.getReplayStatus(managerToken);
-      const firstCount = ((firstStatus.claims ?? []) as unknown[]).length;
-
-      await harness.runEvaluation(managerToken, {
-        campaignMode: 'REPLAY',
-        season: '2018/19',
+      const before = await getPolicyClaims(harness, managerToken, advPolicyId);
+      const res = await harness.runEvaluation(managerToken, {
+        policyId: advPolicyId,
         settlementPhase: 'ADVANCE',
-        dekadKey: '2019-03-D2',
+        dekadKey: ADVANCE_PRODUCT.advanceDekadKey,
       });
-      const secondStatus = await harness.getReplayStatus(managerToken);
-      const secondCount = ((secondStatus.claims ?? []) as unknown[]).length;
-      expect(secondCount).toBe(firstCount);
+      expect(Number(res.duplicatesRejected ?? 0)).toBeGreaterThanOrEqual(1);
+      const after = await getPolicyClaims(harness, managerToken, advPolicyId);
+      expect(after.length).toBe(before.length);
     });
 
-    it('3.3 FINAL_SETTLEMENT never goes negative when ADVANCE > full-season payout (no clawback)', async () => {
-      await harness.resetDemo(managerToken);
-      await harness.runReplay(managerToken, { season: '2018/19', speed: 'full' });
-      const status = await harness.getReplayStatus(managerToken);
-      const claims = (status.claims ?? []) as Array<Record<string, unknown>>;
+    it('3.3 FINAL_SETTLEMENT never goes negative after an ADVANCE (no clawback)', async () => {
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
+      await harness.runEvaluation(managerToken, { policyId: advPolicyId });
+      const claims = await getPolicyClaims(harness, managerToken, advPolicyId);
       for (const c of claims) {
         expect(Number(c.netPayableKz ?? 0)).toBeGreaterThanOrEqual(0);
       }
     });
 
-    it('3.4 2010/11 normal season replay never triggers any ADVANCE claim', async () => {
+    it('3.4 1999/00 normal season replay (CS-MILHO, adiantamento desligado) never triggers any ADVANCE claim', async () => {
       await harness.resetDemo(managerToken);
-      await harness.runReplay(managerToken, { season: '2010/11', speed: 'full' });
+      await harness.runReplay(managerToken, { season: '1999/00', speed: 'full' });
       const status = await harness.getReplayStatus(managerToken);
       const claims = (status.claims ?? []) as Array<Record<string, unknown>>;
       const adv = claims.filter((c) => c.settlementPhase === 'ADVANCE');
@@ -398,12 +360,11 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
 
     it('3.5 sum of ADVANCE + FINAL_SETTLEMENT never exceeds capitalKz', async () => {
       await harness.resetDemo(managerToken);
-      await harness.runReplay(managerToken, { season: '2018/19', speed: 'full' });
-      const status = await harness.getReplayStatus(managerToken);
-      const claims = (status.claims ?? []) as Array<Record<string, unknown>>;
-      const total = claims.reduce((sum, c) => sum + Number(c.netPayableKz ?? c.indemnityKz ?? 0), 0);
-      expect(total).toBeLessThanOrEqual(100000);
-      expect(total).toBe(93600);
+      const adv = await runAdvanceScenario(harness, managerToken);
+      const claims = await getPolicyClaims(harness, managerToken, adv.policy.id);
+      const total = claims.reduce((sum, c) => sum + Number(c.netPayableKz ?? 0), 0);
+      expect(total).toBeLessThanOrEqual(CS_MILHO_REFERENCE.capitalKz);
+      assertAdvanceAndFinal(claims, ADVANCE_PRODUCT.seasonTotalKz);
     });
   });
 
@@ -440,7 +401,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
       const client = await registerClient(harness, {}, managerToken);
       const farm = await createFarm(harness, client.accessToken);
       const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 50000 });
-      expect(Number(quote.totalPremiumKz)).toBe(5310);
+      expect(Number(quote.totalPremiumKz)).toBe(CS_MILHO_REFERENCE.totalPremium50kKz);
     });
 
     it('4.4 capitalKz = 100 000 (exact upper bound) succeeds', async () => {
@@ -448,7 +409,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
       const client = await registerClient(harness, {}, managerToken);
       const farm = await createFarm(harness, client.accessToken);
       const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
-      expect(Number(quote.totalPremiumKz)).toBe(10620);
+      expect(Number(quote.totalPremiumKz)).toBe(CS_MILHO_REFERENCE.totalPremiumKz);
     });
 
     it('4.5 negative or >100% subsidyPct rejected with 400/422', async () => {
@@ -499,10 +460,8 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
       const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
       const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
 
-      const daily = buildUniformDailySeries(500.0, 121);
-      await ingestDailyObservations(harness, managerToken, { sourceCode: 'FONTE_COMBINADA_NACIONAL', pixelId: farm.pixelId, startDate: '2026-12-01', dailyValuesMm: daily });
-      await ingestDailyObservations(harness, managerToken, { sourceCode: 'ERA5_LAND', pixelId: farm.pixelId, startDate: '2026-12-01', dailyValuesMm: daily });
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      await ingestMilhoSeason(harness, managerToken, farm.pixelId, 700.0);
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       await harness.runEvaluation(managerToken, { policyId: policy.id });
 
       const notifs = await harness
@@ -522,10 +481,8 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
       const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
       const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
 
-      const daily = buildUniformDailySeries(200.0, 121);
-      await ingestDailyObservations(harness, managerToken, { sourceCode: 'FONTE_COMBINADA_NACIONAL', pixelId: farm.pixelId, startDate: '2026-12-01', dailyValuesMm: daily });
-      await ingestDailyObservations(harness, managerToken, { sourceCode: 'ERA5_LAND', pixelId: farm.pixelId, startDate: '2026-12-01', dailyValuesMm: daily });
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      await ingestMilhoSeason(harness, managerToken, farm.pixelId, 300.0);
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       await harness.runEvaluation(managerToken, { policyId: policy.id });
 
       const claims = await harness
@@ -555,7 +512,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
 
     beforeAll(async () => {
       await harness.resetDemo(managerToken);
-      await harness.runReplay(managerToken, { season: '2012/13', speed: 'full' });
+      await harness.runReplay(managerToken, { season: '2016/17', speed: 'full' });
       const claimsRes = await harness
         .agent()
         .get('/api/v1/admin/claims')
@@ -626,7 +583,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
         .agent()
         .post('/api/v1/farms')
         .set('Authorization', `Bearer ${client.accessToken}`)
-        .send({ name: 'Luanda Farm', ...COORDS.LUANDA, declaredAreaHa: 1.5, declaredCrop: 'massango' });
+        .send({ name: 'Luanda Farm', ...COORDS.LUANDA, declaredAreaHa: 1.5, declaredCrop: 'milho' });
       assertRuleError(res, [400, 422], 'RN-02');
     });
 
@@ -636,7 +593,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
         .agent()
         .post('/api/v1/farms')
         .set('Authorization', `Bearer ${client.accessToken}`)
-        .send({ name: 'Ocean Farm', province: 'Cunene', municipality: 'Ombadja', lat: 0, lon: 0, declaredAreaHa: 1.5, declaredCrop: 'massango' });
+        .send({ name: 'Ocean Farm', province: 'Cuanza Sul', municipality: 'Cela', lat: 0, lon: 0, declaredAreaHa: 1.5, declaredCrop: 'milho' });
       assertRuleError(res, [400, 422], 'RN-02');
     });
 
@@ -646,7 +603,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
         .agent()
         .post('/api/v1/farms')
         .set('Authorization', `Bearer ${client.accessToken}`)
-        .send({ name: 'Bad Lat', province: 'Cunene', municipality: 'Ombadja', lat: -95, lon: 14.98, declaredAreaHa: 1.5, declaredCrop: 'massango' });
+        .send({ name: 'Bad Lat', province: 'Cuanza Sul', municipality: 'Cela', lat: -95, lon: 15.0, declaredAreaHa: 1.5, declaredCrop: 'milho' });
       expect([400, 422]).toContain(res.status);
     });
 
@@ -656,7 +613,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
         .agent()
         .post('/api/v1/farms')
         .set('Authorization', `Bearer ${client.accessToken}`)
-        .send({ name: 'Bad Lon', province: 'Cunene', municipality: 'Ombadja', lat: -16.74, lon: 185, declaredAreaHa: 1.5, declaredCrop: 'massango' });
+        .send({ name: 'Bad Lon', province: 'Cuanza Sul', municipality: 'Cela', lat: -11.29, lon: 185, declaredAreaHa: 1.5, declaredCrop: 'milho' });
       expect([400, 422]).toContain(res.status);
     });
 
@@ -783,19 +740,19 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
       const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
       const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
 
-      // Ingest 121 valid ERA5_LAND days BEFORE marking primary sources unavailable so RN-35 collapse block is genuinely tested
+      // Ingest the full 151-day ERA5_LAND season BEFORE marking primary sources unavailable so RN-35 collapse block is genuinely tested
       await ingestDailyObservations(harness, managerToken, {
         sourceCode: 'ERA5_LAND',
         pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: buildUniformDailySeries(200.0, 121),
+        startDate: CS_MILHO_WINDOW_START_2026,
+        dailyValuesMm: milhoSeasonSeries(300.0),
       });
 
       await harness.injectFailure(managerToken, { type: 'FONTE_INDISPONIVEL', sourceCode: 'FONTE_COMBINADA_NACIONAL' });
       await harness.injectFailure(managerToken, { type: 'FONTE_INDISPONIVEL', sourceCode: 'CHIRPS_V3_FINAL' });
       await harness.injectFailure(managerToken, { type: 'FONTE_INDISPONIVEL', sourceCode: 'CHIRPS_V3_PRELIM' });
 
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       const evalRes = await harness.runEvaluation(managerToken, { policyId: policy.id });
       const exceptions = (evalRes.exceptions ?? []) as Array<Record<string, unknown>>;
       const claims = (evalRes.claims ?? []) as Array<Record<string, unknown>>;
@@ -852,16 +809,16 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
         .agent()
         .post('/api/v1/demo/replay')
         .set('Authorization', `Bearer ${managerToken}`)
-        .send({ season: '2018/19', speed: 'warp' });
+        .send({ season: '2016/17', speed: 'warp' });
       expect([400, 422]).toContain(res.status);
     });
 
     it('10.4 consecutive replays reset cleanly via /demo/reset', async () => {
       await harness.resetDemo(managerToken);
-      await harness.runReplay(managerToken, { season: '2018/19', speed: 'full' });
+      await harness.runReplay(managerToken, { season: '2016/17', speed: 'full' });
       await harness.resetDemo(managerToken);
-      const res = await harness.runReplay(managerToken, { season: '2010/11', speed: 'full' });
-      expect(Number(res.accumulatedMm)).toBeCloseTo(707.4, 1);
+      const res = await harness.runReplay(managerToken, { season: '1999/00', speed: 'full' });
+      expect(String(res.accumulatedMm)).toBe(CS_MILHO_REFERENCE.rainfall1999_00);
     });
 
     it('10.5 CLIENT role rejected from POST /demo/replay with 403', async () => {
@@ -870,7 +827,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
         .agent()
         .post('/api/v1/demo/replay')
         .set('Authorization', `Bearer ${client.accessToken}`)
-        .send({ season: '2018/19', speed: 'full' })
+        .send({ season: '2016/17', speed: 'full' })
         .expect(403);
     });
   });
@@ -1237,7 +1194,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
     it('17.1 PAYMENT_FAIL causes PaymentOrder status = FALHADO', async () => {
       await harness.resetDemo(managerToken);
       await harness.injectFailure(managerToken, { type: 'PAYMENT_FAIL' });
-      await harness.runReplay(managerToken, { season: '2012/13', speed: 'full' });
+      await harness.runReplay(managerToken, { season: '2016/17', speed: 'full' });
 
       const payRes = await harness
         .agent()
@@ -1346,7 +1303,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
         .agent()
         .post('/api/v1/farms')
         .set('Authorization', `Bearer ${client.accessToken}`)
-        .send({ name: 'Tiny', ...COORDS.OMBADJA, declaredAreaHa: 0.24, declaredCrop: 'massango' });
+        .send({ name: 'Tiny', ...COORDS.CELA_EEAC, declaredAreaHa: 0.24, declaredCrop: 'milho' });
       assertRuleError(res, [400, 422], 'RN-06');
     });
 
@@ -1356,7 +1313,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
         .agent()
         .post('/api/v1/farms')
         .set('Authorization', `Bearer ${client.accessToken}`)
-        .send({ name: 'Huge', ...COORDS.OMBADJA, declaredAreaHa: 5.01, declaredCrop: 'massango' });
+        .send({ name: 'Huge', ...COORDS.CELA_EEAC, declaredAreaHa: 5.01, declaredCrop: 'milho' });
       assertRuleError(res, [400, 422], 'RN-06');
     });
 
@@ -1372,14 +1329,14 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
       expect(Number(farm.declaredAreaHa)).toBeCloseTo(5.0, 2);
     });
 
-    it('19.5 crop mismatch (cafe on Ombadja Product A) rejected with rule RN-03', async () => {
+    it('19.5 crop mismatch (cafe on the Cela CS-MILHO pilot) rejected with rule RN-03', async () => {
       await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
       const client = await registerClient(harness, {}, managerToken);
       const farmRes = await harness
         .agent()
         .post('/api/v1/farms')
         .set('Authorization', `Bearer ${client.accessToken}`)
-        .send({ name: 'Cafe Farm', ...COORDS.OMBADJA, declaredAreaHa: 1.5, declaredCrop: 'cafe' });
+        .send({ name: 'Cafe Farm', ...COORDS.CELA_EEAC, declaredAreaHa: 1.5, declaredCrop: 'cafe' });
 
       if (farmRes.status === 201 || farmRes.status === 200) {
         const quoteRes = await harness
@@ -1580,21 +1537,24 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
     it('22.5 published version and active policy immutability (RN-23 / RN-24)', async () => {
       await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
       const prod = await createAndPublishProduct(harness, managerToken, {
-        regionName: 'Cunene — Ombadja',
-        climateZoneCode: 'R5',
-        crop: 'massango',
+        regionName: 'Cuanza Sul',
+        climateZoneCode: 'R3',
+        crop: CS_MILHO_REFERENCE.crop,
         direction: 'SECA',
         curveMode: 'LINEAR',
-        triggerT: '310.0',
-        exitE: '185.0',
+        triggerT: ADVANCE_PRODUCT.triggerT,
+        exitE: ADVANCE_PRODUCT.exitE,
+        windowId: ADVANCE_PRODUCT.windowId,
+        startMonthDay: '11-01',
+        endMonthDay: '03-31',
         breakpoints: [
-          { rainfallMm: '310.0', payoutPct: '0', severity: 'SEM_EVENTO' },
-          { rainfallMm: '185.0', payoutPct: '100', severity: 'MAXIMA' },
+          { rainfallMm: ADVANCE_PRODUCT.triggerT, payoutPct: '0', severity: 'SEM_EVENTO' },
+          { rainfallMm: ADVANCE_PRODUCT.exitE, payoutPct: '100', severity: 'MAXIMA' },
         ],
       });
 
       const client = await registerClient(harness, {}, managerToken);
-      const farm = await createFarm(harness, client.accessToken, COORDS.OMBADJA);
+      const farm = await createFarm(harness, client.accessToken, COORDS.CELA_EEAC);
       const q = await createQuote(harness, client.accessToken, {
         farmId: farm.id,
         productVersionId: prod.versionId,
@@ -1602,7 +1562,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
       });
       const p = await acceptAndPayPolicy(harness, client.accessToken, q.id);
 
-      // Publish v2 with different trigger T=250.0
+      // Publish v2 with different trigger T=500.0
       const v2Res = await harness
         .agent()
         .post(`/api/v1/admin/products/${prod.productId}/versions`)
@@ -1614,9 +1574,9 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
             productCode: prod.code,
             version: 2,
             inametParams: {
-              regionName: 'Cunene — Ombadja',
-              climateZoneCode: 'R5',
-              crop: 'massango',
+              regionName: 'Cuanza Sul',
+              climateZoneCode: 'R3',
+              crop: CS_MILHO_REFERENCE.crop,
               agriculturalCalendar: 'Out–Mai',
               cycleDurationDays: 120,
               phenologicalPhases: ['Floração'],
@@ -1635,18 +1595,18 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
             defaultSubsidyPct: '60',
             windows: [
               {
-                windowId: 'JANELA_UNICA',
-                label: 'Dez-Mar',
-                startMonthDay: '12-01',
+                windowId: ADVANCE_PRODUCT.windowId,
+                label: 'Milho (1 Nov – 31 Mar)',
+                startMonthDay: '11-01',
                 endMonthDay: '03-31',
                 weightPct: '100',
                 direction: 'SECA',
-                triggerT: '250.0',
-                exitE: '150.0',
+                triggerT: '500.0',
+                exitE: '300.0',
                 curveMode: 'LINEAR',
                 breakpoints: [
-                  { rainfallMm: '250.0', payoutPct: '0', severity: 'SEM_EVENTO' },
-                  { rainfallMm: '150.0', payoutPct: '100', severity: 'MAXIMA' },
+                  { rainfallMm: '500.0', payoutPct: '0', severity: 'SEM_EVENTO' },
+                  { rainfallMm: '300.0', payoutPct: '100', severity: 'MAXIMA' },
                 ],
               },
             ],
@@ -1670,7 +1630,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
         .send({});
       assertRuleError(repubRes, [400, 409, 422], 'RN-23');
 
-      // Active policy remains bound to v1 (status ACTIVA, T=310)
+      // Active policy remains bound to v1 (status ACTIVA, T=550)
       const polDetail = await harness
         .agent()
         .get(`/api/v1/policies/${p.id}`)
@@ -1684,7 +1644,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
         .get(`/api/v1/policies/${p.id}/index`)
         .set('Authorization', `Bearer ${client.accessToken}`)
         .expect(200);
-      expect(Number((idxRes.body as { triggerT: string | number }).triggerT)).toBe(310);
+      expect(Number((idxRes.body as { triggerT: string | number }).triggerT)).toBe(Number(ADVANCE_PRODUCT.triggerT));
     });
   });
 
@@ -1692,7 +1652,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
   // Feature #23: Coverage 90% & Preliminary Band Boundaries (RN-33, RN-34)
   // =========================================================================
   describe('Tier 2 — Feature #23 Boundaries: 90% Coverage & Prelim Wait (RN-33, RN-34)', () => {
-    it('23.1 108 of 121 valid days (89.26% < 90%) blocks auto-payout and opens DADOS_INSUFICIENTES (RN-33)', async () => {
+    it('23.1 135 of 151 valid days (89.40% < 90%) blocks auto-payout and opens DADOS_INSUFICIENTES (RN-33)', async () => {
       await harness.resetDemo(managerToken);
       await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
       const client = await registerClient(harness, {}, managerToken);
@@ -1700,27 +1660,26 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
       const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
       const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
 
-      const partialDaily = buildUniformDailySeries(200.0, 108);
       await ingestDailyObservations(harness, managerToken, {
         sourceCode: 'FONTE_COMBINADA_NACIONAL',
         pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: partialDaily,
+        startDate: CS_MILHO_WINDOW_START_2026,
+        dailyValuesMm: buildUniformDailySeries(300.0, 135),
       });
       await ingestDailyObservations(harness, managerToken, {
         sourceCode: 'ERA5_LAND',
         pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: buildUniformDailySeries(200.0, 121),
+        startDate: CS_MILHO_WINDOW_START_2026,
+        dailyValuesMm: milhoSeasonSeries(300.0),
       });
 
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       const evalRes = await harness.runEvaluation(managerToken, { policyId: policy.id });
       const exceptions = (evalRes.exceptions ?? []) as Array<Record<string, unknown>>;
       expect(exceptions.some((e) => e.reason === 'DADOS_INSUFICIENTES')).toBe(true);
     });
 
-    it('23.2 109 of 121 valid days (90.08% >= 90%) passes RN-33 and evaluates automatically', async () => {
+    it('23.2 136 of 151 valid days (90.07% >= 90%) passes RN-33 and evaluates automatically', async () => {
       await harness.resetDemo(managerToken);
       await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
       const client = await registerClient(harness, {}, managerToken);
@@ -1728,28 +1687,28 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
       const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
       const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
 
-      const valid109 = buildUniformDailySeries(250.0, 109);
+      // 400 mm em 136 dias: I = 54.27% < 60% -> 50%
       await ingestDailyObservations(harness, managerToken, {
         sourceCode: 'FONTE_COMBINADA_NACIONAL',
         pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: valid109,
+        startDate: CS_MILHO_WINDOW_START_2026,
+        dailyValuesMm: buildUniformDailySeries(400.0, 136),
       });
       await ingestDailyObservations(harness, managerToken, {
         sourceCode: 'ERA5_LAND',
         pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: buildUniformDailySeries(250.0, 121),
+        startDate: CS_MILHO_WINDOW_START_2026,
+        dailyValuesMm: milhoSeasonSeries(400.0),
       });
 
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       const evalRes = await harness.runEvaluation(managerToken, { policyId: policy.id });
       const claims = (evalRes.claims ?? []) as Array<Record<string, unknown>>;
       expect(claims.length).toBe(1);
-      expect(Number(claims[0].indemnityKz)).toBe(48000);
+      expect(Number(claims[0].indemnityKz)).toBe(50000);
     });
 
-    it('23.3 prelim inside uncertainty band [279, 341] (e.g. 279.0 mm) waits for CHIRPS_V3_FINAL (RN-34)', async () => {
+    it('23.3 prelim inside uncertainty band [0.9T, 1.1T] = [497.475, 608.025] (e.g. 497.5 mm) waits for CHIRPS_V3_FINAL (RN-34)', async () => {
       await harness.resetDemo(managerToken);
       await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
       const client = await registerClient(harness, {}, managerToken);
@@ -1757,21 +1716,20 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
       const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
       const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
 
-      const daily = buildUniformDailySeries(279.0, 121);
       await ingestDailyObservations(harness, managerToken, {
         sourceCode: 'CHIRPS_V3_PRELIM',
         pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: daily,
+        startDate: CS_MILHO_WINDOW_START_2026,
+        dailyValuesMm: milhoSeasonSeries(497.5),
       });
       await ingestDailyObservations(harness, managerToken, {
         sourceCode: 'ERA5_LAND',
         pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: daily,
+        startDate: CS_MILHO_WINDOW_START_2026,
+        dailyValuesMm: milhoSeasonSeries(497.5),
       });
 
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       const evalRes = await harness.runEvaluation(managerToken, { policyId: policy.id });
       const exceptions = (evalRes.exceptions ?? []) as Array<Record<string, unknown>>;
       expect(exceptions.filter((e) => e.reason === 'DADOS_INSUFICIENTES')).toHaveLength(0);
@@ -1780,7 +1738,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
       expect(approved.length).toBe(0);
     });
 
-    it('23.4 prelim outside uncertainty band (278.9 mm < 279.0) settles immediately (RN-34)', async () => {
+    it('23.4 prelim outside uncertainty band (497.4 mm < 497.475) settles immediately (RN-34)', async () => {
       await harness.resetDemo(managerToken);
       await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
       const client = await registerClient(harness, {}, managerToken);
@@ -1788,24 +1746,24 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
       const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
       const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
 
-      const daily = buildUniformDailySeries(278.9, 121);
       await ingestDailyObservations(harness, managerToken, {
         sourceCode: 'CHIRPS_V3_PRELIM',
         pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: daily,
+        startDate: CS_MILHO_WINDOW_START_2026,
+        dailyValuesMm: milhoSeasonSeries(497.4),
       });
       await ingestDailyObservations(harness, managerToken, {
         sourceCode: 'ERA5_LAND',
         pixelId: farm.pixelId,
-        startDate: '2026-12-01',
-        dailyValuesMm: daily,
+        startDate: CS_MILHO_WINDOW_START_2026,
+        dailyValuesMm: milhoSeasonSeries(497.4),
       });
 
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       const evalRes = await harness.runEvaluation(managerToken, { policyId: policy.id });
       const claims = (evalRes.claims ?? []) as Array<Record<string, unknown>>;
       expect(claims.length).toBe(1);
+      expect(Number(claims[0].indemnityKz)).toBe(25000); // 497.4 mm = 67.49% < 75% -> 25%
     });
 
     it('23.5 INVALID readings mixed with valid readings reduce validDays count below 90%', async () => {
@@ -1818,23 +1776,23 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
 
       const invalidVersion = `tier2-23-5-${nextSeq()}`;
       try {
-        // 100 valid + 21 invalid (-5.0) = 82.6% valid (< 90%)
-        const mixed = [...buildUniformDailySeries(200.0, 100), ...new Array<number>(21).fill(-5.0)];
+        // 130 valid + 21 invalid (-5.0) = 86.1% valid (< 90%)
+        const mixed = [...buildUniformDailySeries(300.0, 130), ...new Array<number>(21).fill(-5.0)];
         await ingestDailyObservations(harness, managerToken, {
           sourceCode: 'FONTE_COMBINADA_NACIONAL',
           datasetVersion: invalidVersion,
           pixelId: farm.pixelId,
-          startDate: '2026-12-01',
+          startDate: CS_MILHO_WINDOW_START_2026,
           dailyValuesMm: mixed,
         });
         await ingestDailyObservations(harness, managerToken, {
           sourceCode: 'ERA5_LAND',
           pixelId: farm.pixelId,
-          startDate: '2026-12-01',
-          dailyValuesMm: buildUniformDailySeries(200.0, 121),
+          startDate: CS_MILHO_WINDOW_START_2026,
+          dailyValuesMm: milhoSeasonSeries(300.0),
         });
 
-        await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+        await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
         const evalRes = await harness.runEvaluation(managerToken, { policyId: policy.id });
         const exceptions = (evalRes.exceptions ?? []) as Array<Record<string, unknown>>;
         expect(exceptions.some((e) => e.reason === 'DADOS_INSUFICIENTES')).toBe(true);
@@ -1843,8 +1801,8 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
           sourceCode: 'FONTE_COMBINADA_NACIONAL',
           datasetVersion: invalidVersion,
           pixelId: farm.pixelId,
-          startDate: '2026-12-01',
-          dailyValuesMm: new Array<number>(121).fill(0.0),
+          startDate: CS_MILHO_WINDOW_START_2026,
+          dailyValuesMm: new Array<number>(CS_MILHO_REFERENCE.windowDays).fill(0.0),
           isSimulated: true,
         });
         await harness.resetDemo(managerToken);
@@ -1856,7 +1814,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
   // Feature #24: Conflict, Idempotency & Portfolio Cap (RN-36, RN-51, RN-54)
   // =========================================================================
   describe('Tier 2 — Feature #24 Boundaries: Conflicts, Idempotency & Caps', () => {
-    it('24.1 conflict boundary R_dec=330 vs R_conf=235 (delta=75) opens CONFLITO_FONTES (RN-36)', async () => {
+    it('24.1 conflict boundary R_dec=600 (>= T) vs R_conf=479.0 (<= T - δ = 479.05, δ = 73.7) opens CONFLITO_FONTES (RN-36)', async () => {
       await harness.resetDemo(managerToken);
       await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
       const client = await registerClient(harness, {}, managerToken);
@@ -1864,16 +1822,15 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
       const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
       const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
 
-      await ingestDailyObservations(harness, managerToken, { sourceCode: 'FONTE_COMBINADA_NACIONAL', pixelId: farm.pixelId, startDate: '2026-12-01', dailyValuesMm: buildUniformDailySeries(330.0, 121) });
-      await ingestDailyObservations(harness, managerToken, { sourceCode: 'ERA5_LAND', pixelId: farm.pixelId, startDate: '2026-12-01', dailyValuesMm: buildUniformDailySeries(235.0, 121) });
+      await ingestMilhoSeason(harness, managerToken, farm.pixelId, 600.0, 479.0);
 
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       const evalRes = await harness.runEvaluation(managerToken, { policyId: policy.id });
       const exceptions = (evalRes.exceptions ?? []) as Array<Record<string, unknown>>;
       expect(exceptions.some((e) => e.reason === 'CONFLITO_FONTES')).toBe(true);
     });
 
-    it('24.2 non-conflict boundary R_dec=330 vs R_conf=236 (> 235) evaluates 0 Kz without conflict', async () => {
+    it('24.2 non-conflict boundary R_dec=600 vs R_conf=479.1 (> 479.05) evaluates 0 Kz without conflict', async () => {
       await harness.resetDemo(managerToken);
       await harness.setClock(managerToken, { isoDate: '2026-10-15T10:00:00Z', mode: 'SIMULATED' });
       const client = await registerClient(harness, {}, managerToken);
@@ -1881,10 +1838,9 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
       const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
       const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
 
-      await ingestDailyObservations(harness, managerToken, { sourceCode: 'FONTE_COMBINADA_NACIONAL', pixelId: farm.pixelId, startDate: '2026-12-01', dailyValuesMm: buildUniformDailySeries(330.0, 121) });
-      await ingestDailyObservations(harness, managerToken, { sourceCode: 'ERA5_LAND', pixelId: farm.pixelId, startDate: '2026-12-01', dailyValuesMm: buildUniformDailySeries(236.0, 121) });
+      await ingestMilhoSeason(harness, managerToken, farm.pixelId, 600.0, 479.1);
 
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       const evalRes = await harness.runEvaluation(managerToken, { policyId: policy.id });
       const exceptions = (evalRes.exceptions ?? []) as Array<Record<string, unknown>>;
       expect(exceptions.filter((e) => e.reason === 'CONFLITO_FONTES').length).toBe(0);
@@ -1898,11 +1854,9 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
       const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
       const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
 
-      const daily = buildUniformDailySeries(261.4, 121);
-      await ingestDailyObservations(harness, managerToken, { sourceCode: 'FONTE_COMBINADA_NACIONAL', pixelId: farm.pixelId, startDate: '2026-12-01', dailyValuesMm: daily });
-      await ingestDailyObservations(harness, managerToken, { sourceCode: 'ERA5_LAND', pixelId: farm.pixelId, startDate: '2026-12-01', dailyValuesMm: daily });
+      await ingestMilhoSeason(harness, managerToken, farm.pixelId, 500.0);
 
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       await harness.runEvaluation(managerToken, { policyId: policy.id });
       const second = await harness.runEvaluation(managerToken, { policyId: policy.id });
       expect(Number(second.duplicatesRejected ?? 0)).toBeGreaterThanOrEqual(1);
@@ -1930,13 +1884,11 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
         policies.push({ id: p.id, pixelId: f.pixelId });
       }
 
-      const severe = buildUniformDailySeries(150.0, 121);
       for (const pixelId of Array.from(new Set(policies.map((p) => p.pixelId)))) {
-        await ingestDailyObservations(harness, managerToken, { sourceCode: 'FONTE_COMBINADA_NACIONAL', pixelId, startDate: '2026-12-01', dailyValuesMm: severe });
-        await ingestDailyObservations(harness, managerToken, { sourceCode: 'ERA5_LAND', pixelId, startDate: '2026-12-01', dailyValuesMm: severe });
+        await ingestMilhoSeason(harness, managerToken, pixelId, 250.0); // 33.92% < 45% -> 100%
       }
 
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       await harness.runEvaluation(managerToken, { campaignMode: 'PRODUCTION' });
 
       const excRes = await harness
@@ -1956,7 +1908,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
       const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
       const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
 
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       const evalRes = await harness.runEvaluation(managerToken, { policyId: policy.id });
       const exceptions = (evalRes.exceptions ?? []) as Array<Record<string, unknown>>;
       expect(exceptions.some((e) => e.reason === 'DADOS_INSUFICIENTES')).toBe(true);
@@ -1977,9 +1929,8 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
       const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
       const policy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
 
-      await ingestDailyObservations(harness, managerToken, { sourceCode: 'FONTE_COMBINADA_NACIONAL', pixelId: farm.pixelId, startDate: '2026-12-01', dailyValuesMm: buildUniformDailySeries(330.0, 121) });
-      await ingestDailyObservations(harness, managerToken, { sourceCode: 'ERA5_LAND', pixelId: farm.pixelId, startDate: '2026-12-01', dailyValuesMm: buildUniformDailySeries(220.0, 121) });
-      await harness.setClock(managerToken, { isoDate: '2027-04-01T10:00:00Z', mode: 'SIMULATED' });
+      await ingestMilhoSeason(harness, managerToken, farm.pixelId, 600.0, 400.0);
+      await harness.setClock(managerToken, { isoDate: CS_MILHO_EVALUATION_ISO, mode: 'SIMULATED' });
       const evalRes = await harness.runEvaluation(managerToken, { policyId: policy.id });
       const exceptions = (evalRes.exceptions ?? []) as Array<{ id: string }>;
       openCaseId = exceptions[0].id;
@@ -2044,7 +1995,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
     it('26.1 allows retries 1..3 and blocks 4th retry with rule RN-71', async () => {
       await harness.resetDemo(managerToken);
       await harness.injectFailure(managerToken, { type: 'PAYMENT_FAIL' });
-      await harness.runReplay(managerToken, { season: '2012/13', speed: 'full' });
+      await harness.runReplay(managerToken, { season: '2016/17', speed: 'full' });
 
       const payRes = await harness
         .agent()
@@ -2077,7 +2028,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
 
     it('26.2 retrying an already CONFIRMADO payment rejected with 400/409', async () => {
       await harness.resetDemo(managerToken);
-      await harness.runReplay(managerToken, { season: '2012/13', speed: 'full' });
+      await harness.runReplay(managerToken, { season: '2016/17', speed: 'full' });
       const payRes = await harness
         .agent()
         .get('/api/v1/admin/payments')
@@ -2104,9 +2055,9 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
 
     it('26.4 duplicate evaluation produces only 1 PaymentOrder per claimId (RN-70)', async () => {
       await harness.resetDemo(managerToken);
-      await harness.runReplay(managerToken, { season: '2012/13', speed: 'full' });
+      await harness.runReplay(managerToken, { season: '2016/17', speed: 'full' });
       const before = ((await harness.agent().get('/api/v1/admin/payments').set('Authorization', `Bearer ${managerToken}`).expect(200)).body as unknown[]).length;
-      await harness.runEvaluation(managerToken, { campaignMode: 'REPLAY', season: '2012/13' });
+      await harness.runEvaluation(managerToken, { campaignMode: 'REPLAY', season: '2016/17' });
       const after = ((await harness.agent().get('/api/v1/admin/payments').set('Authorization', `Bearer ${managerToken}`).expect(200)).body as unknown[]).length;
       expect(after).toBe(before);
     });
@@ -2177,7 +2128,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
         .expect(200);
       const before = beforeRes.body as { activePoliciesCount: number; claimsCount: number };
 
-      await harness.runReplay(managerToken, { season: '2018/19', speed: 'full' });
+      await harness.runReplay(managerToken, { season: '2016/17', speed: 'full' });
 
       const afterRes = await harness
         .agent()
@@ -2192,14 +2143,14 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
 
     it('28.2 REPLAY losses never contaminate PRODUCTION /admin/portfolio/stress', async () => {
       const before = (await harness.agent().get('/api/v1/admin/portfolio/stress').set('Authorization', `Bearer ${managerToken}`).expect(200)).body;
-      await harness.runReplay(managerToken, { season: '2018/19', speed: 'full' });
+      await harness.runReplay(managerToken, { season: '2016/17', speed: 'full' });
       const after = (await harness.agent().get('/api/v1/admin/portfolio/stress').set('Authorization', `Bearer ${managerToken}`).expect(200)).body;
       expect(after).toEqual(before);
     });
 
     it('28.3 GET /admin/dashboard?campaignMode=REPLAY shows REPLAY activity', async () => {
       await harness.resetDemo(managerToken);
-      await harness.runReplay(managerToken, { season: '2018/19', speed: 'full' });
+      await harness.runReplay(managerToken, { season: '2016/17', speed: 'full' });
       const res = await harness
         .agent()
         .get('/api/v1/admin/dashboard')
@@ -2233,7 +2184,9 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
         falsePositive: 0,
         falseNegative: 0,
         trueNegative: 0,
-        conflictRatePct: '0.00',
+        // RN-88: sem segunda fonte nas estações, o estado é PENDENTE e não há taxa inventada
+        status: 'PENDENTE',
+        conflictRatePct: null,
       });
     });
   });
@@ -2268,7 +2221,7 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
       const quote = await createQuote(harness, client.accessToken, { farmId: farm.id, capitalKz: 100000 });
       const prodPolicy = await acceptAndPayPolicy(harness, client.accessToken, quote.id);
 
-      await harness.runReplay(managerToken, { season: '2018/19', speed: 'full' });
+      await harness.runReplay(managerToken, { season: '2016/17', speed: 'full' });
       await harness.resetDemo(managerToken);
 
       const replayClaims = (await harness.agent().get('/api/v1/admin/claims').query({ campaignMode: 'REPLAY' }).set('Authorization', `Bearer ${managerToken}`).expect(200)).body as unknown[];
@@ -2303,8 +2256,8 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
 
     it('29.5 RN-51 idempotency remains enforced in REPLAY mode', async () => {
       await harness.resetDemo(managerToken);
-      await harness.runReplay(managerToken, { season: '2012/13', speed: 'full' });
-      const second = await harness.runEvaluation(managerToken, { campaignMode: 'REPLAY', season: '2012/13' });
+      await harness.runReplay(managerToken, { season: '2016/17', speed: 'full' });
+      const second = await harness.runEvaluation(managerToken, { campaignMode: 'REPLAY', season: '2016/17' });
       expect(Number(second.duplicatesRejected ?? 0)).toBeGreaterThanOrEqual(1);
     });
   });
