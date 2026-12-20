@@ -8,5 +8,6 @@ import { OutlookService } from './outlook.service';
   imports: [FarmsModule, SourcesModule],
   controllers: [OutlookController],
   providers: [OutlookService],
+  exports: [OutlookService],
 })
 export class OutlookModule {}

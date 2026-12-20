@@ -138,6 +138,8 @@ Todas sob `/api/v1` (`app.setGlobalPrefix`), JSON, autenticação Bearer (JWT). 
 | GET | `/ops/exceptions?reason=` | Fila de excepções (dados insuficientes, fonte indisponível, conflito, limite de carteira, reclamação, **segunda opinião**) | O | 10 | P0 |
 | GET | `/ops/exceptions/{id}` | Caso com evidências de cada fonte | O | 10 | P0 |
 | POST | `/ops/exceptions/{id}/decision` | Aprovar (fonte escolhida) / recusar / aguardar (prazo); justificação obrigatória (RN-81, RN-82); numa RECLAMACAO, `clientReply` em linguagem simples obrigatório para aprovar ou recusar (RN-83) | O | 10 | P0 |
+| GET | `/admin/jobs` | Tarefas automáticas: agenda, última execução (`OK`/`FALHOU`/`SEM_DADOS`/`NUNCA`), mensagem e próxima execução; cada corrida na auditoria (`JOB_RUN`) | G, O | 10 | P0 |
+| POST | `/admin/jobs/{code}/run` | Correr uma tarefa já (botão «Forçar») | G | 10 | P1 |
 
 ### 2.5 Modo demonstração (só com `DEMO_MODE=true`)
 

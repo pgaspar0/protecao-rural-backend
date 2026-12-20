@@ -1,5 +1,4 @@
 import { HttpStatus, Injectable, Logger } from '@nestjs/common';
-import { Cron } from '@nestjs/schedule';
 import {
   CampaignMode,
   Claim,
@@ -2216,73 +2215,6 @@ export class EvaluationService {
     return verifyVerificationReceipt(payload as unknown as VerificationReceipt);
   }
 
-  // =========================================================================
-  // 10 Scheduled Tasks (docs/TAREFAS-e-rotas.md §2.7)
-  // =========================================================================
-
-  @Cron('0 1 * * *')
-  async ingestPrimary(): Promise<void> {
-    this.logger.debug('Cron ingest_primary tick');
-  }
-
-  @Cron('0 2 * * *')
-  async ingestConfirmation(): Promise<void> {
-    this.logger.debug('Cron ingest_confirmation tick');
-  }
-
-  @Cron('0 3 * * *')
-  async checkQuality(): Promise<void> {
-    this.logger.debug('Cron check_quality tick');
-  }
-
-  @Cron('0 9 28-31 * *')
-  async sendAlerts(): Promise<void> {
-    this.logger.debug('Cron send_alerts tick');
-  }
-
-  @Cron('0 4 1 4 *')
-  async evaluateWindowCron(): Promise<void> {
-    try {
-      await this.runEvaluation(
-        { campaignMode: CampaignMode.PRODUCTION },
-        { role: 'SYSTEM' },
-      );
-    } catch (err) {
-      this.logger.warn(`Cron evaluate_window skipped: ${String(err)}`);
-    }
-  }
-
-  @Cron('15 4 * * *')
-  async createPayments(): Promise<void> {
-    this.logger.debug('Cron create_payments tick');
-  }
-
-  @Cron('30 4 * * *')
-  async notifyCron(): Promise<void> {
-    this.logger.debug('Cron notify tick');
-  }
-
-  @Cron('45 4 * * *')
-  async deriveIndicators(): Promise<void> {
-    this.logger.debug('Cron derive_indicators tick');
-  }
-
-  @Cron('0 5 * * *')
-  async secondOpinionCron(): Promise<void> {
-    this.logger.debug('Cron second_opinion tick');
-  }
-
-  @Cron('0 6 1 * *')
-  async ingestLandUse(): Promise<void> {
-    try {
-      this.climateData.resolveFarmLocation({
-        province: 'Cuanza Sul',
-        municipality: 'Cela',
-        lat: -11.3,
-        lon: 15.05,
-      });
-    } catch (err) {
-      this.logger.warn(`Cron ingest_land_use skipped: ${String(err)}`);
-    }
-  }
+  // As tarefas agendadas (recolha, qualidade, decisão diária, pagamentos, avisos) estão em
+  // src/modules/jobs/jobs.service.ts e aparecem em GET /admin/jobs.
 }

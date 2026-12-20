@@ -2137,6 +2137,55 @@
         ]
       }
     },
+    "/api/v1/admin/jobs": {
+      "get": {
+        "operationId": "JobsController_list",
+        "summary": "Tarefas automáticas: agenda, última execução (OK, FALHOU, SEM_DADOS ou NUNCA), mensagem e próxima execução",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Jobs (tarefas automáticas)"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/jobs/{code}/run": {
+      "post": {
+        "operationId": "JobsController_run",
+        "summary": "Corre uma tarefa já (o resultado fica na auditoria, acção JOB_RUN)",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Jobs (tarefas automáticas)"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/demo/clock": {
       "get": {
         "operationId": "DemoController_getClock",

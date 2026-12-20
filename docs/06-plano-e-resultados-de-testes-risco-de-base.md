@@ -1,42 +1,119 @@
 # 06 — Plano e Resultados de Testes, Risco de Base e Casos de Erro
 
-**Entregável Oficial:** *"Resultados dos testes, incluindo o risco de base, falhas de dados e casos de erro"*  
-**Hackathon NOSSA Seguros · Protecção Rural · 3.ª Edição** · Versão 1.0 (20/11/2026)
+**Entregável oficial:** *«Resultados dos testes, incluindo o risco de base, falhas de dados e casos de erro»*
+**Hackathon NOSSA Seguros · Protecção Rural · 3.ª Edição** · Versão 2.0 (20/12/2026): piloto Cuanza Sul (seca) e Icolo e Bengo (cheias).
 
 ---
 
-## 1. Análise de Risco de Base: Os Quatro Quadrantes (`RN-88`)
+## 1. Risco de base: o que o seguro mede e o que não mede (`RN-88`)
 
-Um seguro paramétrico mede um índice climático, não a perda física directa. Assumimos e medimos explicitamente os **quatro quadrantes possíveis**, usando séries históricas de chuva (`CHIRPS v3`, `ERA5-Land`), anos de seca documentados no Cunene (`2012/13`, `2015/16`, `2018/19`, `2020/21`, `2023/24`), NDVI de satélite (**escala oficial GGPEN Tech-Agro**, Landsat/MODIS/Sentinel) e relevo (`elevação`, `declive %`, `drenagem`):
+Um seguro paramétrico paga pela **chuva medida na estação INAMET de referência** (até 20 km da lavra), não pela perda medida na lavra. Por isso há quatro casos possíveis:
 
-| Decisão do Gatilho | Houve Perda / Stress Severo (`NDVI Tech-Agro ≤ 0.33` ou Seca Oficial) | Não Houve Perda (`NDVI Tech-Agro > 0.33`) |
+| | Houve perda na lavra | Não houve perda |
 |---|---|---|
-| **Paga (`R ≤ 310 mm`)** | **Quadrante 1 — Acerto Positivo (Verdadeiro Positivo):** ex. `2018/19` (`195,3 mm` → `91 760 Kz`), `2012/13` (`261,4 mm` → `38 880 Kz`). | **Quadrante 2 — Falso Positivo:** pagou sem perda severa (ex.: lavra em baixa com acumulação de água ou variedade precoce). |
-| **Não Paga (`R > 310 mm`)** | **Quadrante 3 — Falso Negativo (Risco de Base Crítico):** chuva total normal, mas má distribuição (`CDD ≥ 15 dias` na floração) ou escoamento em encosta (`slopePct ≥ 4%`). **Mitigado pela Segunda Opinião (`RN-85`)**, que abre excepção no Operador com evidência `Tech-Agro`. | **Quadrante 4 — Acerto Negativo (Verdadeiro Negativo):** ex. `2010/11` (`724,0 mm` → `0 Kz`). |
+| **O seguro paga** | Q1 — acerto | Q3 — paga sem perda (falso positivo) |
+| **O seguro não paga** | Q2 — perda sem pagamento (**risco de base**: o caso que mais prejudica o agricultor) | Q4 — acerto |
 
-### Medidas Integradas de Redução do Risco de Base
-1. **Localização por píxel (`~5,5 km`) + estação INAMET** em vez de média provincial.
-2. **Pagamento Antecipado Garantido (`RN-95`)**: reduz o atraso temporal entre a falha da chuva e o socorro financeiro antes da venda forçada de gado.
-3. **Segunda Opinião Explicável (`RN-85`)**: sinaliza para análise humana casos onde `k ≥ 3` de `6` indicadores complementares (`NDVI Tech-Agro < 0.33`, `SPI-3`, `CDD`, `P30`, `Humidade Solo`, `Declive`) divergem da chuva acumulada.
-4. **Explicação transparente em `C4`**: o agricultor sabe à partida quando o seguro não paga.
+### 1.1 Épocas históricas em que o seguro teria pago (`burning cost`, Anexo A.2)
+
+**CS-MILHO, Cela EEAC** (1/11–31/3, normal `737,0 mm`, seca quando `I < 75/60/45%`; 34 épocas válidas, 1991–2025):
+
+| Época | Chuva | I | Pagamento |
+|---|---|---|---|
+| 2000/01 | 532,3 mm | 72,23% | 25% |
+| 2011/12 | 486,9 mm | 66,06% | 25% |
+| 2016/17 | 445,1 mm | 60,39% | 25% (é a réplica de demonstração: `25 000 Kz` em `100 000 Kz`) |
+| 2020/21 | 493,8 mm | 67,00% | 25% |
+
+Totais: 4 em 34 épocas, PE `2,94%`, σ `8,05%`, taxa comercial `7,14%`.
+
+**IB-*, Quiminha** (1/3–30/4, normal `289,7 mm`, cheia quando `I > 140/160/180%`; 35 épocas válidas):
+
+| Época | Chuva | I | Pagamento |
+|---|---|---|---|
+| 2000/01 | 431,0 mm | 148,77% | 25% |
+| 2006/07 | 497,9 mm | 171,87% | 50% |
+| 2010/11 | 406,5 mm | 140,32% | 25% |
+
+Totais: 3 em 35 épocas, PE `2,86%`, σ `9,95%`, taxa `7,79%`. Zango, a outra estação do Icolo e Bengo: normal `257,3 mm`, taxa `10,18%`.
+
+Fontes: `data/cache/cuanza_sul_inamet_1991_2025.json` e `data/cache/icolo_bengo_inamet_1991_2025.json` (SHA-256 no manifesto), calibração completa em `docs/calibracao-cuanza-sul.md` e `docs/04` §7. Os testes `data/pipeline/tests/test_pipeline.py` voltam a fazer estas contas à mão.
+
+### 1.2 Quadrantes: estado `PENDENTE`
+
+Para pôr cada época em Q1–Q4 é preciso uma **prova de perda independente da chuva da estação**:
+- registos oficiais de seca ou cheia (MINAGRIF, protecção civil);
+- NDVI GGPEN Tech-Agro;
+- ou, pelo menos, uma segunda fonte de chuva no mesmo ponto (ERA5-Land ou CHIRPS).
+
+Nas estações do piloto (Cela EEAC, Quiminha, Zango) ainda não temos essa segunda fonte. Por isso `GET /admin/quadrants` devolve `status: PENDENTE` e `conflictRatePct: null`, em vez de números inventados.
+
+**O que falta:**
+- extrair ERA5-Land e CHIRPS nos pontos das três estações;
+- cruzar as 7 épocas da tabela 1.1 com os registos oficiais.
+
+A primeira comparação feita (Cela EEAC contra Cela Bambuca, a cerca de 19 km) mostrou que as fontes diferem 10 p.p. ou mais de I em 14 de 32 épocas. Em 13 dessas, nenhuma das fontes pagaria (`docs/PLANO-EQUIPA-BACKEND.md`).
+
+### 1.3 Como o produto reduz e mostra o risco de base
+
+1. **Estação a menos de 20 km** (Anexo A.1/A.4). Fora do raio, a lavra não é coberta (`REGION_NOT_COVERED`, `RN-02`).
+2. **Fontes em desacordo vão ao Operador** (`CONFLITO_FONTES`, `RN-36`), em vez de se pagar ou recusar sozinho.
+3. **Segunda Opinião** (`RN-85`): quando `k ≥ 3` de `n` indicadores complementares mostram stress e a chuva não paga, abre-se uma excepção `SEGUNDA_OPINIAO`. O Operador regista a análise, mas nunca altera a chuva nem a fórmula (`RN-82`).
+4. **Reclamação do cliente** (`RN-83`): vai à fila do Operador, que tem de responder por escrito em linguagem simples.
+5. **Explicação antes de comprar**: a cotação mostra a chuva mínima para receber e o que acontece se a lavra tiver perdas com chuva normal. O cliente aceita esse risco ao aderir.
+6. **Aviso de chuva esperada** (`rain_alerts`, mensal; só informa, `RN-85`).
 
 ---
 
-## 2. Matriz de Testes Automatizados (`T01` a `T24`) e Demonstração (`D01` a `D05`)
+## 2. Testes automatizados
 
-| Código | Camada | Cenário Testado | Regra | Resultado Esperado |
-|---|---|---|---|---|
-| `T01`–`T04` | `shared/engine` | Produto A: `2010/11` (`724.0 mm`), `2012/13` (`261.4 mm`), `2018/19` (`195.3 mm`), saída (`185.0 mm`) | `RN-56`, `RN-57` | `0 Kz`, `38 880 Kz`, `91 760 Kz`, `100 000 Kz` exactos com `decimal.js` |
-| `T05` | `shared/engine` | Truncagem `ROUND_DOWN` (`R = 309.9 mm`) e `ROUND_HALF_EVEN` em `R` | `RN-57` | `80 Kz` inteiros, zero floats |
-| `T06` | `shared/engine` | Curva modo `ESCALOES` e direcção `EXCESSO` / `AMBOS` | `RN-56`, `RN-86` | Degrau exacto e níveis `LEVE`..`MAXIMA` |
-| `T07` | `shared/engine` | **Pagamento Antecipado Garantido (`RN-95`)** a meio de `2018/19` + liquidação final `31/03` | `RN-95` | Soma `ADVANCE + FINAL_SETTLEMENT == 91 760 Kz` |
-| `T08` | `shared/engine` | **Verificador Independente (`RN-96`)**: recibo autêntico vs recibo adulterado | `RN-96` | `hashValid: true, mathValid: true` / detecta fraude se alterado |
-| `T09` | `shared/engine` | Linguagem simples (`RN-89`): verificação automática da lista de palavras proibidas | `RN-89` | Zero ocorrências de `"limiar"`, `"indicador"`, `"sinistro"`, `"evento"` em `summary` |
-| `T10`–`T12` | `api` (E2E) | Registo, OTP, lavra dentro/fora da região (`RN-02`), validação área GGPEN (`RN-06`) | `RN-01`..`06` | `400/422` com `rule: "RN-02"` fora da área; `201` dentro |
-| `T13`–`T14` | `api` (E2E) | Anti-selecção (`RN-04` com relógio `05/12`) vs janela válida (`15/10` simulado) e duplicado (`RN-05`) | `RN-04`, `RN-05` | Recusa fora da janela; emite `NS-PAR-2026-xxxxxx` dentro; gera PDF `%PDF-1.` |
-| `T15`–`T16` | `api` (E2E) | Ingestão válida, exclusão de valores `< 0` ou `> 300 mm/dia` (`RN-32`) e cobertura `< 90%` (`RN-33`) | `RN-32`, `RN-33` | Valores inválidos marcados `INVALID`; cobertura `< 90%` abre `DADOS_INSUFICIENTES` |
-| `T17`–`T18` | `api` (E2E) | **Idempotência (`RN-51`, `RN-70`)**: reexecução de `evaluate_window` e `create_payments` | `RN-51`, `RN-70` | Devolve sinistro existente, loga `"duplicado rejeitado"`, zero pagamentos duplos |
-| `T19`–`T20` | `api` (E2E) | Conflito de fontes (`RN-36`), Segunda Opinião (`RN-85`), decisão do operador sem justificação vs com justificação (`RN-81`) | `RN-36`, `RN-81`, `RN-85` | Exige justificação (`400` se vazia); nunca altera `R` observado (`RN-82`) |
-| `T21`–`T22` | `api` (E2E) | Pagamentos `PENDENTE -> ENVIADO -> CONFIRMADO`, limite 3 tentativas (`RN-71`), USSD `CON/END <= 160 chars` | `RN-71` | 4.ª tentativa bloqueada; SMS em `/demo/sms-outbox` |
-| `T23`–`T24` | `api` (E2E) | RBAC (`CLIENT` bloqueado em `/admin/*`, `/ops/*`, `/demo/*`) + integridade da cadeia SHA-256 (`AuditLog`) | Eliminatórias | `403 Forbidden`; `/admin/audit/verify` devolve `{ valid: true }` |
-| `D01`–`D05` | `api` (E2E) | Guião completo das 10 Demonstrações em modo `REPLAY` (`2010/11`, `2018/19`, `2023/24`, Produto B em `G3`, falha injectada) | `RN-90`..`93` | Todas as 10 demos passam ponta-a-ponta com `campaignMode = REPLAY` isolado |
+| Conjunto | Onde | O que cobre | Resultado (20/12/2026) |
+|---|---|---|---|
+| Motor puro | `shared/engine/__tests__` | Escalões A.5 (seca e cheias, limites estritos), arredondamentos (`ROUND_HALF_EVEN` em R, `ROUND_DOWN` em Kz), prémio A.2/A.3, conflito em p.p. de I, recibo verificável (`RN-96`), linguagem simples | 83 passam |
+| API, unitários | `api/src/**/*.spec.ts` | Serviços: avaliação e espera do fim + 10 dias (`RN-50`), cotação, apólice, pagamentos, Operador, auditoria | 156 passam |
+| API, ponta a ponta | `api/test/*.e2e-spec.ts`, `api/test/tiers/` | Processo completo com base PostgreSQL real: 10 demonstrações, 5 níveis de testes, Icolo e Bengo, tarefas automáticas e trigger da auditoria | 408 passam (8 conjuntos) |
+| Pipeline de dados | `data/pipeline/tests` | Contrato universal, SHA-256 do manifesto, calibração Cuanza Sul e Icolo e Bengo refeita à mão, licença INAMET (só agregados), nenhum `float` | 16 passam |
+
+### 2.1 Casos de referência (têm de dar exactamente estes valores, em `C = 100 000 Kz`)
+
+| Caso | Chuva | Resultado |
+|---|---|---|
+| CS-MILHO 1999/00 (réplica) | 743,4 mm | `0 Kz` |
+| CS-MILHO 2016/17 (réplica) | 445,1 mm (60,39%) | `25 000 Kz` |
+| CS-MILHO seca extrema | 250 mm (33,92%) | `100 000 Kz` |
+| Prémio CS-MILHO | — | `7 143 Kz` (agricultor `2 858`, subsídio `4 285`) |
+| Quiminha, cheia normal | 300 mm (103,56%) | `0 Kz` |
+| Quiminha, mesmo abaixo de 140% | 405,5 mm (139,97%) | `0 Kz` |
+| Quiminha, mesmo acima de 140% | 405,6 mm (140,01%) | `25 000 Kz` |
+| Quiminha, cheia extrema | 530 mm (182,95%) | `100 000 Kz` |
+
+### 2.2 Falhas de dados e casos de erro testados
+
+| Caso | Regra | Comportamento |
+|---|---|---|
+| Valores `< 0` ou `> 300 mm/dia` | `RN-32` | Marcados `INVALID`, não entram no cálculo |
+| Menos de 90% dos dias com dados (135 de 151 dias falha, 136 passa) | `RN-33` | Sem pagamento automático; excepção `DADOS_INSUFICIENTES` |
+| Fonte principal e confirmação em desacordo (600 mm contra 400 mm) | `RN-36` | `CONFLITO_FONTES` ao Operador |
+| Avaliação final antes do fim + 10 dias | `RN-50` | Não decide; fica `EVALUATION_WAITING_WINDOW_END` na auditoria |
+| Duas avaliações em simultâneo | `RN-51`, `RN-70` | Um só pedido de pagamento e uma só ordem de pagamento |
+| Pagamento falhado | `RN-71` | Até 3 tentativas; a 4.ª é recusada |
+| Lavra a mais de 20 km da estação | `RN-02` | `REGION_NOT_COVERED` |
+| Subscrição fora do prazo | `RN-04` | `INVALID_SUBSCRIPTION_WINDOW` |
+| Cliente a pedir a lavra ou a apólice de outro cliente; perfil sem permissão | RBAC | `403` (`RN-AUTH`) |
+| Alteração directa da auditoria | `RN-52` | A base de dados recusa `UPDATE`, `DELETE` e `TRUNCATE` (trigger); `GET /admin/audit/verify` detecta qualquer alteração na cadeia |
+| Réplica histórica | `RN-90`..`93` | Fica `SIMULADO`, nunca se mistura com produção |
+
+### 2.3 Tarefas automáticas
+
+O cliente não mede nada. As tarefas em `api/src/modules/jobs/` correm sozinhas e cada corrida fica na auditoria (`JOB_RUN`); o estado vê-se em `GET /admin/jobs`:
+
+| Tarefa | Quando | O que faz |
+|---|---|---|
+| Chegada da chuva, fonte principal e confirmação | todos os dias, 01:00 e 02:00 | Verifica até que dia há chuva medida em cada estação com apólices activas |
+| Qualidade dos dados | todos os dias, 03:00 | Conta leituras válidas e inválidas |
+| Decisão de pagamento | todos os dias, 04:00 | Cada janela é decidida no seu fim + 10 dias; cria o pagamento e avisa o cliente |
+| Novas tentativas de pagamento | todos os dias, 04:15 | Até 3 tentativas (`RN-71`) |
+| Aviso de chuva esperada | dia 28, 09:00 | Só informa (`RN-85`) |
+| Modelo de chuva esperada | dia 1, 06:00 | Verifica se o modelo responde e a idade do retrato |
+
+**Limite actual:** a chuva da época 2026/27 ainda não chega sozinha à base de dados. As séries INAMET que temos vão até 2025 e chegaram em ficheiro; o ERA5-Land exige credenciais do Copernicus que a equipa ainda não tem. Até haver uma ligação ao INAMET ou ao CHIRPS, a chuva entra pelo pipeline (`data/pipeline`) ou por `POST /admin/observations/ingest`. A tarefa de chegada da chuva mostra `SEM_DADOS` enquanto faltar.
