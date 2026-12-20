@@ -464,6 +464,72 @@
         ]
       }
     },
+    "/api/v1/admin/farms": {
+      "get": {
+        "operationId": "FarmsController_listForKyc",
+        "parameters": [
+          {
+            "name": "kycStatus",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "farms"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/farms/{id}/kyc": {
+      "post": {
+        "operationId": "FarmsController_decideKyc",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FarmKycDecisionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "farms"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/admin/farm-profile": {
       "get": {
         "operationId": "FarmsController_getFarmProfile",
@@ -2925,6 +2991,56 @@
           "lon"
         ]
       },
+      "FarmOwnershipDto": {
+        "type": "object",
+        "properties": {
+          "relation": {
+            "type": "string",
+            "enum": [
+              "DONO",
+              "ARRENDATARIO",
+              "AUTORIZADO"
+            ]
+          },
+          "docType": {
+            "type": "string",
+            "enum": [
+              "TITULO_CONCESSAO",
+              "DECLARACAO_ADMINISTRACAO",
+              "DECLARACAO_AUTORIDADE_TRADICIONAL",
+              "CONTRATO_ARRENDAMENTO"
+            ]
+          },
+          "docNumber": {
+            "type": "string",
+            "example": "TC-2019-00431"
+          },
+          "holderName": {
+            "type": "string",
+            "description": "Nome do titular que consta do documento."
+          },
+          "holderDocument": {
+            "type": "string",
+            "description": "BI do titular; obrigatório quando quem regista não é o dono."
+          },
+          "declaration": {
+            "type": "boolean",
+            "description": "Declaração de que os dados são verdadeiros. Tem de ser true."
+          },
+          "photoAttached": {
+            "type": "boolean",
+            "description": "Fotografia do documento (simulada: não é enviada)."
+          }
+        },
+        "required": [
+          "relation",
+          "docType",
+          "docNumber",
+          "holderName",
+          "declaration",
+          "photoAttached"
+        ]
+      },
       "CreateFarmDto": {
         "type": "object",
         "properties": {
@@ -2963,6 +3079,14 @@
               "$ref": "#/components/schemas/OutlinePointDto"
             }
           },
+          "ownership": {
+            "description": "KYC simulado da propriedade (RN-97). Sem ele a lavra fica em análise.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FarmOwnershipDto"
+              }
+            ]
+          },
           "climateZone": {
             "type": "string",
             "enum": [
@@ -2984,6 +3108,26 @@
           "lon",
           "declaredAreaHa",
           "declaredCrop"
+        ]
+      },
+      "FarmKycDecisionDto": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "VERIFICADA",
+              "RECUSADA"
+            ]
+          },
+          "justification": {
+            "type": "string",
+            "minLength": 10
+          }
+        },
+        "required": [
+          "decision",
+          "justification"
         ]
       },
       "CreateProductVersionDto": {

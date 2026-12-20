@@ -315,6 +315,7 @@ export class PortfolioService {
             climateZone: true,
             pixelId: true,
             declaredCrop: true,
+            kycStatus: true,
           },
         },
         productVersion: {

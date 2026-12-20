@@ -57,7 +57,8 @@ describe('FarmsService & AngolaClimateDataService (Cuanza Sul)', () => {
       },
       farm: {
         create: jest.fn(),
-        findMany: jest.fn(),
+        findMany: jest.fn().mockResolvedValue([]),
+        findFirst: jest.fn().mockResolvedValue(null),
         findUnique: jest.fn(),
       },
       $transaction: jest.fn(async (cb: (tx: any) => Promise<any>) => cb(prisma)),
@@ -65,7 +66,8 @@ describe('FarmsService & AngolaClimateDataService (Cuanza Sul)', () => {
     const auditService: any = {
       record: jest.fn().mockResolvedValue({ id: '1' }),
     };
-    const service = new FarmsService(prisma, auditService, climateData);
+    const clock: any = { now: jest.fn().mockResolvedValue(new Date('2026-10-15T10:00:00Z')) };
+    const service = new FarmsService(prisma, auditService, climateData, clock);
     return { service, prisma, auditService, climateData };
   }
 

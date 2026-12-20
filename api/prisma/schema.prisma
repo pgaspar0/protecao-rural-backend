@@ -115,6 +115,25 @@ enum ExceptionReason {
   RISCO_DE_BASE
 }
 
+enum LandRelation {
+  DONO
+  ARRENDATARIO
+  AUTORIZADO
+}
+
+enum LandDocType {
+  TITULO_CONCESSAO
+  DECLARACAO_ADMINISTRACAO
+  DECLARACAO_AUTORIDADE_TRADICIONAL
+  CONTRATO_ARRENDAMENTO
+}
+
+enum FarmKycStatus {
+  VERIFICADA
+  EM_ANALISE
+  RECUSADA
+}
+
 enum ExceptionStatus {
   ABERTA
   AGUARDANDO_DADOS
@@ -202,6 +221,17 @@ model Farm {
   slopePct               Decimal?        @db.Decimal(5, 2)
   elevationM             Decimal?        @db.Decimal(7, 1)
   drainageClass          String?
+  /// KYC da propriedade (simulado, RN-97): quem declara e com que documento da terra.
+  landRelation           LandRelation?
+  landDocType            LandDocType?
+  /// Número do documento normalizado (maiúsculas, sem espaços): o mesmo documento não serve a dois titulares.
+  landDocNumber          String?
+  landHolderName         String?
+  landHolderDocument     String?
+  landPhotoAttached      Boolean         @default(false)
+  kycStatus              FarmKycStatus   @default(EM_ANALISE)
+  kycReason              String?
+  kycCheckedAt           DateTime?
   createdAt              DateTime        @default(now())
   updatedAt              DateTime        @updatedAt
 
@@ -212,6 +242,8 @@ model Farm {
   @@index([ownerId])
   @@index([province, municipality])
   @@index([pixelId])
+  @@index([landDocType, landDocNumber])
+  @@index([kycStatus])
 }
 
 model Product {

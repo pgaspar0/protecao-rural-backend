@@ -4,22 +4,79 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { Farm, ProductVersionStatus } from '@prisma/client';
+import { Farm, FarmKycStatus, LandRelation, Prisma, ProductVersionStatus } from '@prisma/client';
 import { ProductSchemaConfig } from '@shared/engine';
 import Decimal from 'decimal.js';
 import { AuditService } from '../../common/audit/audit.service';
 import { AuthenticatedUser } from '../../common/auth/auth.types';
+import { ClockService } from '../../common/clock/clock.service';
 import { RuleException } from '../../common/filters/rule-exception';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import {
   AngolaClimateDataService,
   normalizeToken,
 } from './angola-climate-data.service';
-import { CreateFarmDto } from './dto/create-farm.dto';
+import { CreateFarmDto, FarmKycDecisionDto, FarmOwnershipDto } from './dto/create-farm.dto';
 
 const MIN_FARM_AREA_HA = new Decimal('0.25');
 const MAX_FARM_AREA_HA = new Decimal('5.00');
 const DIVERGENCE_WARNING_THRESHOLD_PCT = new Decimal('50.00');
+
+/** Distância a partir da qual uma lavra de outro titular não levanta dúvida (RN-97). */
+const KYC_NEIGHBOUR_M = 100;
+type LatLon = { lat: number; lon: number };
+
+const RELATION_LABEL: Record<LandRelation, string> = {
+  DONO: 'dono',
+  ARRENDATARIO: 'arrendatário',
+  AUTORIZADO: 'autorizado pelo dono',
+};
+
+/** Número do documento comparável: maiúsculas, sem espaços, pontos, hífens nem barras. */
+export function normalizeLandDocNumber(raw: string): string {
+  return raw.toUpperCase().replace(/[\s.\-/]/g, '');
+}
+
+/** Nome comparável: sem acentos, minúsculas, um espaço entre palavras. */
+export function normalizePersonName(raw: string): string {
+  return raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+}
+
+export function distanceM(a: LatLon, b: LatLon): number {
+  const R = 6_371_000;
+  const rad = (d: number) => (d * Math.PI) / 180;
+  const dLat = rad(b.lat - a.lat);
+  const dLon = rad(b.lon - a.lon);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+function pointInPolygon(p: LatLon, poly: LatLon[]): boolean {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i];
+    const b = poly[j];
+    if (a.lat > p.lat !== b.lat > p.lat && p.lon < ((b.lon - a.lon) * (p.lat - a.lat)) / (b.lat - a.lat) + a.lon) {
+      inside = !inside;
+    }
+  }
+  return inside;
+}
+
+function segmentsCross(p1: LatLon, p2: LatLon, q1: LatLon, q2: LatLon): boolean {
+  const o = (a: LatLon, b: LatLon, c: LatLon) => Math.sign((b.lon - a.lon) * (c.lat - a.lat) - (b.lat - a.lat) * (c.lon - a.lon));
+  return o(p1, p2, q1) !== o(p1, p2, q2) && o(q1, q2, p1) !== o(q1, q2, p2);
+}
+
+/** Dois contornos sobrepõem-se se as arestas se cruzam ou se um contém um canto do outro. */
+export function outlinesOverlap(a: LatLon[], b: LatLon[]): boolean {
+  for (let i = 0; i < a.length; i++) {
+    for (let j = 0; j < b.length; j++) {
+      if (segmentsCross(a[i], a[(i + 1) % a.length], b[j], b[(j + 1) % b.length])) return true;
+    }
+  }
+  return pointInPolygon(a[0], b) || pointInPolygon(b[0], a);
+}
 
 export interface FarmResponsePayload {
   id: string;
@@ -43,6 +100,17 @@ export interface FarmResponsePayload {
   slopePct: string | null;
   elevationM: string | null;
   drainageClass: string | null;
+  landRelation: string | null;
+  landDocType: string | null;
+  landDocNumber: string | null;
+  landHolderName: string | null;
+  landHolderDocument: string | null;
+  landPhotoAttached: boolean;
+  kycStatus: FarmKycStatus;
+  kycReason: string | null;
+  kycCheckedAt: string | null;
+  /** O KYC da propriedade é uma simulação para o desafio: não consulta registos reais. */
+  kycSimulated: true;
   warnings: string[];
   createdAt: string;
 }
@@ -53,6 +121,7 @@ export class FarmsService {
     private readonly prisma: PrismaService,
     private readonly auditService: AuditService,
     private readonly climateData: AngolaClimateDataService,
+    private readonly clockService: ClockService,
   ) { }
 
   private serializeFarm(farm: Farm, warnings: string[] = []): FarmResponsePayload {
@@ -82,6 +151,16 @@ export class FarmsService {
       slopePct: farm.slopePct ? farm.slopePct.toString() : null,
       elevationM: farm.elevationM ? farm.elevationM.toString() : null,
       drainageClass: farm.drainageClass,
+      landRelation: farm.landRelation,
+      landDocType: farm.landDocType,
+      landDocNumber: farm.landDocNumber,
+      landHolderName: farm.landHolderName,
+      landHolderDocument: farm.landHolderDocument,
+      landPhotoAttached: farm.landPhotoAttached,
+      kycStatus: farm.kycStatus,
+      kycReason: farm.kycReason,
+      kycCheckedAt: farm.kycCheckedAt ? farm.kycCheckedAt.toISOString() : null,
+      kycSimulated: true,
       warnings,
       createdAt: farm.createdAt.toISOString(),
     };
@@ -136,7 +215,7 @@ export class FarmsService {
   ): Promise<FarmResponsePayload> {
     const user = await this.prisma.user.findUnique({
       where: { id: currentUser.id },
-      select: { id: true, isActive: true, role: true },
+      select: { id: true, isActive: true, role: true, name: true },
     });
     if (!user || !user.isActive) {
       throw new RuleException(
@@ -221,6 +300,9 @@ export class FarmsService {
       );
     }
 
+    const kyc = await this.checkOwnership(user.id, user.name ?? '', dto.ownership, resolved.pixelId, dto, outline);
+    const kycCheckedAt = await this.clockService.now();
+
     const farm = await this.prisma.$transaction(async (tx) => {
       const created = await tx.farm.create({
         data: {
@@ -244,6 +326,10 @@ export class FarmsService {
           slopePct: resolved.slopePct,
           elevationM: resolved.elevationM,
           drainageClass: resolved.drainageClass,
+          ...kyc.data,
+          kycStatus: kyc.status,
+          kycReason: kyc.reason,
+          kycCheckedAt,
         },
       });
 
@@ -263,6 +349,17 @@ export class FarmsService {
           declaredCrop: created.declaredCrop,
           outlineCorners: outline?.length ?? 0,
           warnings,
+          kyc: {
+            status: kyc.status,
+            reason: kyc.reason,
+            relation: dto.ownership?.relation ?? null,
+            docType: dto.ownership?.docType ?? null,
+            // Só os últimos 4 caracteres do documento ficam na auditoria.
+            docNumberLast4: kyc.data.landDocNumber ? kyc.data.landDocNumber.slice(-4) : null,
+            photoAttached: dto.ownership?.photoAttached ?? false,
+            simulated: true,
+            ruleCode: 'RN-97',
+          },
         },
       });
 
@@ -270,6 +367,124 @@ export class FarmsService {
     });
 
     return this.serializeFarm(farm, warnings);
+  }
+
+  /**
+   * KYC simulado da propriedade (RN-97). Bloqueia o que é claramente de outra pessoa (o mesmo documento da terra,
+   * ou um contorno que se sobrepõe ao de outro titular); o resto fica VERIFICADA ou EM_ANALISE para o Operador.
+   */
+  private async checkOwnership(
+    userId: string,
+    accountName: string,
+    ownership: FarmOwnershipDto | undefined,
+    pixelId: string,
+    point: LatLon,
+    outline: LatLon[] | null,
+  ): Promise<{ status: FarmKycStatus; reason: string; data: Partial<Prisma.FarmUncheckedCreateInput> & { landDocNumber?: string } }> {
+    const docNumber = ownership ? normalizeLandDocNumber(ownership.docNumber) : null;
+    if (ownership && docNumber) {
+      const sameDoc = await this.prisma.farm.findFirst({
+        where: { landDocType: ownership.docType, landDocNumber: docNumber, ownerId: { not: userId } },
+        select: { id: true },
+      });
+      if (sameDoc) {
+        throw new RuleException(
+          'DOCUMENTO_DA_TERRA_EM_USO',
+          'Este documento da terra já está registado por outra pessoa. Se a terra é sua, fale com a NOSSA.',
+          'RN-97',
+          HttpStatus.CONFLICT,
+        );
+      }
+    }
+
+    const neighbours = await this.prisma.farm.findMany({
+      where: { pixelId, ownerId: { not: userId }, kycStatus: { not: FarmKycStatus.RECUSADA } },
+      select: { id: true, lat: true, lon: true, outline: true },
+    });
+    if (outline) {
+      const overlaps = neighbours.some(
+        (f) => Array.isArray(f.outline) && (f.outline as LatLon[]).length >= 3 && outlinesOverlap(outline, f.outline as LatLon[]),
+      );
+      if (overlaps) {
+        throw new RuleException(
+          'LAVRA_DE_OUTRO_TITULAR',
+          'A área desenhada sobrepõe-se à lavra de outra pessoa. Corrija o contorno ou fale com a NOSSA.',
+          'RN-97',
+          HttpStatus.CONFLICT,
+        );
+      }
+    }
+
+    const reasons: string[] = [];
+    if (!ownership) {
+      reasons.push('Sem documento da terra declarado.');
+    } else {
+      if (ownership.relation !== LandRelation.DONO) {
+        reasons.push(`Registada por ${RELATION_LABEL[ownership.relation]}: falta confirmar a autorização do titular.`);
+      } else if (normalizePersonName(ownership.holderName) !== normalizePersonName(accountName)) {
+        reasons.push('O nome no documento da terra não é o nome da conta.');
+      }
+      if (!ownership.photoAttached) reasons.push('Sem fotografia do documento.');
+    }
+    const close = neighbours.filter((f) => distanceM(point, f) < KYC_NEIGHBOUR_M).length;
+    if (close > 0) {
+      reasons.push(`Há ${close === 1 ? 'uma lavra' : `${close} lavras`} de outra pessoa a menos de ${KYC_NEIGHBOUR_M} m.`);
+    }
+
+    const data = ownership
+      ? {
+          landRelation: ownership.relation,
+          landDocType: ownership.docType,
+          landDocNumber: docNumber ?? undefined,
+          landHolderName: ownership.holderName.trim(),
+          landHolderDocument: ownership.relation === LandRelation.DONO ? null : ownership.holderDocument?.trim() ?? null,
+          landPhotoAttached: ownership.photoAttached,
+        }
+      : {};
+    return reasons.length === 0
+      ? { status: FarmKycStatus.VERIFICADA, reason: 'Documento do dono, com o nome da conta (verificação simulada).', data }
+      : { status: FarmKycStatus.EM_ANALISE, reason: reasons.join(' '), data };
+  }
+
+  /** Lavras para o Operador ver o KYC (RN-97), por omissão as que estão em análise. */
+  async listForKyc(status?: string) {
+    const kycStatus = Object.values(FarmKycStatus).includes(status as FarmKycStatus)
+      ? (status as FarmKycStatus)
+      : FarmKycStatus.EM_ANALISE;
+    const farms = await this.prisma.farm.findMany({
+      where: { kycStatus },
+      include: { owner: { select: { id: true, name: true, phone: true, documentId: true } } },
+      orderBy: { createdAt: 'desc' },
+      take: 200,
+    });
+    return farms.map((f) => ({ ...this.serializeFarm(f), owner: f.owner }));
+  }
+
+  /** O Operador confirma ou recusa o KYC de uma lavra, com justificação; fica na auditoria (RN-97, RN-82). */
+  async decideKyc(farmId: string, dto: FarmKycDecisionDto, actor: AuthenticatedUser): Promise<FarmResponsePayload> {
+    const farm = await this.prisma.farm.findUnique({ where: { id: farmId } });
+    if (!farm) {
+      throw new NotFoundException({ code: 'FARM_NOT_FOUND', message: 'Lavra não encontrada.', rule: 'RN-02' });
+    }
+    const now = await this.clockService.now();
+    const justification = dto.justification.trim();
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const row = await tx.farm.update({
+        where: { id: farmId },
+        data: { kycStatus: dto.decision, kycReason: justification, kycCheckedAt: now },
+      });
+      await this.auditService.record(tx, {
+        actorId: actor.id,
+        actorRole: actor.role,
+        action: 'FARM_KYC_DECIDED',
+        entityType: 'Farm',
+        entityId: farmId,
+        ruleCode: 'RN-97',
+        payloadJson: { from: farm.kycStatus, to: dto.decision, justification, simulated: true },
+      });
+      return row;
+    });
+    return this.serializeFarm(updated);
   }
 
   /**

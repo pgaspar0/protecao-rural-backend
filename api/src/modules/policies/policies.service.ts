@@ -208,7 +208,7 @@ export class PoliciesService {
         policy: {
           select: { id: true },
         },
-        farm: { select: { pixelId: true } },
+        farm: { select: { pixelId: true, kycStatus: true, kycReason: true } },
       },
     });
 
@@ -244,6 +244,15 @@ export class PoliciesService {
         'BASIS_RISK_NOT_ACCEPTED',
         'Para continuar, confirme que leu: o pagamento depende da chuva na estação da sua zona, não do que acontece na sua lavra.',
         'RN-20',
+      );
+    }
+
+    // RN-97: lavra com o KYC da propriedade recusado pelo Operador não tem apólice (EM_ANALISE ainda pode).
+    if (quote.farm?.kycStatus === 'RECUSADA') {
+      throw new RuleException(
+        'LAVRA_RECUSADA',
+        'Não foi possível confirmar que esta terra é sua. Fale com a NOSSA para resolver antes de aderir.',
+        'RN-97',
       );
     }
 

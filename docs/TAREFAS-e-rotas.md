@@ -189,6 +189,8 @@ Todas sob `/api/v1` (`app.setGlobalPrefix`), JSON, autenticação Bearer (JWT). 
 | GET | `/admin/second-opinion/flags?claim_id=` | Sinalizações com os indicadores que contribuíram e a incerteza | G O | 10 | P1 |
 | GET | `/admin/portfolio/stress?product_id=&scenario=worst_year` | Carteira em stress: pior ano, sinistralidade, resseguro, com e sem subsídio | G | 9 | P1 |
 | GET | `/admin/land-use?farm_id=` | Área agrícola, uso do solo e cultura estimados pelo GGPEN para a lavra; compara com a área e a cultura declaradas | G O | 1 | P1 |
+| GET | `/admin/farms?kycStatus=EM_ANALISE` | Fila do KYC simulado da propriedade das lavras (RN-97) | G O | 9 | P1 |
+| POST | `/admin/farms/{id}/kyc` | Confirmar ou recusar o KYC da lavra, com justificação (RN-97) | G O | 9 | P1 |
 | GET | `/admin/farm-profile?farm_id=` | Perfil de risco do campo: histórico de vegetação e de chuva (evidência, não gatilho) | G O | 9 | P1 |
 
 ---

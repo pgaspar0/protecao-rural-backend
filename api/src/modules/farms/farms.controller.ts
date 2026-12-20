@@ -13,7 +13,7 @@ import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '../../common/auth/current-user.decorator';
 import { AuthenticatedUser } from '../../common/auth/auth.types';
 import { Roles } from '../../common/auth/roles.decorator';
-import { CreateFarmDto } from './dto/create-farm.dto';
+import { CreateFarmDto, FarmKycDecisionDto } from './dto/create-farm.dto';
 import { FarmsService } from './farms.service';
 
 @ApiTags('farms')
@@ -51,6 +51,23 @@ export class FarmsController {
   @Roles('MANAGER', 'OPERATOR')
   getLandUse(@Query('farm_id', ParseUUIDPipe) farmId: string) {
     return this.farmsService.getLandUse(farmId);
+  }
+
+  @Get('admin/farms')
+  @Roles('MANAGER', 'OPERATOR')
+  listForKyc(@Query('kycStatus') kycStatus?: string) {
+    return this.farmsService.listForKyc(kycStatus);
+  }
+
+  @Post('admin/farms/:id/kyc')
+  @Roles('MANAGER', 'OPERATOR')
+  @HttpCode(HttpStatus.OK)
+  decideKyc(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: FarmKycDecisionDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.farmsService.decideKyc(id, dto, user);
   }
 
   @Get('admin/farm-profile')
