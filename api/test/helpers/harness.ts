@@ -1,4 +1,6 @@
 import { INestApplication, Type, ValidationPipe } from '@nestjs/common';
+import { NestExpressApplication } from '@nestjs/platform-express';
+import { applyJsonBodyLimit } from '../../src/common/http/body-limit';
 import * as path from 'path';
 import request from 'supertest';
 
@@ -111,7 +113,8 @@ export class E2EHarness {
       imports: [AppModuleClass],
     }).compile();
 
-    const nestApp = moduleFixture.createNestApplication();
+    const nestApp = moduleFixture.createNestApplication() as NestExpressApplication;
+    applyJsonBodyLimit(nestApp);
     nestApp.setGlobalPrefix('api/v1');
     nestApp.useGlobalPipes(
       new ValidationPipe({

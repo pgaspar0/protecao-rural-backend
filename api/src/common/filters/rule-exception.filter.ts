@@ -135,6 +135,18 @@ export class RuleExceptionFilter implements ExceptionFilter {
       return;
     }
 
+    // Erros do body-parser do Express (corpo grande demais, JSON inválido) trazem o status e não são falhas nossas.
+    const bodyErr = exception as { type?: unknown; status?: unknown } | null;
+    if (bodyErr && typeof bodyErr.type === 'string' && typeof bodyErr.status === 'number') {
+      const tooLarge = bodyErr.type === 'entity.too.large';
+      const status = tooLarge ? HttpStatus.PAYLOAD_TOO_LARGE : HttpStatus.BAD_REQUEST;
+      const body: RuleErrorPayload = tooLarge
+        ? { code: 'PAYLOAD_TOO_LARGE', message: 'O pedido é grande demais. Envie só os dados de identificação, sem fotos.', rule: 'RN-SYSTEM' }
+        : { code: 'VALIDATION_ERROR', message: 'O corpo do pedido não é JSON válido.', rule: 'RN-SYSTEM' };
+      response.status(status).json(body);
+      return;
+    }
+
     const errMessage =
       exception instanceof Error ? exception.stack ?? exception.message : String(exception);
     this.logger.error(`Unhandled exception: ${errMessage}`);

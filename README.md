@@ -258,7 +258,7 @@ npm run prisma:seed
 npm run build
 npm test
 
-# 4. Executar suite completa E2E (418 testes em 11 suites: Tiers 1–5, 10 Demos, Icolo e Bengo, tarefas automáticas, estações, réplicas G9, risco de base e produtos vendáveis)
+# 4. Executar suite completa E2E (422 testes em 12 suites: Tiers 1–5, 10 Demos, Icolo e Bengo, tarefas automáticas, estações, réplicas G9, risco de base, produtos vendáveis e pedido de apólice USSD)
 DEMO_MODE=true npm run test:e2e
 ```
 
