@@ -28,8 +28,8 @@ Esta licença MIT cobre o código-fonte e a documentação técnica da equipa.
 NÃO cobre os dados de terceiros incluídos no repositório, que mantêm as suas
 próprias licenças (inventário em docs/07-inventario-fontes-componentes-e-licencas.md):
 
-- Séries de precipitação do INAMET (data/datasets/cuanza-sul-inamet/,
-  data/datasets/icolo-bengo-inamet/ e os agregados derivados em data/cache/):
+- Séries de precipitação do INAMET (as séries diárias NÃO estão neste repositório;
+  aqui ficam só os agregados derivados em data/cache/):
   uso exclusivo para o Hackathon NOSSA Seguros | ITEL; proibido redistribuir.
 - CHIRPS, ERA5-Land, GGPEN e restantes fontes: ver o inventário acima.
 

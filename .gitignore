@@ -135,3 +135,10 @@ desktop.ini
 !.vscode/extensions.json
 !.vscode/settings.json
 *.zip
+
+# Licença INAMET (uso exclusivo do Hackathon, proibido redistribuir): as séries brutas ficam só
+# em cópia local; o repositório guarda apenas as caches agregadas com o SHA-256 dos originais.
+data/datasets/cuanza-sul-inamet/
+data/datasets/icolo-bengo-inamet/
+data/datasets/wherehouse/
+data/warehouse*/

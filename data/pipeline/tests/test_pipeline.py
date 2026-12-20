@@ -697,9 +697,11 @@ def test_icolo_bengo_flood_window_licence_and_manifest() -> None:
     from build_icolo_bengo import flood_window_from_monthly_means
 
     data = _icolo()
-    # Janela fixa justificada pelos dados: os dois meses seguidos mais chuvosos são Março e Abril
-    monthly = DATA_DIR / "datasets" / "icolo-bengo-inamet" / "precipitacao_media_mensal.csv"
-    assert flood_window_from_monthly_means(monthly) == [3, 4]
+    # Janela fixa justificada pelos dados: os dois meses seguidos mais chuvosos são Março e Abril.
+    # As séries INAMET não estão no repositório (licença): este passo só corre com a pasta local.
+    raw_dir = DATA_DIR / "datasets" / "icolo-bengo-inamet"
+    if raw_dir.exists():
+        assert flood_window_from_monthly_means(raw_dir / "precipitacao_media_mensal.csv") == [3, 4]
 
     for px in data["pixels"].values():
         assert px["province"] == "Icolo e Bengo" and px["climateZoneCode"] == "R1"
@@ -712,11 +714,26 @@ def test_icolo_bengo_flood_window_licence_and_manifest() -> None:
 
     # Licença INAMET: só agregados por época; nenhuma série diária na cache
     assert "observations" not in data
-    raw = (DATA_DIR / "datasets" / "icolo-bengo-inamet" / "icolo_e_bengo_completo.csv").read_bytes()
-    assert data["dataSourcesProvenance"]["files"]["icolo_e_bengo_completo.csv"]["sha256"] == hashlib.sha256(raw).hexdigest()
+    if raw_dir.exists():
+        raw = (raw_dir / "icolo_e_bengo_completo.csv").read_bytes()
+        assert data["dataSourcesProvenance"]["files"]["icolo_e_bengo_completo.csv"]["sha256"] == hashlib.sha256(raw).hexdigest()
+    else:
+        assert len(data["dataSourcesProvenance"]["files"]["icolo_e_bengo_completo.csv"]["sha256"]) == 64
 
     # R50: a cache está registada no manifesto com o SHA-256 certo
     manifest = json.loads((CACHE_DIR / "manifest.json").read_text(encoding="utf-8"))
     art = next(a for a in manifest["artifacts"] if a["file"] == "icolo_bengo_inamet_1991_2025.json")
     cache_bytes = (CACHE_DIR / "icolo_bengo_inamet_1991_2025.json").read_bytes()
     assert art["rawFileSha256"] == hashlib.sha256(cache_bytes).hexdigest()
+
+
+def test_inamet_raw_series_never_tracked_in_git() -> None:
+    """Licença INAMET: as séries diárias brutas nunca entram no repositório (só agregados na cache)."""
+    import subprocess
+
+    repo = DATA_DIR.parent
+    tracked = subprocess.run(
+        ["git", "ls-files", "data/datasets"], cwd=repo, capture_output=True, text=True, check=False
+    ).stdout.split()
+    forbidden = ("cuanza-sul-inamet/", "icolo-bengo-inamet/", "wherehouse/")
+    assert not [f for f in tracked if any(x in f for x in forbidden)]

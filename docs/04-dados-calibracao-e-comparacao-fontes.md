@@ -137,7 +137,7 @@ O aviso aparece **um mês antes do fim da janela**, com o mesmo valor que a liqu
 
 ## 7. Icolo e Bengo: seguro de cheias (excesso de chuva)
 
-**Dados:** séries diárias do INAMET de **Quiminha** (Catete, −9,055 / 13,756, 36 m) e **Zango** (−9,076 / 13,422, 149 m), 1991–2025, sem dias em falta. Ficheiros originais em `data/datasets/icolo-bengo-inamet/`. A cache `data/cache/icolo_bengo_inamet_1991_2025.json` é gerada por `data/pipeline/build_icolo_bengo.py`, está no manifesto com SHA-256 e só guarda totais por época (licença INAMET).
+**Dados:** séries diárias do INAMET de **Quiminha** (Catete, −9,055 / 13,756, 36 m) e **Zango** (−9,076 / 13,422, 149 m), 1991–2025, sem dias em falta. Os ficheiros originais ficam só em cópia local, fora do git (licença INAMET). A cache `data/cache/icolo_bengo_inamet_1991_2025.json` é gerada por `data/pipeline/build_icolo_bengo.py`, está no manifesto com SHA-256 e só guarda totais por época (licença INAMET).
 
 **Período fixo das cheias, 1 de Março a 30 de Abril.** Mandioca, banana e citrinos são culturas perenes, por isso não seguimos o ciclo da planta. A zona R1 tem duas chuvas, com a «pequena estiagem» em Janeiro e Fevereiro. Média mensal em Quiminha: Out 74 · Nov 93 · Dez 74 · Jan 45 · Fev 63 · **Mar 117 · Abr 172** mm. Março e Abril são os dois meses seguidos mais chuvosos nas duas estações. O pipeline volta a verificar isto a cada execução (`flood_window_from_monthly_means`).
 
