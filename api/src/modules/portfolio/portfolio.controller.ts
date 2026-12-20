@@ -41,6 +41,13 @@ export class PortfolioController {
     return this.portfolioService.listAdminPolicies(query);
   }
 
+  @Get('policies/summary')
+  @Roles('MANAGER')
+  @ApiOperation({ summary: 'Resumo da carteira: contagens por estado, produto e província (mesmos filtros da lista)' })
+  getPoliciesSummary(@Query() query: AdminPoliciesQueryDto) {
+    return this.portfolioService.getAdminPoliciesSummary(query);
+  }
+
   @Get('policies/:id')
   @Roles('MANAGER')
   @ApiOperation({ summary: 'Detalhe administrativo de uma apólice' })

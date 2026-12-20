@@ -1899,6 +1899,130 @@
               "example": "2026/27",
               "type": "string"
             }
+          },
+          {
+            "name": "product",
+            "required": false,
+            "in": "query",
+            "description": "Código do produto.",
+            "schema": {
+              "example": "CS-MILHO",
+              "type": "string"
+            }
+          },
+          {
+            "name": "province",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "Cuanza Sul",
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "N.º da apólice, nome ou telefone do cliente.",
+            "schema": {
+              "example": "NS-PAR-2026",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Portfolio & Analytics"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/policies/summary": {
+      "get": {
+        "operationId": "PortfolioController_getPoliciesSummary",
+        "summary": "Resumo da carteira: contagens por estado, produto e província (mesmos filtros da lista)",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "PENDENTE_PAGAMENTO",
+                "ACTIVA",
+                "ENCERRADA",
+                "CANCELADA"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "municipio",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "Cela",
+              "type": "string"
+            }
+          },
+          {
+            "name": "campaignMode",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "PRODUCTION",
+              "enum": [
+                "PRODUCTION",
+                "REPLAY"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "season",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026/27",
+              "type": "string"
+            }
+          },
+          {
+            "name": "product",
+            "required": false,
+            "in": "query",
+            "description": "Código do produto.",
+            "schema": {
+              "example": "CS-MILHO",
+              "type": "string"
+            }
+          },
+          {
+            "name": "province",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "Cuanza Sul",
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "N.º da apólice, nome ou telefone do cliente.",
+            "schema": {
+              "example": "NS-PAR-2026",
+              "type": "string"
+            }
           }
         ],
         "responses": {

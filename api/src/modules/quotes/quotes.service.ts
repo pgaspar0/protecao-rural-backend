@@ -85,6 +85,57 @@ export function computeSubscriptionWindowTimestamps(
   };
 }
 
+const MONTHS_PT = [
+  'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+  'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro',
+];
+const dayMonthPt = (ms: number) => {
+  const d = new Date(ms);
+  return `${d.getUTCDate()} de ${MONTHS_PT[d.getUTCMonth()]}`;
+};
+const dayMonthYearPt = (ms: number) => `${dayMonthPt(ms)} de ${new Date(ms).getUTCFullYear()}`;
+
+export interface SubscriptionStatus {
+  open: boolean;
+  /** Início e fim do período de adesão em curso, ou do próximo quando está fechado (ISO, UTC). */
+  opensAt: string;
+  closesAt: string;
+  /** Frase simples para o agricultor (RN-89). */
+  message: string;
+  rule: 'RN-04';
+}
+
+/**
+ * RN-04 dito em linguagem simples: se a adesão está aberta agora e, se não, quando abre. Usa o mesmo cálculo
+ * que recusa a adesão, para a app não deixar o agricultor chegar ao fim para só aí saber que está fechada.
+ */
+export function subscriptionStatus(
+  now: Date,
+  startMonthDay: string,
+  endMonthDay: string,
+  cropLabel: string,
+): SubscriptionStatus {
+  let win = computeSubscriptionWindowTimestamps(now, startMonthDay, endMonthDay);
+  const t = now.getTime();
+  if (t > win.endMs) {
+    // Já fechou este ano: o próximo período é o do ano seguinte.
+    // (Só acontece em períodos dentro do mesmo ano; os que passam o ano novo nunca ficam para trás.)
+    win = computeSubscriptionWindowTimestamps(new Date(Date.UTC(now.getUTCFullYear() + 1, 0, 1)), startMonthDay, endMonthDay);
+  }
+  const open = t >= win.startMs && t <= win.endMs;
+  const crop = cropLabel.trim() || 'esta cultura';
+  const message = open
+    ? `Pode aderir ao seguro de ${crop} até ${dayMonthYearPt(win.endMs)}.`
+    : `A adesão ao seguro de ${crop} está fechada. Abre a ${dayMonthYearPt(win.startMs)} e fecha a ${dayMonthYearPt(win.endMs)}.`;
+  return {
+    open,
+    opensAt: new Date(win.startMs).toISOString(),
+    closesAt: new Date(win.endMs).toISOString(),
+    message,
+    rule: 'RN-04',
+  };
+}
+
 export function resolveCampaignSeason(
   now: Date,
   replayActive: boolean,
@@ -450,7 +501,15 @@ export class QuotesService {
       return quote;
     });
 
-    return this.serializeQuote(created, clockMeta.label);
+    return {
+      ...this.serializeQuote(created, clockMeta.label),
+      subscription: subscriptionStatus(
+        now,
+        config.subscriptionStartMonthDay,
+        config.subscriptionEndMonthDay,
+        config.inametParams?.crop ?? '',
+      ),
+    };
   }
 
   async findOne(quoteId: string, currentUser: AuthenticatedUser) {

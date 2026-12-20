@@ -117,7 +117,8 @@ Todas sob `/api/v1` (`app.setGlobalPrefix`), JSON, autenticação Bearer (JWT). 
 | POST | `/admin/products` | Criar produto (8 parâmetros, direcção, curva por pontos de quebra). Serve para o **produto B** | G | 6 | P1 |
 | POST | `/admin/products/{id}/versions` | Criar versão (parâmetros: janela, T, E, curva, capital, taxa, subsídio, janela de subscrição) | G | — | P1 |
 | POST | `/admin/products/{id}/versions/{v}/publish` | Publicar versão; apólices antigas mantêm a sua (RN-23) | G | — | P1 |
-| GET | `/admin/policies?status=&municipio=` | Carteira com filtros | G | 9 | P0 |
+| GET | `/admin/policies?status=&municipio=&province=&product=&q=` | Carteira com filtros (q: n.º, nome ou telefone; product: código) | G | 9 | P0 |
+| GET | `/admin/policies/summary` (mesmos filtros) | Contagens por estado, produto e província, e capital total, para os separadores do G4 | G | 9 | P0 |
 | GET | `/admin/policies/{id}` | Detalhe da apólice com histórico de estados | G | 9 | P0 |
 | GET | `/admin/claims` | Eventos e sinistros | G O | 6, 7, 9 | P0 |
 | GET | `/admin/claims/{id}` | Regra aplicada, valores por fonte, limiares, cálculo, evidências (hash) | G O | 9 | P0 |

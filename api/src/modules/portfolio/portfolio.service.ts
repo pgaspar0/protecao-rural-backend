@@ -224,24 +224,76 @@ export class PortfolioService {
     };
   }
 
-  async listAdminPolicies(query: AdminPoliciesQueryDto = {}) {
-    const campaignMode = query.campaignMode ?? CampaignMode.PRODUCTION;
-    const where: Prisma.PolicyWhereInput = { campaignMode };
-
-    if (query.status) {
+  /** Filtros da carteira (G4), partilhados pela lista e pelo resumo. */
+  private adminPoliciesWhere(query: AdminPoliciesQueryDto, withStatus = true): Prisma.PolicyWhereInput {
+    const where: Prisma.PolicyWhereInput = { campaignMode: query.campaignMode ?? CampaignMode.PRODUCTION };
+    if (withStatus && query.status) {
       where.status = query.status;
     }
     if (query.season) {
       where.season = query.season.trim();
     }
+    const farm: Prisma.FarmWhereInput = {};
     if (query.municipio && query.municipio.trim().length > 0) {
-      where.farm = {
-        municipality: {
-          contains: query.municipio.trim(),
-          mode: 'insensitive',
-        },
-      };
+      farm.municipality = { contains: query.municipio.trim(), mode: 'insensitive' };
     }
+    if (query.province && query.province.trim().length > 0) {
+      farm.province = { equals: query.province.trim(), mode: 'insensitive' };
+    }
+    if (Object.keys(farm).length > 0) where.farm = farm;
+    if (query.product && query.product.trim().length > 0) {
+      where.productVersion = { product: { code: query.product.trim().toUpperCase() } };
+    }
+    const q = query.q?.trim();
+    if (q) {
+      where.OR = [
+        { policyNumber: { contains: q, mode: 'insensitive' } },
+        { user: { name: { contains: q, mode: 'insensitive' } } },
+        { user: { phone: { contains: q.replace(/\s+/g, '') } } },
+      ];
+    }
+    return where;
+  }
+
+  /**
+   * Resumo da carteira para o topo do G4: quantas apólices por estado, produto e província, e o capital,
+   * com os mesmos filtros da lista (o estado não filtra, para as contagens servirem de separadores).
+   */
+  async getAdminPoliciesSummary(query: AdminPoliciesQueryDto = {}) {
+    const where = this.adminPoliciesWhere(query, false);
+    const [byStatus, byVersion, total, farms] = await Promise.all([
+      this.prisma.policy.groupBy({ by: ['status'], where, _count: { _all: true } }),
+      this.prisma.policy.groupBy({ by: ['productVersionId'], where, _count: { _all: true } }),
+      this.prisma.policy.aggregate({ where, _count: { _all: true }, _sum: { capitalKz: true } }),
+      this.prisma.policy.findMany({ where, select: { farm: { select: { province: true } } } }),
+    ]);
+    const versions = await this.prisma.productVersion.findMany({
+      where: { id: { in: byVersion.map((v) => v.productVersionId) } },
+      select: { id: true, product: { select: { code: true, name: true } } },
+    });
+    const byProduct = new Map<string, { code: string; name: string; count: number }>();
+    for (const v of byVersion) {
+      const product = versions.find((x) => x.id === v.productVersionId)?.product;
+      if (!product) continue;
+      const row = byProduct.get(product.code) ?? { code: product.code, name: product.name, count: 0 };
+      row.count += v._count._all;
+      byProduct.set(product.code, row);
+    }
+    const byProvince = new Map<string, number>();
+    for (const f of farms) byProvince.set(f.farm.province, (byProvince.get(f.farm.province) ?? 0) + 1);
+    return {
+      total: total._count._all,
+      totalCapitalKz: total._sum.capitalKz ?? 0,
+      byStatus: Object.fromEntries(byStatus.map((s) => [s.status, s._count._all])),
+      byProduct: [...byProduct.values()].sort((a, b) => b.count - a.count),
+      byProvince: [...byProvince.entries()]
+        .map(([province, count]) => ({ province, count }))
+        .sort((a, b) => b.count - a.count),
+    };
+  }
+
+  async listAdminPolicies(query: AdminPoliciesQueryDto = {}) {
+    const where = this.adminPoliciesWhere(query);
 
     const rows = await this.prisma.policy.findMany({
       where,

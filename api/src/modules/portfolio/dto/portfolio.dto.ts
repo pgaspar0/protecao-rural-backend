@@ -29,6 +29,21 @@ export class AdminPoliciesQueryDto {
   @IsOptional()
   @IsString()
   season?: string;
+
+  @ApiPropertyOptional({ example: 'CS-MILHO', description: 'Código do produto.' })
+  @IsOptional()
+  @IsString()
+  product?: string;
+
+  @ApiPropertyOptional({ example: 'Cuanza Sul' })
+  @IsOptional()
+  @IsString()
+  province?: string;
+
+  @ApiPropertyOptional({ example: 'NS-PAR-2026', description: 'N.º da apólice, nome ou telefone do cliente.' })
+  @IsOptional()
+  @IsString()
+  q?: string;
 }
 
 export class StressQueryDto {

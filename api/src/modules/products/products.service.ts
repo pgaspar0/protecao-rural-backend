@@ -24,6 +24,7 @@ import {
   AngolaClimateDataService,
 } from '../farms/angola-climate-data.service';
 import { historicalPayoutPcts, seriesFilledBySatellite } from '../farms/historical-payouts';
+import { subscriptionStatus } from '../quotes/quotes.service';
 import {
   CreateProductDto,
   CreateProductVersionDto,
@@ -374,14 +375,27 @@ export class ProductsService {
         return { sellable: true, notSellableReason: null };
       }
     };
-    const rows = matched.map((v) => ({ v, ...sellability(v) }));
-    rows.sort((a, b) => Number(b.sellable) - Number(a.sellable));
+    const now = await this.clockService.now();
+    const rows = matched.map((v) => {
+      const cfg = v.configJson as unknown as ProductSchemaConfig;
+      const subscription = subscriptionStatus(
+        now,
+        cfg.subscriptionStartMonthDay,
+        cfg.subscriptionEndMonthDay,
+        cfg.inametParams?.crop ?? '',
+      );
+      return { v, ...sellability(v), subscription };
+    });
+    // Primeiro os que se vendem aqui e têm a adesão aberta agora.
+    const rank = (r: (typeof rows)[number]) => Number(r.sellable) * 2 + Number(r.subscription.open);
+    rows.sort((a, b) => rank(b) - rank(a));
 
-    return rows.map(({ v, sellable, notSellableReason }) => {
+    return rows.map(({ v, sellable, notSellableReason, subscription }) => {
       const cfg = v.configJson as unknown as ProductSchemaConfig;
       return {
         sellable,
         notSellableReason,
+        subscription,
         productId: v.productId,
         productVersionId: v.id,
         code: v.product.code,

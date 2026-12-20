@@ -47,6 +47,7 @@ import {
 } from '../integration/ports';
 import {
   computeSubscriptionWindowTimestamps,
+  subscriptionStatus,
   resolveCampaignSeason,
 } from '../quotes/quotes.service';
 import {
@@ -265,7 +266,12 @@ export class PoliciesService {
     ) {
       throw new RuleException(
         'SUBSCRIPTION_WINDOW_CLOSED',
-        `Subscrição recusada fora do período oficial (${config.subscriptionStartMonthDay} a ${config.subscriptionEndMonthDay}).`,
+        subscriptionStatus(
+          now,
+          config.subscriptionStartMonthDay,
+          config.subscriptionEndMonthDay,
+          config.inametParams?.crop ?? '',
+        ).message,
         'RN-04',
         HttpStatus.UNPROCESSABLE_ENTITY,
       );
@@ -1284,7 +1290,12 @@ export class PoliciesService {
       ) {
         throw new RuleException(
           'SUBSCRIPTION_WINDOW_CLOSED',
-          'Inscrição cooperativa recusada fora do período de subscrição.',
+          subscriptionStatus(
+            now,
+            config.subscriptionStartMonthDay,
+            config.subscriptionEndMonthDay,
+            config.inametParams?.crop ?? '',
+          ).message,
           'RN-04',
           HttpStatus.UNPROCESSABLE_ENTITY,
         );
