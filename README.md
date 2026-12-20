@@ -12,6 +12,19 @@ Plataforma modular e configurável de seguro paramétrico agrícola desenvolvida
 - API: https://api.13.140.175.150.sslip.io/api/v1, com documentação OpenAPI em https://api.13.140.175.150.sslip.io/docs
 - Backend (este repositório, licença MIT): https://github.com/pgaspar0/protecao-rural-backend
 
+### Visão geral do sistema
+
+| Parte | Onde | O que faz |
+|---|---|---|
+| Portal web (cliente, Gestor, Operador) e app mobile | Repositório do frontend (Vercel / Expo) | Ecrãs. Não calcula preços nem pagamentos. |
+| **API (este repositório)** | VPS com Coolify | Regras do contrato, cotação, apólice, decisão de pagamento, auditoria, tarefas automáticas |
+| Motor de cálculo (`shared/engine`) | Dentro da API | Funções puras e auditáveis: prémio, limites, pagamento |
+| Pipeline de dados (`data/`) | Offline | Transforma as séries INAMET, CHIRPS e ERA5 em caches agregadas com SHA-256 |
+| API de previsão de chuva | Serviço da equipa | Chuva esperada até ao fim da época; só informa (RN-85) |
+
+Custos e operação do backend: [`docs/13-custos-e-operacao-backend.md`](docs/13-custos-e-operacao-backend.md). O quadro
+de custos do sistema completo está no README do frontend.
+
 
 ### Produtos piloto: seca no Cuanza Sul (`CS-MILHO`, `CS-BATATA`, `CS-FEIJAO-1`, `CS-FEIJAO-2`)
 - **Região:** Província do Cuanza Sul (Zona INAMET `R3`): estações INAMET de **Cela EEAC**, **Cela Bambuca**, **Gabela** e **Mussende** (virtual). A lavra usa a estação mais próxima, até **20 km** (Anexo A.1/A.4); fora do raio não há cobertura.
@@ -245,7 +258,7 @@ npm run prisma:seed
 npm run build
 npm test
 
-# 4. Executar suite completa E2E (383 testes: Tiers 1–4 + T10–T24, D01–D05, 10 Demos)
+# 4. Executar suite completa E2E (411 testes em 9 suites: Tiers 1–5, 10 Demos, Icolo e Bengo, tarefas automáticas, estações)
 DEMO_MODE=true npm run test:e2e
 ```
 

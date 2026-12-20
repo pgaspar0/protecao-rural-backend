@@ -140,6 +140,7 @@ Todas sob `/api/v1` (`app.setGlobalPrefix`), JSON, autenticação Bearer (JWT). 
 | POST | `/ops/exceptions/{id}/decision` | Aprovar (fonte escolhida) / recusar / aguardar (prazo); justificação obrigatória (RN-81, RN-82); numa RECLAMACAO, `clientReply` em linguagem simples obrigatório para aprovar ou recusar (RN-83) | O | 10 | P0 |
 | GET | `/admin/jobs` | Tarefas automáticas: agenda, última execução (`OK`/`FALHOU`/`SEM_DADOS`/`NUNCA`), mensagem e próxima execução; cada corrida na auditoria (`JOB_RUN`) | G, O | 10 | P0 |
 | POST | `/admin/jobs/{code}/run` | Correr uma tarefa já (botão «Forçar») | G | 10 | P1 |
+| GET | `/admin/stations/precipitation?province=cuanza-sul\|icolo-e-bengo` | Chuva por estação INAMET: total anual `{year, mm, valid, missingDays}` e média mensal `{month, mm, years}` (mm em texto com 1 casa; `null` se faltarem mais de 10% dos dias). Só agregados e só com sessão de Gestor (licença INAMET) | G | 7 | P1 |
 
 ### 2.5 Modo demonstração (só com `DEMO_MODE=true`)
 

@@ -44,6 +44,15 @@
       "rawFileSha256": "61815f9d6a2f3a779e33fe19de9a4b4bbaa47f794ef5dc70bf73588294b4a706",
       "recordCount": 70,
       "sourceCode": "FONTE_COMBINADA_NACIONAL"
+    },
+    {
+      "datasetVersion": "inamet-station-summaries-v1",
+      "file": "inamet_station_summaries_1991_2025.json",
+      "license": "INAMET (uso exclusivo Hackathon NOSSA/ITEL) — só agregados anuais e mensais",
+      "rawFileName": "Cela_Bambuca.csv,Cela_EEAC.csv,Gabela.csv,MussendeVS.csv,icolo_e_bengo_completo.csv",
+      "rawFileSha256": "fc5635d1a50dd572fe219adf94e1085a755e9c53ed4bfc9731d41145d6133837",
+      "recordCount": 282,
+      "sourceCode": "FONTE_COMBINADA_NACIONAL"
     }
   ],
   "generatedAtUtc": "2026-12-17T07:00:00Z",

@@ -53,6 +53,7 @@ PILOT_PIXEL_IDS: frozenset[str] = frozenset({"AO-BGU-01", "AO-HUI-01"})
 CUANZA_SUL_CACHE = "cuanza_sul_inamet_1991_2025.json"
 # Cache do Icolo e Bengo (cheias), gerada por build_icolo_bengo.py.
 ICOLO_BENGO_CACHE = "icolo_bengo_inamet_1991_2025.json"
+STATION_SUMMARIES_CACHE = "inamet_station_summaries_1991_2025.json"
 
 
 def _write_json(path: Path, payload: Any) -> bytes:
@@ -785,6 +786,23 @@ def build_all() -> dict[str, Any]:
                 "rawFileSha256": hashlib.sha256(icolo_path.read_bytes()).hexdigest(),
                 "license": "INAMET (uso exclusivo Hackathon NOSSA/ITEL) — só agregados por época e década",
                 "recordCount": sum(len(w["seasons"]) for p in icolo_bengo["pixels"].values() for w in p["windows"].values()),
+            }
+        )
+    # O resumo anual/mensal por estação é escrito por build_station_summaries.py: aqui só se volta a registar.
+    summaries_path = CACHE_DIR / STATION_SUMMARIES_CACHE
+    if summaries_path.exists():
+        summaries = json.loads(summaries_path.read_text(encoding="utf-8"))
+        manifest_artifacts.append(
+            {
+                "sourceCode": "FONTE_COMBINADA_NACIONAL",
+                "datasetVersion": summaries["datasetVersion"],
+                "file": STATION_SUMMARIES_CACHE,
+                "rawFileName": ",".join(sorted(summaries["rawFilesSha256"])),
+                "rawFileSha256": hashlib.sha256(summaries_path.read_bytes()).hexdigest(),
+                "license": summaries["license"],
+                "recordCount": sum(
+                    len(s["annual"]) + len(s["monthlyMean"]) for p in summaries["provinces"].values() for s in p["stations"]
+                ),
             }
         )
     manifest_artifacts.sort(key=lambda a: a["file"])

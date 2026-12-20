@@ -21,6 +21,7 @@ Notas:
 ```
 python -I data/pipeline/build_cuanza_sul.py data/datasets/cuanza-sul-inamet data/datasets/culturas-agricolas
 python -I data/pipeline/build_icolo_bengo.py data/datasets/icolo-bengo-inamet data/datasets/culturas-agricolas
+python -I data/pipeline/build_station_summaries.py data/datasets/cuanza-sul-inamet data/datasets/icolo-bengo-inamet
 cd data/pipeline && python -I build_all.py
 ```
 

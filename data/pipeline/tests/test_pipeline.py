@@ -119,6 +119,7 @@ def test_manifest_camelcase_and_sha256_integrity() -> None:
         "angola_18provinces_chirps_era5.json",
         "cuanza_sul_inamet_1991_2025.json",
         "icolo_bengo_inamet_1991_2025.json",
+        "inamet_station_summaries_1991_2025.json",
         "huila_benguela_highres_1981_2025.json",
         "ggpen_tech_agro_provinces.json",
     }
@@ -737,3 +738,30 @@ def test_inamet_raw_series_never_tracked_in_git() -> None:
     ).stdout.split()
     forbidden = ("cuanza-sul-inamet/", "icolo-bengo-inamet/", "wherehouse/")
     assert not [f for f in tracked if any(x in f for x in forbidden)]
+
+
+def test_station_summaries_aggregates_only_and_manifest() -> None:
+    """Resumo anual/mensal por estação (painel do Gestor): só agregados, SHA-256 no manifesto, sem valores inventados."""
+    name = "inamet_station_summaries_1991_2025.json"
+    raw = (CACHE_DIR / name).read_bytes()
+    data = json.loads(raw)
+    manifest = json.loads((CACHE_DIR / "manifest.json").read_text(encoding="utf-8"))
+    art = next(a for a in manifest["artifacts"] if a["file"] == name)
+    assert art["rawFileSha256"] == hashlib.sha256(raw).hexdigest()
+
+    cs = data["provinces"]["cuanza-sul"]
+    assert [s["stationName"] for s in cs["stations"]] == ["Cela EEAC", "Cela Bambuca", "Gabela", "Mussende (estação virtual)"]
+    assert [e["file"] for e in cs["excluded"]] == ["CaculoVS.csv"]
+    cela = cs["stations"][0]
+    assert next(a for a in cela["annual"] if a["year"] == 1991)["mm"] == "1088.7"
+    # Cela Bambuca não tem 2024 nem 2025: total null, nunca zero (R50)
+    bambuca = {a["year"]: a for a in cs["stations"][1]["annual"]}
+    assert bambuca[2024]["mm"] is None and bambuca[2024]["valid"] is False
+
+    ib = data["provinces"]["icolo-e-bengo"]
+    assert [s["stationName"] for s in ib["stations"]] == ["Quiminha", "Zango"]
+    for p in data["provinces"].values():
+        for s in p["stations"]:
+            assert len(s["monthlyMean"]) == 12
+            assert set(s) >= {"annual", "monthlyMean", "lat", "lon"}
+            assert not {"observations", "daily"} & set(s)

@@ -1173,6 +1173,39 @@
         ]
       }
     },
+    "/api/v1/admin/stations/precipitation": {
+      "get": {
+        "operationId": "StationPrecipitationController_getPrecipitation",
+        "summary": "Chuva por estação INAMET: total anual e média mensal (mm), só para o Gestor (licença INAMET)",
+        "parameters": [
+          {
+            "name": "province",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "cuanza-sul",
+                "icolo-e-bengo"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "sources"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/admin/observations/ingest": {
       "post": {
         "operationId": "ObservationsController_ingest",
@@ -2750,6 +2783,23 @@
           "name"
         ]
       },
+      "OutlinePointDto": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number",
+            "example": -11.2812
+          },
+          "lon": {
+            "type": "number",
+            "example": 15.0034
+          }
+        },
+        "required": [
+          "lat",
+          "lon"
+        ]
+      },
       "CreateFarmDto": {
         "type": "object",
         "properties": {
@@ -2780,6 +2830,13 @@
           "declaredCrop": {
             "type": "string",
             "example": "milho"
+          },
+          "outline": {
+            "description": "Contorno desenhado no mapa: 3 a 100 cantos. O ponto (lat, lon) tem de ficar dentro ou perto dele.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OutlinePointDto"
+            }
           },
           "climateZone": {
             "type": "string",
