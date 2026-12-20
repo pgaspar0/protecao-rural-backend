@@ -1,0 +1,861 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAtUtc": "2026-12-20T01:00:13Z",
+  "province": "Icolo e Bengo",
+  "rules": "Anexo A: A.2 (normal = média, σ populacional), A.3 (λ), A.5 (excesso 140/160/180 estritos), A.7 (qualidade)",
+  "referenceRadiusKm": 20,
+  "dataSourcesProvenance": {
+    "dataset": "Séries diárias de precipitação INAMET — Icolo e Bengo, 1991–2025 (Hackathon NOSSA/ITEL)",
+    "license": "Uso exclusivo do Hackathon NOSSA/ITEL: as séries diárias brutas não entram nesta cache.",
+    "files": {
+      "icolo_e_bengo_completo.csv": {
+        "sha256": "c6005a3ac4c35034d7247bf67aa8da0635b60a21e0b71a567838a338e94912d4",
+        "pixelIds": [
+          "AO-ICB-QUIMINHA",
+          "AO-ICB-ZANGO"
+        ]
+      }
+    },
+    "excludedStations": {},
+    "suitabilitySource": "Mapas de aptidão das culturas (Culturas_agricolas, GeoJSON EPSG:32733)",
+    "windowsNote": "Culturas perenes: período fixo das cheias, 1/3 a 30/4 (os dois meses mais chuvosos nas duas estações; a «pequena estiagem» de Jan–Fev fica de fora). A confirmar com o INAMET.",
+    "zangoNote": "Zango fica no limite com Viana: serve as lavras do oeste da província a menos de 20 km."
+  },
+  "pixels": {
+    "AO-ICB-QUIMINHA": {
+      "pixelId": "AO-ICB-QUIMINHA",
+      "stationName": "Quiminha",
+      "stationFile": "icolo_e_bengo_completo.csv",
+      "sourceType": "INAMET_STATION",
+      "seriesFilledBySatellite": false,
+      "province": "Icolo e Bengo",
+      "municipality": "Catete",
+      "climateZoneCode": "R1",
+      "lat": "-9.05535",
+      "lon": "13.755722",
+      "altitudeM": "36",
+      "suitability": {
+        "Mandioca": "BOA",
+        "Banana": "SEM_MAPA",
+        "Citrinos": "BOA"
+      },
+      "windows": {
+        "CHEIAS_MAR_ABR": {
+          "productCodes": [
+            "IB-BANANA",
+            "IB-CITRINOS",
+            "IB-MANDIOCA"
+          ],
+          "crops": [
+            "Banana",
+            "Citrinos",
+            "Mandioca"
+          ],
+          "direction": "EXCESSO",
+          "startMonthDay": "03-01",
+          "endMonthDay": "04-30",
+          "normalMm": "289.7",
+          "validSeasons": 35,
+          "excludedSeasons": [],
+          "limitsMm": {
+            "140": "405.58",
+            "160": "463.52",
+            "180": "521.46"
+          },
+          "p95RemainingByDekad": [
+            "388.7",
+            "352.3",
+            "318.5",
+            "231.9",
+            "111.1",
+            "0.0"
+          ],
+          "calibration": {
+            "expectedLossPct": "2.86",
+            "sigmaPct": "9.95",
+            "activations": 3,
+            "lambda": "0.30",
+            "commercialRatePct": "7.79",
+            "sellable": true,
+            "worstSeason": "2006/07",
+            "worstIndexPct": "171.9"
+          },
+          "seasons": [
+            {
+              "season": "1990/91",
+              "windowStart": "1991-03-01",
+              "windowEnd": "1991-04-30",
+              "rainfallMm": "376.7",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "1991/92",
+              "windowStart": "1992-03-01",
+              "windowEnd": "1992-04-30",
+              "rainfallMm": "228.1",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "1992/93",
+              "windowStart": "1993-03-01",
+              "windowEnd": "1993-04-30",
+              "rainfallMm": "400.8",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "1993/94",
+              "windowStart": "1994-03-01",
+              "windowEnd": "1994-04-30",
+              "rainfallMm": "342.6",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "1994/95",
+              "windowStart": "1995-03-01",
+              "windowEnd": "1995-04-30",
+              "rainfallMm": "360.1",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "1995/96",
+              "windowStart": "1996-03-01",
+              "windowEnd": "1996-04-30",
+              "rainfallMm": "344.3",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "1996/97",
+              "windowStart": "1997-03-01",
+              "windowEnd": "1997-04-30",
+              "rainfallMm": "350.0",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "1997/98",
+              "windowStart": "1998-03-01",
+              "windowEnd": "1998-04-30",
+              "rainfallMm": "309.3",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "1998/99",
+              "windowStart": "1999-03-01",
+              "windowEnd": "1999-04-30",
+              "rainfallMm": "382.3",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "1999/00",
+              "windowStart": "2000-03-01",
+              "windowEnd": "2000-04-30",
+              "rainfallMm": "364.8",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2000/01",
+              "windowStart": "2001-03-01",
+              "windowEnd": "2001-04-30",
+              "rainfallMm": "431.0",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2001/02",
+              "windowStart": "2002-03-01",
+              "windowEnd": "2002-04-30",
+              "rainfallMm": "398.3",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2002/03",
+              "windowStart": "2003-03-01",
+              "windowEnd": "2003-04-30",
+              "rainfallMm": "174.7",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2003/04",
+              "windowStart": "2004-03-01",
+              "windowEnd": "2004-04-30",
+              "rainfallMm": "153.6",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2004/05",
+              "windowStart": "2005-03-01",
+              "windowEnd": "2005-04-30",
+              "rainfallMm": "172.1",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2005/06",
+              "windowStart": "2006-03-01",
+              "windowEnd": "2006-04-30",
+              "rainfallMm": "270.3",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2006/07",
+              "windowStart": "2007-03-01",
+              "windowEnd": "2007-04-30",
+              "rainfallMm": "497.9",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2007/08",
+              "windowStart": "2008-03-01",
+              "windowEnd": "2008-04-30",
+              "rainfallMm": "390.6",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2008/09",
+              "windowStart": "2009-03-01",
+              "windowEnd": "2009-04-30",
+              "rainfallMm": "332.9",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2009/10",
+              "windowStart": "2010-03-01",
+              "windowEnd": "2010-04-30",
+              "rainfallMm": "204.3",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2010/11",
+              "windowStart": "2011-03-01",
+              "windowEnd": "2011-04-30",
+              "rainfallMm": "406.5",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2011/12",
+              "windowStart": "2012-03-01",
+              "windowEnd": "2012-04-30",
+              "rainfallMm": "221.2",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2012/13",
+              "windowStart": "2013-03-01",
+              "windowEnd": "2013-04-30",
+              "rainfallMm": "229.8",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2013/14",
+              "windowStart": "2014-03-01",
+              "windowEnd": "2014-04-30",
+              "rainfallMm": "260.6",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2014/15",
+              "windowStart": "2015-03-01",
+              "windowEnd": "2015-04-30",
+              "rainfallMm": "328.1",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2015/16",
+              "windowStart": "2016-03-01",
+              "windowEnd": "2016-04-30",
+              "rainfallMm": "203.4",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2016/17",
+              "windowStart": "2017-03-01",
+              "windowEnd": "2017-04-30",
+              "rainfallMm": "155.1",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2017/18",
+              "windowStart": "2018-03-01",
+              "windowEnd": "2018-04-30",
+              "rainfallMm": "131.4",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2018/19",
+              "windowStart": "2019-03-01",
+              "windowEnd": "2019-04-30",
+              "rainfallMm": "170.3",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2019/20",
+              "windowStart": "2020-03-01",
+              "windowEnd": "2020-04-30",
+              "rainfallMm": "150.9",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2020/21",
+              "windowStart": "2021-03-01",
+              "windowEnd": "2021-04-30",
+              "rainfallMm": "359.0",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2021/22",
+              "windowStart": "2022-03-01",
+              "windowEnd": "2022-04-30",
+              "rainfallMm": "313.2",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2022/23",
+              "windowStart": "2023-03-01",
+              "windowEnd": "2023-04-30",
+              "rainfallMm": "297.0",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2023/24",
+              "windowStart": "2024-03-01",
+              "windowEnd": "2024-04-30",
+              "rainfallMm": "284.1",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2024/25",
+              "windowStart": "2025-03-01",
+              "windowEnd": "2025-04-30",
+              "rainfallMm": "142.5",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            }
+          ]
+        }
+      }
+    },
+    "AO-ICB-ZANGO": {
+      "pixelId": "AO-ICB-ZANGO",
+      "stationName": "Zango",
+      "stationFile": "icolo_e_bengo_completo.csv",
+      "sourceType": "INAMET_STATION",
+      "seriesFilledBySatellite": false,
+      "province": "Icolo e Bengo",
+      "municipality": "Zango",
+      "climateZoneCode": "R1",
+      "lat": "-9.076019",
+      "lon": "13.422231",
+      "altitudeM": "149",
+      "suitability": {
+        "Mandioca": "NAO_SATISFATORIA",
+        "Banana": "SEM_MAPA",
+        "Citrinos": "SEM_MAPA"
+      },
+      "windows": {
+        "CHEIAS_MAR_ABR": {
+          "productCodes": [
+            "IB-BANANA",
+            "IB-CITRINOS",
+            "IB-MANDIOCA"
+          ],
+          "crops": [
+            "Banana",
+            "Citrinos",
+            "Mandioca"
+          ],
+          "direction": "EXCESSO",
+          "startMonthDay": "03-01",
+          "endMonthDay": "04-30",
+          "normalMm": "257.3",
+          "validSeasons": 35,
+          "excludedSeasons": [],
+          "limitsMm": {
+            "140": "360.22",
+            "160": "411.68",
+            "180": "463.14"
+          },
+          "p95RemainingByDekad": [
+            "354.3",
+            "315.2",
+            "277.6",
+            "202.1",
+            "93.4",
+            "0.0"
+          ],
+          "calibration": {
+            "expectedLossPct": "4.29",
+            "sigmaPct": "11.16",
+            "activations": 5,
+            "lambda": "0.30",
+            "commercialRatePct": "10.18",
+            "sellable": true,
+            "worstSeason": "2006/07",
+            "worstIndexPct": "178.9"
+          },
+          "seasons": [
+            {
+              "season": "1990/91",
+              "windowStart": "1991-03-01",
+              "windowEnd": "1991-04-30",
+              "rainfallMm": "330.0",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "1991/92",
+              "windowStart": "1992-03-01",
+              "windowEnd": "1992-04-30",
+              "rainfallMm": "140.5",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "1992/93",
+              "windowStart": "1993-03-01",
+              "windowEnd": "1993-04-30",
+              "rainfallMm": "326.2",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "1993/94",
+              "windowStart": "1994-03-01",
+              "windowEnd": "1994-04-30",
+              "rainfallMm": "354.9",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "1994/95",
+              "windowStart": "1995-03-01",
+              "windowEnd": "1995-04-30",
+              "rainfallMm": "352.5",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "1995/96",
+              "windowStart": "1996-03-01",
+              "windowEnd": "1996-04-30",
+              "rainfallMm": "300.3",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "1996/97",
+              "windowStart": "1997-03-01",
+              "windowEnd": "1997-04-30",
+              "rainfallMm": "287.1",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "1997/98",
+              "windowStart": "1998-03-01",
+              "windowEnd": "1998-04-30",
+              "rainfallMm": "258.5",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "1998/99",
+              "windowStart": "1999-03-01",
+              "windowEnd": "1999-04-30",
+              "rainfallMm": "304.0",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "1999/00",
+              "windowStart": "2000-03-01",
+              "windowEnd": "2000-04-30",
+              "rainfallMm": "330.0",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2000/01",
+              "windowStart": "2001-03-01",
+              "windowEnd": "2001-04-30",
+              "rainfallMm": "396.8",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2001/02",
+              "windowStart": "2002-03-01",
+              "windowEnd": "2002-04-30",
+              "rainfallMm": "365.6",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2002/03",
+              "windowStart": "2003-03-01",
+              "windowEnd": "2003-04-30",
+              "rainfallMm": "140.2",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2003/04",
+              "windowStart": "2004-03-01",
+              "windowEnd": "2004-04-30",
+              "rainfallMm": "96.7",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2004/05",
+              "windowStart": "2005-03-01",
+              "windowEnd": "2005-04-30",
+              "rainfallMm": "155.9",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2005/06",
+              "windowStart": "2006-03-01",
+              "windowEnd": "2006-04-30",
+              "rainfallMm": "258.7",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2006/07",
+              "windowStart": "2007-03-01",
+              "windowEnd": "2007-04-30",
+              "rainfallMm": "460.4",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2007/08",
+              "windowStart": "2008-03-01",
+              "windowEnd": "2008-04-30",
+              "rainfallMm": "377.6",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2008/09",
+              "windowStart": "2009-03-01",
+              "windowEnd": "2009-04-30",
+              "rainfallMm": "304.5",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2009/10",
+              "windowStart": "2010-03-01",
+              "windowEnd": "2010-04-30",
+              "rainfallMm": "158.1",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2010/11",
+              "windowStart": "2011-03-01",
+              "windowEnd": "2011-04-30",
+              "rainfallMm": "392.1",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2011/12",
+              "windowStart": "2012-03-01",
+              "windowEnd": "2012-04-30",
+              "rainfallMm": "180.2",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2012/13",
+              "windowStart": "2013-03-01",
+              "windowEnd": "2013-04-30",
+              "rainfallMm": "194.9",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2013/14",
+              "windowStart": "2014-03-01",
+              "windowEnd": "2014-04-30",
+              "rainfallMm": "218.3",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2014/15",
+              "windowStart": "2015-03-01",
+              "windowEnd": "2015-04-30",
+              "rainfallMm": "336.1",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2015/16",
+              "windowStart": "2016-03-01",
+              "windowEnd": "2016-04-30",
+              "rainfallMm": "181.7",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2016/17",
+              "windowStart": "2017-03-01",
+              "windowEnd": "2017-04-30",
+              "rainfallMm": "133.2",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2017/18",
+              "windowStart": "2018-03-01",
+              "windowEnd": "2018-04-30",
+              "rainfallMm": "117.2",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2018/19",
+              "windowStart": "2019-03-01",
+              "windowEnd": "2019-04-30",
+              "rainfallMm": "153.4",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2019/20",
+              "windowStart": "2020-03-01",
+              "windowEnd": "2020-04-30",
+              "rainfallMm": "112.4",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2020/21",
+              "windowStart": "2021-03-01",
+              "windowEnd": "2021-04-30",
+              "rainfallMm": "311.2",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2021/22",
+              "windowStart": "2022-03-01",
+              "windowEnd": "2022-04-30",
+              "rainfallMm": "269.7",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2022/23",
+              "windowStart": "2023-03-01",
+              "windowEnd": "2023-04-30",
+              "rainfallMm": "317.8",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2023/24",
+              "windowStart": "2024-03-01",
+              "windowEnd": "2024-04-30",
+              "rainfallMm": "263.2",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            },
+            {
+              "season": "2024/25",
+              "windowStart": "2025-03-01",
+              "windowEnd": "2025-04-30",
+              "rainfallMm": "124.5",
+              "missingPct": "0.0",
+              "maxGapDays": 0,
+              "valid": true
+            }
+          ]
+        }
+      }
+    }
+  },
+  "suitabilityGrid": {
+    "lonMin": "13.20",
+    "latMax": "-8.70",
+    "stepDeg": "0.05",
+    "cols": 25,
+    "rows": 19,
+    "codes": {
+      "M": "MUITO_BOA",
+      "B": "BOA",
+      "S": "SATISFATORIA",
+      "N": "NAO_SATISFATORIA",
+      "-": "SEM_MAPA"
+    },
+    "crops": {
+      "Mandioca": [
+        "-----BBBBBBBBBBBBBBBBBBBB",
+        "----BBBBBBBBBBBBBBBBBBBBB",
+        "-NNNNBBBBBBBBBBBBBBBBBBBB",
+        "-NNNNBBBBBBBBBBBBBBBBBBBB",
+        "NNNNNNBBBBBBBBBBBBBBBBBBB",
+        "NNNNNNBBBBBBBBBBBBBBBBBBB",
+        "NNNNNNBBBBBBBBBBBBBBBBBBB",
+        "NNNNNNBBBBBBBBBBBBBBBBBBB",
+        "NNNNNNBBBBBBBBBBBBBBBBBBB",
+        "NNNNNNBBBBBBBBBBBBBBBBBBB",
+        "NNNNNNBBBBBBBBBBBBBBBBBBB",
+        "NNNNNNNBBBBBBBBBBBBBBBBBB",
+        "NNNNNNNBBBBBBBBBBBBBBBBBB",
+        "NNNNNNNNBBBBBBBBBBBBBBBBB",
+        "NNNNNNNNBBBBBBBBBBBBBBBBB",
+        "NNNNNNNNNBBBBBBBBBBBBBBBB",
+        "NNNNNNNNNNBBBBBBBBBBBBBBB",
+        "-NNNNNNNNNNBBBBBBBBBBBBBB",
+        "-NNNNNNNNNNNBBBBBBBBBBBBB"
+      ],
+      "Banana": [
+        "----------MMMMMMMMMMM----",
+        "----------MMMMMMMMMMM----",
+        "----------MMMMMMMMMMM----",
+        "----------MMMMMMMMMMM----",
+        "-----------MMMMMMMMMM----",
+        "-----------MMMMMMMMMM----",
+        "-----------MMMMMMMMMM----",
+        "------------MMMMMMMMMM---",
+        "------------MMMMMMMMMMM--",
+        "------------MMMMMMMMMMM--",
+        "-------------MMMMMMMMMMM-",
+        "-------------MMMMMMMMMMM-",
+        "-------------MMMMMMMMMMMM",
+        "-------------MMMMMMMMMMMM",
+        "-------------MMMMMMMMMMMM",
+        "-------------MMMMMMMMMMMM",
+        "-------------MMMMMMMMMMMM",
+        "--------------MMMMMMMMMMM",
+        "--------------MMMMMMMMMMM"
+      ],
+      "Citrinos": [
+        "------BBBBBBBBBBBBBBBBBB-",
+        "-------BBBBBBBBBBBBBBBBBB",
+        "-------BBBBBBBBBBBBBBBBBB",
+        "-------BBBBBBBBBBBBBBBBBB",
+        "--------BBBBBBBBBBBBBBBBB",
+        "---------BBBBBBBBBBBBBBBB",
+        "----------BBBBBBBBBBBBBBB",
+        "----------BBBBBBBBBBBBBBB",
+        "-----------BBBBBBBBBBBBBB",
+        "------------BBBBBBBBBBBBB",
+        "------------BBBBBBBBBBBBB",
+        "------------BBBBBBBBBBBBB",
+        "-------------BBBBBBBBBBBB",
+        "-------------BBBBBBBBBBBB",
+        "-------------BBBBBBBBBBBB",
+        "-------------BBBBBBBBBBBB",
+        "--------------BBBBBBBBBBB",
+        "--------------BBBBBBBBBBB",
+        "---------------BBBBBBBBBB"
+      ]
+    }
+  }
+}

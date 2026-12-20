@@ -51,6 +51,8 @@ PILOT_PIXEL_IDS: frozenset[str] = frozenset({"AO-BGU-01", "AO-HUI-01"})
 
 # Cache do Cuanza Sul, gerada por build_cuanza_sul.py a partir das séries INAMET.
 CUANZA_SUL_CACHE = "cuanza_sul_inamet_1991_2025.json"
+# Cache do Icolo e Bengo (cheias), gerada por build_icolo_bengo.py.
+ICOLO_BENGO_CACHE = "icolo_bengo_inamet_1991_2025.json"
 
 
 def _write_json(path: Path, payload: Any) -> bytes:
@@ -769,6 +771,22 @@ def build_all() -> dict[str, Any]:
             "recordCount": sum(len(w["seasons"]) for p in cuanza_sul["pixels"].values() for w in p["windows"].values()),
         }
     )
+
+    # A cache do Icolo e Bengo é escrita por build_icolo_bengo.py: aqui só se volta a registar o SHA-256.
+    icolo_path = CACHE_DIR / ICOLO_BENGO_CACHE
+    if icolo_path.exists():
+        icolo_bengo = json.loads(icolo_path.read_text(encoding="utf-8"))
+        manifest_artifacts.append(
+            {
+                "sourceCode": "FONTE_COMBINADA_NACIONAL",
+                "datasetVersion": "inamet-icolo-bengo-v1",
+                "file": ICOLO_BENGO_CACHE,
+                "rawFileName": ",".join(sorted({p["stationFile"] for p in icolo_bengo["pixels"].values()})),
+                "rawFileSha256": hashlib.sha256(icolo_path.read_bytes()).hexdigest(),
+                "license": "INAMET (uso exclusivo Hackathon NOSSA/ITEL) — só agregados por época e década",
+                "recordCount": sum(len(w["seasons"]) for p in icolo_bengo["pixels"].values() for w in p["windows"].values()),
+            }
+        )
     manifest_artifacts.sort(key=lambda a: a["file"])
 
     manifest = {

@@ -118,6 +118,7 @@ def test_manifest_camelcase_and_sha256_integrity() -> None:
     assert disk_json_files == {
         "angola_18provinces_chirps_era5.json",
         "cuanza_sul_inamet_1991_2025.json",
+        "icolo_bengo_inamet_1991_2025.json",
         "huila_benguela_highres_1981_2025.json",
         "ggpen_tech_agro_provinces.json",
     }
@@ -647,3 +648,75 @@ def test_rain_outlook_window_months_and_peak() -> None:
     inverted["8"] = Decimal("185.76")
     assert fro.month_of_max(inverted) == 8
     assert 8 not in fro.RAINY_SEASON_MONTHS
+
+
+# ---------------------------------------------------------------------------
+# Icolo e Bengo (cheias): estações INAMET de Quiminha e Zango, Anexo A.5 excesso
+# ---------------------------------------------------------------------------
+def _icolo() -> dict:
+    return json.loads((CACHE_DIR / "icolo_bengo_inamet_1991_2025.json").read_text(encoding="utf-8"))
+
+
+def test_icolo_bengo_quiminha_flood_burning_cost() -> None:
+    data = _icolo()
+    assert data["province"] == "Icolo e Bengo"
+    assert set(data["pixels"]) == {"AO-ICB-QUIMINHA", "AO-ICB-ZANGO"}
+    w = data["pixels"]["AO-ICB-QUIMINHA"]["windows"]["CHEIAS_MAR_ABR"]
+    assert w["direction"] == "EXCESSO"
+    assert (w["startMonthDay"], w["endMonthDay"]) == ("03-01", "04-30")
+    assert w["productCodes"] == ["IB-BANANA", "IB-CITRINOS", "IB-MANDIOCA"]
+    valid = [s for s in w["seasons"] if s["valid"]]
+    assert len(valid) == w["validSeasons"] == 35
+
+    # A.2: normal = média das épocas válidas, 0,1 mm
+    totals = [Decimal(s["rainfallMm"]) for s in valid]
+    normal = (sum(totals, Decimal("0")) / Decimal(len(totals))).quantize(Decimal("0.1"), rounding=ROUND_HALF_EVEN)
+    assert normal == Decimal(w["normalMm"]) == Decimal("289.7")
+
+    # A.5 excesso: limites 140/160/180% da normal
+    assert w["limitsMm"] == {"140": "405.58", "160": "463.52", "180": "521.46"}
+
+    # A.5 estrito (I > limite) → r(ano); A.2 PE e σ populacional; A.3 λ 0,30 e carga 25%
+    def pay(r: Decimal) -> Decimal:
+        i = r / normal * Decimal("100")
+        return Decimal("100") if i > 180 else Decimal("50") if i > 160 else Decimal("25") if i > 140 else Decimal("0")
+
+    r = [pay(t) for t in totals]
+    assert sum(1 for x in r if x > 0) == w["calibration"]["activations"] == 3
+    pe = sum(r, Decimal("0")) / Decimal(len(r))
+    sd = (sum(((x - pe) ** 2 for x in r), Decimal("0")) / Decimal(len(r))).sqrt()
+    rate = (pe + Decimal("0.30") * sd) / Decimal("0.75")
+    cal = w["calibration"]
+    assert cal["expectedLossPct"] == str(pe.quantize(Decimal("0.01"), rounding=ROUND_HALF_EVEN)) == "2.86"
+    assert cal["commercialRatePct"] == str(rate.quantize(Decimal("0.01"), rounding=ROUND_HALF_EVEN)) == "7.79"
+    assert cal["lambda"] == "0.30"
+    assert cal["sellable"] is True
+
+
+def test_icolo_bengo_flood_window_licence_and_manifest() -> None:
+    from build_icolo_bengo import flood_window_from_monthly_means
+
+    data = _icolo()
+    # Janela fixa justificada pelos dados: os dois meses seguidos mais chuvosos são Março e Abril
+    monthly = DATA_DIR / "datasets" / "icolo-bengo-inamet" / "precipitacao_media_mensal.csv"
+    assert flood_window_from_monthly_means(monthly) == [3, 4]
+
+    for px in data["pixels"].values():
+        assert px["province"] == "Icolo e Bengo" and px["climateZoneCode"] == "R1"
+        for w in px["windows"].values():
+            assert w["p95RemainingByDekad"][-1] == "0.0"
+            assert w["calibration"]["sellable"] == (Decimal(w["calibration"]["commercialRatePct"]) <= Decimal("12"))
+            for s in w["seasons"]:
+                assert (s["rainfallMm"] is None) == (not s["valid"])
+    assert data["pixels"]["AO-ICB-ZANGO"]["windows"]["CHEIAS_MAR_ABR"]["normalMm"] == "257.3"
+
+    # Licença INAMET: só agregados por época; nenhuma série diária na cache
+    assert "observations" not in data
+    raw = (DATA_DIR / "datasets" / "icolo-bengo-inamet" / "icolo_e_bengo_completo.csv").read_bytes()
+    assert data["dataSourcesProvenance"]["files"]["icolo_e_bengo_completo.csv"]["sha256"] == hashlib.sha256(raw).hexdigest()
+
+    # R50: a cache está registada no manifesto com o SHA-256 certo
+    manifest = json.loads((CACHE_DIR / "manifest.json").read_text(encoding="utf-8"))
+    art = next(a for a in manifest["artifacts"] if a["file"] == "icolo_bengo_inamet_1991_2025.json")
+    cache_bytes = (CACHE_DIR / "icolo_bengo_inamet_1991_2025.json").read_bytes()
+    assert art["rawFileSha256"] == hashlib.sha256(cache_bytes).hexdigest()
