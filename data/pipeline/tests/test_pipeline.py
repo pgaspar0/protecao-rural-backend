@@ -301,6 +301,7 @@ def test_no_float_calls_in_runtime_pipeline_ast() -> None:
     runtime_files = [
         PIPELINE_DIR / "angola_zones.py",
         PIPELINE_DIR / "build_all.py",
+        PIPELINE_DIR / "fetch_rain_outlook.py",
         *(PIPELINE_DIR / "connectors").glob("*.py"),
     ]
     for path in runtime_files:
@@ -597,3 +598,52 @@ def test_ml_second_opinion_and_build_idempotency() -> None:
     build_all()
     after = json.loads((CACHE_DIR / "manifest.json").read_text(encoding="utf-8"))
     assert before == after
+
+
+# ---------------------------------------------------------------------------
+# Group 9: Chuva esperada (modelo da equipa, RN-85) — retrato versionado, nunca decide pagamentos
+def test_rain_outlook_snapshot_is_advisory_and_excludes_inverted_seasonality() -> None:
+    import fetch_rain_outlook as fro
+
+    snap = json.loads((ML_DIR / "rain_outlook_cuanza_sul.json").read_text(encoding="utf-8"))
+    assert snap["decidesPayment"] is False
+    assert snap["rule"] == "RN-85"
+    assert snap["source"]["author"].startswith("Water Santana")
+
+    cache = json.loads((CACHE_DIR / "cuanza_sul_inamet_1991_2025.json").read_text(encoding="utf-8"))
+    # Só estações de referência da cache; o Calulo (CaculoVS excluída na cache) fica de fora.
+    assert set(snap["stations"]) == set(cache["pixels"])
+    assert [s["apiStation"] for s in snap["excludedStations"].values()] == ["Calulo (Virtual Station)"]
+    assert all("SAZONALIDADE_INVERTIDA" in s["reason"] for s in snap["excludedStations"].values())
+
+    for pixel_id, st in snap["stations"].items():
+        monthly = {int(m): Decimal(v) for m, v in st["monthlyExpectedMm"].items()}
+        assert sorted(monthly) == list(range(1, 13))
+        assert all(v >= 0 for v in monthly.values())
+        assert st["peakMonth"] in fro.RAINY_SEASON_MONTHS
+        assert len(st["responseSha256ByMonth"]) == 12
+        assert all(len(h) == 64 for h in st["responseSha256ByMonth"].values())
+        # Concordância com as normais INAMET recalculada em Decimal a partir do retrato.
+        for window_id, agr in st["agreementWithInametNormal"].items():
+            win = cache["pixels"][pixel_id]["windows"][window_id]
+            months = fro.window_months(win["startMonthDay"], win["endMonthDay"])
+            model_sum = sum((monthly[m] for m in months), Decimal("0")).quantize(Decimal("0.1"), rounding=ROUND_HALF_EVEN)
+            assert agr["modelWindowSumMm"] == f"{model_sum}"
+            assert agr["inametNormalMm"] == win["normalMm"]
+            # O modelo fica perto da normal INAMET (±15%); fora disso a correcção de viés não é aceitável.
+            assert Decimal("85") <= Decimal(agr["modelPctOfNormal"]) <= Decimal("115")
+
+    # Licença INAMET: o retrato não tem séries diárias.
+    assert "observations" not in snap
+
+
+def test_rain_outlook_window_months_and_peak() -> None:
+    import fetch_rain_outlook as fro
+
+    assert fro.window_months("11-01", "03-31") == [11, 12, 1, 2, 3]
+    assert fro.window_months("10-01", "12-31") == [10, 11, 12]
+    assert fro.window_months("02-01", "04-30") == [2, 3, 4]
+    inverted = {str(m): Decimal("10") for m in range(1, 13)}
+    inverted["8"] = Decimal("185.76")
+    assert fro.month_of_max(inverted) == 8
+    assert 8 not in fro.RAINY_SEASON_MONTHS

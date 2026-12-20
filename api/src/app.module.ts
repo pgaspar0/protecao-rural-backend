@@ -20,6 +20,7 @@ import { IntegrationModule } from './modules/integration/integration.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { ObservationsModule } from './modules/observations/observations.module';
 import { OpsModule } from './modules/ops/ops.module';
+import { OutlookModule } from './modules/outlook/outlook.module';
 import { PaymentsModule } from './modules/payments/payments.module';
 import { PoliciesModule } from './modules/policies/policies.module';
 import { PortfolioModule } from './modules/portfolio/portfolio.module';
@@ -90,6 +91,7 @@ import { PolicyRequestsModule } from './modules/policy-requests/policy-requests.
     OpsModule,
     UssdModule,
     PortfolioModule,
+    OutlookModule,
     DemoModule,
     TelcoSmsModule,
     ResendModule,

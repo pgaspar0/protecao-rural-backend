@@ -1,0 +1,300 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "RAIN_OUTLOOK",
+  "generatedAtUtc": "2026-12-19T23:43:58Z",
+  "decidesPayment": false,
+  "rule": "RN-85",
+  "usage": "Projecção informativa da chuva até ao fim da janela: chuva medida + chuva esperada pelo modelo nos dias que faltam. Nunca entra no cálculo de pagamentos, prémios ou sinistros.",
+  "source": {
+    "name": "Cuanza-Sul Precipitation API",
+    "author": "Water Santana (equipa Protecção Rural)",
+    "baseUrl": "http://212.85.1.223:3007",
+    "model": "RandomForest",
+    "trainingPeriod": "2010-2025",
+    "modelInputs": [
+      "estação",
+      "mês",
+      "altitude"
+    ],
+    "limitation": "O modelo não usa dados do ano em curso: dá a chuva típica de cada mês (normal aprendida), não uma previsão sazonal da anomalia.",
+    "stationsResponseSha256": "536af898497d87f427eb54396fb14dda608a86ec207eaaf3d29fde25e2937981"
+  },
+  "comparedWith": {
+    "file": "cuanza_sul_inamet_1991_2025.json",
+    "sha256": "0f0af64445204ea656478fc08f2416f9436f11d8f5ca36443bdba78876820543"
+  },
+  "stations": {
+    "AO-CSU-CELA-EEAC": {
+      "apiStation": "CELA_EEAC",
+      "altitudeM": "1304.0",
+      "monthlyExpectedMm": {
+        "1": "88.48",
+        "2": "101.82",
+        "3": "181.89",
+        "4": "126.43",
+        "5": "12.65",
+        "6": "0.05",
+        "7": "0.00",
+        "8": "2.36",
+        "9": "45.69",
+        "10": "180.87",
+        "11": "178.64",
+        "12": "133.96"
+      },
+      "peakMonth": 3,
+      "responseSha256ByMonth": {
+        "1": "4d8608aec319812831ab5cd119fec050eca5230c12592ffb3921ee9f2ff8dffd",
+        "2": "73f247ad1cd765c2026032dc976a05a621c258b442c93c80e70078311d70c842",
+        "3": "327587b1f09b5a77dfe913e1df73fc10f4a00e988d394ef9ba1d7feedcfe850c",
+        "4": "092aa8b018a0bd51f2a3306ced335fa094709c100b6259135434c9e79a8f71fa",
+        "5": "10c66480fd107f0c2139b6885d1218bf7707fc0fa1af0c62729b8a5be3c730bd",
+        "6": "cc7db3c7bc1d292f5f1b9f29f4d68c889a65dade952422c8845caa4e79e6a37b",
+        "7": "b05f097e16f24c88691da6550091593f4615da925ed317e8c907df94944c1b98",
+        "8": "86d81e3b4a5d1cf656a526731e1b003c8d215e04c32b4cd689f554a745bc2b2d",
+        "9": "46bfa37ccf79b6b7892b7ae66674fea725dd15fb238e57c7b6e1937b03d43bbb",
+        "10": "a093417d1c072e50808ef995199d6d5f8eff1b885aa154f3263e4f96d99a0a1f",
+        "11": "09ea43363318d15b06b777bafc51288a2c73421b66368a45402a28999cd837f3",
+        "12": "a30a7f93731033e27cd7431daf4f8af3684b5b160719eb3673537d740b59af23"
+      },
+      "agreementWithInametNormal": {
+        "MILHO_NOV_MAR": {
+          "productCode": "CS-MILHO",
+          "modelWindowSumMm": "684.8",
+          "inametNormalMm": "737.0",
+          "modelPctOfNormal": "92.92"
+        },
+        "BATATA_NOV_FEV": {
+          "productCode": "CS-BATATA",
+          "modelWindowSumMm": "502.9",
+          "inametNormalMm": "549.3",
+          "modelPctOfNormal": "91.55"
+        },
+        "FEIJAO1_OUT_DEZ": {
+          "productCode": "CS-FEIJAO-1",
+          "modelWindowSumMm": "493.5",
+          "inametNormalMm": "525.2",
+          "modelPctOfNormal": "93.96"
+        },
+        "FEIJAO2_FEV_ABR": {
+          "productCode": "CS-FEIJAO-2",
+          "modelWindowSumMm": "410.1",
+          "inametNormalMm": "422.7",
+          "modelPctOfNormal": "97.02"
+        }
+      }
+    },
+    "AO-CSU-CELA-BAMBUCA": {
+      "apiStation": "CELA_BAMBUCA",
+      "altitudeM": "1294.0",
+      "monthlyExpectedMm": {
+        "1": "85.61",
+        "2": "100.12",
+        "3": "156.01",
+        "4": "227.88",
+        "5": "40.81",
+        "6": "0.12",
+        "7": "0.17",
+        "8": "2.21",
+        "9": "12.42",
+        "10": "105.82",
+        "11": "209.02",
+        "12": "125.89"
+      },
+      "peakMonth": 4,
+      "responseSha256ByMonth": {
+        "1": "52acb2cdbfcf358b42df15c495d473c1578791c4a31da8980d070b3f78dcb3cc",
+        "2": "2bb1d310c78a6622ed036405fc585e6155f8bdc8dd31e71e8725ce822ae435c9",
+        "3": "fa46488faea1c065dafb78bbf023a60d9c22aa354a26bca41edb03e47013dfa3",
+        "4": "0af5a19ebc7388d6a451d3ca08a48e30d31d94d3f5de47d93e2a1a8be2a04d7f",
+        "5": "da156f15797c348da093d9341e28f984e8861538c6463fc69c13cc2592ecd4b6",
+        "6": "cb981333f3de17a69d964b9d687017f4fdea80b8c9d79c9be83e271d2a50d730",
+        "7": "f2b72569e1cc644955142439b185657ec1c961ff89c316f6309fb3ae1155ffc9",
+        "8": "8132e7cf862efd7e396394f4b1f15955217be324465b8a04786e4dbea5a10373",
+        "9": "8d204c4c66d653a28a6ea9c463df9921607d2a99787258ae349aa6cb04101ba8",
+        "10": "e65b402a1a368e84993ac835678d8f8f7b0e172a18804f7ceb5a9423419d0be7",
+        "11": "23d1b7f4ba6accc3ff8338e3d37cce0ef446b730429be5aebe304782e3f6b1d2",
+        "12": "bd1d980a1cfc61671481eb1c64bc98853a08b84995a3e3691c0e02c8895a14dc"
+      },
+      "agreementWithInametNormal": {
+        "MILHO_NOV_MAR": {
+          "productCode": "CS-MILHO",
+          "modelWindowSumMm": "676.6",
+          "inametNormalMm": "713.0",
+          "modelPctOfNormal": "94.89"
+        },
+        "BATATA_NOV_FEV": {
+          "productCode": "CS-BATATA",
+          "modelWindowSumMm": "520.6",
+          "inametNormalMm": "538.2",
+          "modelPctOfNormal": "96.73"
+        },
+        "FEIJAO1_OUT_DEZ": {
+          "productCode": "CS-FEIJAO-1",
+          "modelWindowSumMm": "440.7",
+          "inametNormalMm": "456.3",
+          "modelPctOfNormal": "96.58"
+        },
+        "FEIJAO2_FEV_ABR": {
+          "productCode": "CS-FEIJAO-2",
+          "modelWindowSumMm": "484.0",
+          "inametNormalMm": "526.1",
+          "modelPctOfNormal": "92.00"
+        }
+      }
+    },
+    "AO-CSU-GABELA": {
+      "apiStation": "GABELA",
+      "altitudeM": "1087.0",
+      "monthlyExpectedMm": {
+        "1": "101.05",
+        "2": "88.93",
+        "3": "166.36",
+        "4": "107.20",
+        "5": "18.09",
+        "6": "0.04",
+        "7": "0.00",
+        "8": "0.39",
+        "9": "7.13",
+        "10": "161.45",
+        "11": "140.42",
+        "12": "135.10"
+      },
+      "peakMonth": 3,
+      "responseSha256ByMonth": {
+        "1": "2cfae933dc244ffc35905785d8333b62eaf8f16b3f222fb0f9dc99f68c615e8e",
+        "2": "fdf09dabb524984d36aa59fa9e30bee872e8e0d93d8ea609eefffa01348d5b45",
+        "3": "e4f9ccc317fd4f36017a360c206e848f7e6c207fce826b76cda16fbb2cff0cb8",
+        "4": "d87afcfb7709e837952acd280a2fa73bb54dfb14fb1cf1c2c0b3e0095c10e9bc",
+        "5": "f59baa02ee10108554960acb604f69f4c4e4a92f06039b99fc534c44f1973b83",
+        "6": "52e255a79eec1f15ce176ce0631eed5bf686d20604a493f49335d5563bea4739",
+        "7": "9c2deba57852dcd5fb4f6ee4d22664901586664f991723c4924f2287ca64ec1f",
+        "8": "3d810419e3170840417dc7809bb27f2992894ea667339ac2818ba6e8f8d52dcb",
+        "9": "aebc2a79a6721896997e68b0198b20d9e052617f012bcfb01d711e42f6cb79b5",
+        "10": "4c2ad84652b2b2f501fe183d0f2c3483f734c9a7c8b5680dda9d703f46a57097",
+        "11": "3aa3e279280c5e726a8330e02b469ba3600985dbf149efb947f4ea131652316e",
+        "12": "a023327b74e30d64c043ed57f6614e1bfe3bd3f2aaa6809cc112319930de4897"
+      },
+      "agreementWithInametNormal": {
+        "MILHO_NOV_MAR": {
+          "productCode": "CS-MILHO",
+          "modelWindowSumMm": "631.9",
+          "inametNormalMm": "679.5",
+          "modelPctOfNormal": "92.99"
+        },
+        "BATATA_NOV_FEV": {
+          "productCode": "CS-BATATA",
+          "modelWindowSumMm": "465.5",
+          "inametNormalMm": "503.4",
+          "modelPctOfNormal": "92.47"
+        },
+        "FEIJAO1_OUT_DEZ": {
+          "productCode": "CS-FEIJAO-1",
+          "modelWindowSumMm": "437.0",
+          "inametNormalMm": "438.6",
+          "modelPctOfNormal": "99.64"
+        },
+        "FEIJAO2_FEV_ABR": {
+          "productCode": "CS-FEIJAO-2",
+          "modelWindowSumMm": "362.5",
+          "inametNormalMm": "390.5",
+          "modelPctOfNormal": "92.83"
+        }
+      }
+    },
+    "AO-CSU-MUSSENDE": {
+      "apiStation": "Mussunde (Virtual Station)",
+      "altitudeM": "1430.0",
+      "monthlyExpectedMm": {
+        "1": "115.57",
+        "2": "123.77",
+        "3": "204.59",
+        "4": "132.04",
+        "5": "12.76",
+        "6": "0.06",
+        "7": "0.01",
+        "8": "3.72",
+        "9": "38.10",
+        "10": "142.80",
+        "11": "182.12",
+        "12": "155.90"
+      },
+      "peakMonth": 3,
+      "responseSha256ByMonth": {
+        "1": "eef1699786fb668db8b94803d18f4f7c8b6d7eddfa27a9b89fd69c179e32b1d3",
+        "2": "0dd875a8caf0957f861981851513ae95b5198dc5e4c6b86920fb291bd7be7375",
+        "3": "54e92dbdf187d82da0c2ec4151a511011f25191d23156c1e937d687066ea2e2d",
+        "4": "b990aedf3374e067af295f51893b64a2b15cddb3cbbcc6abbf6761988ac292ed",
+        "5": "079b32c8f211faee4fcf35d7129628321598044f8778933ffdd02a0a6be4ac5d",
+        "6": "9516c842a505c7ed7af6e7d1da7fcf61ca42a511417768dc5ee26de3c69ab063",
+        "7": "ba95cba79fa57fb85f2caf3aa283038d5ac1cd3e23e1040bd22b7aae9cc6ce02",
+        "8": "2958ac3fc86067147699e0536cd98b8d18e91570950c2614f079279120484cfe",
+        "9": "d1acf4b9966e9662d901a6ebf6152f4a6fda298d788a33b9c181ebdbd8678804",
+        "10": "c5f8015435fd59bff5c62db5a11460683a78754411d24af35f6d456679b857c1",
+        "11": "d136304abc012e6cc761e5757a0b38f86a4cab3de89b533f26467bbb22c9fbcf",
+        "12": "4c6c81ff21c972ef23551240510e17722ab725d6b8234a439506276ef2ce3af9"
+      },
+      "agreementWithInametNormal": {
+        "MILHO_NOV_MAR": {
+          "productCode": "CS-MILHO",
+          "modelWindowSumMm": "782.0",
+          "inametNormalMm": "816.4",
+          "modelPctOfNormal": "95.79"
+        },
+        "BATATA_NOV_FEV": {
+          "productCode": "CS-BATATA",
+          "modelWindowSumMm": "577.4",
+          "inametNormalMm": "611.6",
+          "modelPctOfNormal": "94.41"
+        },
+        "FEIJAO1_OUT_DEZ": {
+          "productCode": "CS-FEIJAO-1",
+          "modelWindowSumMm": "480.8",
+          "inametNormalMm": "492.3",
+          "modelPctOfNormal": "97.66"
+        },
+        "FEIJAO2_FEV_ABR": {
+          "productCode": "CS-FEIJAO-2",
+          "modelWindowSumMm": "460.4",
+          "inametNormalMm": "460.9",
+          "modelPctOfNormal": "99.89"
+        }
+      }
+    }
+  },
+  "excludedStations": {
+    "Calulo (Virtual Station)": {
+      "apiStation": "Calulo (Virtual Station)",
+      "altitudeM": "350.0",
+      "monthlyExpectedMm": {
+        "1": "7.38",
+        "2": "12.54",
+        "3": "26.14",
+        "4": "26.93",
+        "5": "82.11",
+        "6": "102.89",
+        "7": "160.90",
+        "8": "185.76",
+        "9": "130.74",
+        "10": "41.78",
+        "11": "29.90",
+        "12": "25.56"
+      },
+      "peakMonth": 8,
+      "responseSha256ByMonth": {
+        "1": "82ce56b263c33a2329f985efc75aa469407526b3e8f7e9f856049d33b49d519a",
+        "2": "e5957cc17ae78e1d2a7e151a22614a3598790d630da3961c14ebb4c9c45bb6ff",
+        "3": "4ad19f17b0f20eed6dd7cd7eaa45401106f44e2cdbdb468186b6071b68ae992f",
+        "4": "17265f66af5dfacc82bc246a20902fc9726fdfd03fc717043b9ec6fa4f753589",
+        "5": "dccf601ca36680ad8f4e3274b6de6d9eba459949cf644c3d0b239c0267954b61",
+        "6": "be9c09373374684c326426aa4ea6d99cd29346205289c098e5c852a90d61d763",
+        "7": "41077e51f006059baf28d9e8e5a6aa028b0c9d2ca1412b329155e4c31e40d244",
+        "8": "f45c5679ae592e2f95d8ba01519b57381fafa29b6a86c50578b07d5a858c31d0",
+        "9": "e75d2426a6012321775030887f717435a5e3003e7a11f7f26578ebdf130a89b7",
+        "10": "856818e4a1877166a8502dc42dbb09eae58b02540d6a529a60e777f4b723efe5",
+        "11": "60b1fff1eac9d434104cdb136d5f87afe6bec91bfb8d104fc9a16d6a6f62bc7f",
+        "12": "388fc45a90dcc81ca542830da17bdb0b7b67971aaeedd6b2063ff61d9240877a"
+      },
+      "reason": "SAZONALIDADE_INVERTIDA: o mês de máxima chuva esperada (8) cai fora da época das chuvas (Out–Abr). Mesma falha da série CaculoVS (latitude sem sinal). Excluída até a série e o modelo serem corrigidos."
+    }
+  }
+}

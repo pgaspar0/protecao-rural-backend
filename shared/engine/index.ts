@@ -25,3 +25,5 @@ export {
   createVerificationReceipt,
   verifyVerificationReceipt,
 } from './receipt';
+export { projectRainOutlook } from './outlook';
+export type { RainOutlookInput, RainOutlookMonth, RainOutlookResult } from './outlook';

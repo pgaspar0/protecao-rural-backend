@@ -16,6 +16,7 @@
 | **Sentinel-2 / Sentinel-1** (Copernicus Data Space) | Global | `10 m – 20 m` | `5 dias` (`2015–presente`) | Aberto e gratuito (Copernicus) | Gratuito | Nuvens afectam óptico (Sentinel-2) na época chuvosa; série curta (~10 anos) para calibrar prémios |
 | **Landsat** (USGS Earth Explorer) | Global | `30 m` | `8–16 dias` (décadas) | Domínio Público USGS | Gratuito | Menor frequência temporal em períodos nublados |
 | **SRTM / Copernicus DEM** | Global | `30 m` | Estático | Aberto / Domínio Público | Gratuito | Não capta micro-obras hidráulicas recentes na lavra |
+| **Modelo de chuva esperada do Cuanza Sul** (API interna da equipa, autor: Water Santana; RandomForest treinado com 2010–2025) | Cuanza Sul: Cela EEAC, Cela Bambuca, Gabela, Mussende (o Calulo está excluído: sazonalidade invertida) | Pontual (estação) · total mensal | Retrato versionado `data/ml/rain_outlook_cuanza_sul.json`, gerado por `data/pipeline/fetch_rain_outlook.py`, com o SHA-256 de cada resposta | Componente da própria equipa. Treinado com séries INAMET de uso exclusivo do Hackathon; o retrato só guarda totais mensais esperados, nunca séries diárias | Gratuito | **Só informativo (RN-85): nunca decide pagamentos.** Sem dados do ano em curso: dá a chuva típica de cada mês, não uma previsão sazonal. Dá entre 92% e 100% das normais INAMET; a diferença é corrigida por um factor de viés por janela |
 
 ---
 

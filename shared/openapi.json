@@ -90,6 +90,135 @@
         ]
       }
     },
+    "/api/v1/announcements": {
+      "get": {
+        "operationId": "AnnouncementsController_findActive",
+        "summary": "Novidades activas para o carrossel do Início (público)",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "announcements"
+        ]
+      }
+    },
+    "/api/v1/admin/announcements": {
+      "get": {
+        "operationId": "AnnouncementsController_findAll",
+        "summary": "Todas as novidades (Gestor)",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "announcements"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "AnnouncementsController_create",
+        "summary": "Criar novidade (auditado)",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAnnouncementDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "announcements"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/announcements/{id}": {
+      "patch": {
+        "operationId": "AnnouncementsController_update",
+        "summary": "Alterar novidade (auditado)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAnnouncementDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "announcements"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "AnnouncementsController_remove",
+        "summary": "Apagar novidade (auditado)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "announcements"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/auth/register": {
       "post": {
         "operationId": "AuthController_register",
@@ -190,6 +319,34 @@
       "get": {
         "operationId": "AuthController_me",
         "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "AuthController_updateMe",
+        "summary": "Corrigir o nome do próprio utilizador (auditado)",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProfileDto"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": ""
@@ -1192,6 +1349,36 @@
         ]
       }
     },
+    "/api/v1/notifications/read": {
+      "post": {
+        "operationId": "NotificationsController_markRead",
+        "summary": "Marcar notificações como lidas (todas, sem ids)",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkReadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "notifications"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/admin/payments": {
       "get": {
         "operationId": "PaymentsController_findAll",
@@ -1867,6 +2054,89 @@
         ]
       }
     },
+    "/api/v1/policies/{id}/rain-outlook": {
+      "get": {
+        "operationId": "OutlookController_getPolicyOutlook",
+        "summary": "Chuva medida + chuva esperada até ao fim da janela e escalão projectado (RN-85, não decide pagamentos)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Rain Outlook (previsão informativa)"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/portfolio/rain-outlook": {
+      "get": {
+        "operationId": "OutlookController_getPortfolioOutlook",
+        "summary": "Apólices activas por escalão projectado e reserva estimada, isoladas por campaignMode (RN-85, RN-92)",
+        "parameters": [
+          {
+            "name": "campaignMode",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "PRODUCTION",
+              "enum": [
+                "PRODUCTION",
+                "REPLAY"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Rain Outlook (previsão informativa)"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/sources/rain-outlook": {
+      "get": {
+        "operationId": "OutlookController_getSourceInfo",
+        "summary": "Modelo de chuva esperada: estações, concordância com as normais INAMET e estações excluídas",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Rain Outlook (previsão informativa)"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/demo/clock": {
       "get": {
         "operationId": "DemoController_getClock",
@@ -2044,6 +2314,156 @@
           }
         ]
       }
+    },
+    "/api/v1/demo/sms-inbox": {
+      "get": {
+        "operationId": "DemoController_getSmsInbox",
+        "summary": "Caixa de SMS simulada de um telefone (só DEMO_MODE, últimos 15 min)",
+        "parameters": [
+          {
+            "name": "phone",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "+244900000003",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Demo & Historical Replay"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/auth/request-apolice": {
+      "post": {
+        "operationId": "PolicyRequestsController_create",
+        "summary": "Registar pedido de apólice via USSD ou canal digital",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePolicyRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "policy-requests"
+        ]
+      }
+    },
+    "/api/v1/policy-requests": {
+      "get": {
+        "operationId": "PolicyRequestsController_list",
+        "summary": "Listar pedidos de apólice para a equipa",
+        "parameters": [
+          {
+            "name": "status",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "policy-requests"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/policy-requests/{id}": {
+      "get": {
+        "operationId": "PolicyRequestsController_detail",
+        "summary": "Consultar os detalhes de um pedido de apólice",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "policy-requests"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "PolicyRequestsController_update",
+        "summary": "Actualizar o estado de um pedido de apólice",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePolicyRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "policy-requests"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
     }
   },
   "info": {
@@ -2063,6 +2483,132 @@
       }
     },
     "schemas": {
+      "CreateAnnouncementDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "Inscrições abertas na sua cooperativa"
+          },
+          "body": {
+            "type": "string",
+            "example": "Fale com o responsável da cooperativa para aderir antes do início da época."
+          },
+          "tag": {
+            "type": "string",
+            "example": "Novidade",
+            "default": "Novidade"
+          },
+          "imageKey": {
+            "type": "string",
+            "enum": [
+              "campo",
+              "agricultora",
+              "chuva",
+              "lavras",
+              "pagamentos",
+              "apolice",
+              "avisos",
+              "ussd",
+              "conversa",
+              "simular"
+            ],
+            "nullable": true
+          },
+          "linkLabel": {
+            "type": "object",
+            "example": "Saber mais",
+            "nullable": true
+          },
+          "linkUrl": {
+            "type": "object",
+            "example": "https://www.exemplo.ao/campanha",
+            "description": "https:// ou um caminho da app/site a começar por /",
+            "nullable": true
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true
+          },
+          "startsAt": {
+            "type": "object",
+            "nullable": true
+          },
+          "endsAt": {
+            "type": "object",
+            "nullable": true
+          },
+          "sortOrder": {
+            "type": "number",
+            "default": 0
+          }
+        },
+        "required": [
+          "title",
+          "body"
+        ]
+      },
+      "UpdateAnnouncementDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "Inscrições abertas na sua cooperativa"
+          },
+          "body": {
+            "type": "string",
+            "example": "Fale com o responsável da cooperativa para aderir antes do início da época."
+          },
+          "tag": {
+            "type": "string",
+            "example": "Novidade",
+            "default": "Novidade"
+          },
+          "imageKey": {
+            "type": "string",
+            "enum": [
+              "campo",
+              "agricultora",
+              "chuva",
+              "lavras",
+              "pagamentos",
+              "apolice",
+              "avisos",
+              "ussd",
+              "conversa",
+              "simular"
+            ],
+            "nullable": true
+          },
+          "linkLabel": {
+            "type": "object",
+            "example": "Saber mais",
+            "nullable": true
+          },
+          "linkUrl": {
+            "type": "object",
+            "example": "https://www.exemplo.ao/campanha",
+            "description": "https:// ou um caminho da app/site a começar por /",
+            "nullable": true
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true
+          },
+          "startsAt": {
+            "type": "object",
+            "nullable": true
+          },
+          "endsAt": {
+            "type": "object",
+            "nullable": true
+          },
+          "sortOrder": {
+            "type": "number",
+            "default": 0
+          }
+        }
+      },
       "RegisterDto": {
         "type": "object",
         "properties": {
@@ -2141,6 +2687,18 @@
         "required": [
           "email",
           "password"
+        ]
+      },
+      "UpdateProfileDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Maria Shikongo"
+          }
+        },
+        "required": [
+          "name"
         ]
       },
       "CreateFarmDto": {
@@ -2459,6 +3017,18 @@
           "sourceCode"
         ]
       },
+      "MarkReadDto": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "description": "Ids das notificações. Sem este campo, marca todas como lidas.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "RuleErrorDto": {
         "type": "object",
         "properties": {
@@ -2767,6 +3337,60 @@
         },
         "required": [
           "type"
+        ]
+      },
+      "CreatePolicyRequestDto": {
+        "type": "object",
+        "properties": {
+          "ni": {
+            "type": "string",
+            "example": "006123456LA041"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "example": "923456789"
+          },
+          "insuranceValue": {
+            "type": "number",
+            "enum": [
+              50000,
+              75000,
+              1000000
+            ],
+            "example": 50000
+          },
+          "customerName": {
+            "type": "string"
+          },
+          "angofindData": {
+            "type": "object",
+            "description": "Dados devolvidos pelo AngoFind, sem campos vazios."
+          }
+        },
+        "required": [
+          "ni",
+          "phoneNumber",
+          "insuranceValue"
+        ]
+      },
+      "UpdatePolicyRequestDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDENTE",
+              "EM_ATENDIMENTO",
+              "CONCLUIDO",
+              "REJEITADO"
+            ]
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
         ]
       }
     }

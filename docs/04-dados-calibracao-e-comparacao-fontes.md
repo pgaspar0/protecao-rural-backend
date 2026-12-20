@@ -93,3 +93,44 @@ Calculada localmente sobre as `6` séries diárias reais da Huíla cedidas pelo 
 ### Produto B — Excesso de Chuva · Milho e Feijão · Huíla (`AO-HUI-01`, `R6`, `ESCALOES`)
 - **Porquê Huíla em vez do litoral de Benguela:** nos dados reais do CHIRPS v3.0, o píxel costeiro de Benguela (`AO-BGU-01`) regista apenas `64,5–303,6 mm` em Dez–Mar, enquanto a **Huíla (`AO-HUI-01`, `630 857 ha` cultivados no GGPEN)** atinge `346,1–925,1 mm`.
 - **Escala calibrada nos dados reais (`11/44` activações):** `750 mm` (`25%`) · `825 mm` (`50%`) · `900 mm` (`100%`) → **Taxa pura `11,36%`** → **Tarifa comercial `14,77%`**.
+
+## 6. Chuva esperada até ao fim da época (aviso antecipado, `RN-85`)
+
+**O que faz.** A meio da época, soma a chuva já medida à chuva que o modelo espera para os dias que faltam. A chuva projectada passa pela curva do contrato da apólice (o mesmo `evaluateCurveAtRainfall` da liquidação), que devolve o escalão provável. **Nunca cria, altera nem adianta pagamentos**: a liquidação continua a ser feita com a chuva medida no fim da janela (`evaluateWindow`).
+
+**Fonte.** Modelo RandomForest do Cuanza Sul, desenvolvido por Water Santana para a equipa (entradas: estação, mês e altitude; treino com 2010–2025). O script `data/pipeline/fetch_rain_outlook.py` tira um retrato versionado para `data/ml/rain_outlook_cuanza_sul.json`, com o SHA-256 de cada resposta. A API só lê esse retrato (funciona offline e não depende do servidor do modelo no dia da demonstração).
+
+**Fórmula** (função pura `projectRainOutlook` em `shared/engine/outlook.ts`, `decimal.js`):
+
+`R_proj = R_medida + Σ_meses (chuva_esperada_mês × dias_que_faltam ÷ dias_do_mês) × (normal ÷ soma_do_modelo_na_janela)`
+
+`R_proj` é arredondada a 1 casa (`ROUND_HALF_EVEN`) e o valor em Kz a inteiro (`ROUND_DOWN`), como no `RN-57`.
+
+**Controlo de qualidade.**
+
+| Estação | CS-MILHO | CS-BATATA | CS-FEIJAO-1 | CS-FEIJAO-2 |
+|---|---|---|---|---|
+| Cela EEAC | 92,92% | 91,55% | 93,96% | 97,02% |
+| Cela Bambuca | 94,89% | 96,73% | 96,58% | 92,00% |
+| Gabela | 92,99% | 92,47% | 99,64% | 92,83% |
+| Mussende (virtual) | 95,79% | 94,41% | 97,66% | 99,89% |
+
+*Soma do modelo nos meses da janela ÷ normal INAMET da janela.* O modelo fica sistematicamente uns 5% abaixo da normal. Sem o factor de viés, a projecção puxaria as lavras para o escalão de 25% em anos normais.
+
+- **Calulo excluído:** o mês de máxima chuva esperada é Agosto (185,8 mm) e o mínimo é Janeiro (7,4 mm). É a mesma falha de latitude da série `CaculoVS.csv`, já excluída da cache. O script exclui automaticamente qualquer estação com o pico fora de Outubro–Abril.
+- **Limitação:** o modelo não usa dados do ano em curso. Dá a chuva típica de cada mês, não uma previsão sazonal da anomalia (ex.: El Niño). A projecção responde à pergunta *"se o resto da época for normal, onde fica esta lavra?"*.
+
+**Validação no replay 2016/17 (Cela EEAC, CS-MILHO, normal 737,0 mm).**
+
+| Data | Medida | + Esperada | = Projectada | Índice | Escalão |
+|---|---|---|---|---|---|
+| 10/11/2016 | 54,6 | 672,9 | 727,5 | 98,71% | 0% |
+| 31/12/2016 | 273,6 | 400,6 | 674,2 | 91,48% | 0% |
+| 31/01/2017 | 307,1 | 305,3 | 612,4 | 83,09% | 0% |
+| **28/02/2017** | **345,0** | **195,8** | **540,8** | **73,38%** | **25% → 25 000 Kz** |
+| 31/03/2017 | 445,1 | 0,0 | 445,1 | 60,39% | 25% → 25 000 Kz (igual à liquidação final) |
+
+O aviso aparece **um mês antes do fim da janela**, com o mesmo valor que a liquidação final pagou.
+
+**Rotas.** `GET /policies/:id/rain-outlook` (cliente, gestor, operador), `GET /admin/portfolio/rain-outlook?campaignMode=` (gestor: apólices por escalão projectado e reserva estimada, REPLAY separado de PRODUCTION, `RN-92`) e `GET /admin/sources/rain-outlook` (gestor, operador). Todas as respostas levam `label: "PREVISAO"` e `decidesPayment: false`.
+

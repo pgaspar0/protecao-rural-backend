@@ -14,7 +14,7 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
     for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports, p)) __createBinding(exports, m, p);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.verifyVerificationReceipt = exports.createVerificationReceipt = exports.canonicalJson = exports.buildExplanation = exports.assertPlainLanguage = exports.FORBIDDEN_CLIENT_TERMS = exports.resolveWindowForNormal = exports.resolveConfigForNormals = exports.isUnresolvedPctWindow = exports.indexPctOfNormal = exports.ANNEX_A5_EXCESS_TIERS = exports.ANNEX_A5_DROUGHT_TIERS = exports.isSatelliteSeries = exports.calculatePremium = exports.evaluateEarlyAdvance = exports.evaluateWindow = exports.evaluateTraditionalIndemnity = exports.evaluateCurveAtRainfall = exports.parseStrictDecimal = void 0;
+exports.projectRainOutlook = exports.verifyVerificationReceipt = exports.createVerificationReceipt = exports.canonicalJson = exports.buildExplanation = exports.assertPlainLanguage = exports.FORBIDDEN_CLIENT_TERMS = exports.resolveWindowForNormal = exports.resolveConfigForNormals = exports.isUnresolvedPctWindow = exports.indexPctOfNormal = exports.ANNEX_A5_EXCESS_TIERS = exports.ANNEX_A5_DROUGHT_TIERS = exports.isSatelliteSeries = exports.calculatePremium = exports.evaluateEarlyAdvance = exports.evaluateWindow = exports.evaluateTraditionalIndemnity = exports.evaluateCurveAtRainfall = exports.parseStrictDecimal = void 0;
 __exportStar(require("./types"), exports);
 var curve_1 = require("./curve");
 Object.defineProperty(exports, "parseStrictDecimal", { enumerable: true, get: function () { return curve_1.parseStrictDecimal; } });
@@ -40,4 +40,6 @@ var receipt_1 = require("./receipt");
 Object.defineProperty(exports, "canonicalJson", { enumerable: true, get: function () { return receipt_1.canonicalJson; } });
 Object.defineProperty(exports, "createVerificationReceipt", { enumerable: true, get: function () { return receipt_1.createVerificationReceipt; } });
 Object.defineProperty(exports, "verifyVerificationReceipt", { enumerable: true, get: function () { return receipt_1.verifyVerificationReceipt; } });
+var outlook_1 = require("./outlook");
+Object.defineProperty(exports, "projectRainOutlook", { enumerable: true, get: function () { return outlook_1.projectRainOutlook; } });
 //# sourceMappingURL=index.js.map
