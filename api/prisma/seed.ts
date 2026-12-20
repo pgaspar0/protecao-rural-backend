@@ -10,6 +10,7 @@ import {
 import * as argon2 from 'argon2';
 import {
   ANNEX_A5_DROUGHT_TIERS,
+  ANNEX_A5_EXCESS_TIERS,
   PCT_OF_NORMAL_PLACEHOLDER,
   type PricingParamsConfig,
   type ProductSchemaConfig,
@@ -373,6 +374,108 @@ async function main(): Promise<void> {
     });
   }
 
+  // ---------------------------------------------------------------- Icolo e Bengo (excesso de chuva e cheias)
+  // Culturas perenes (mandioca, banana, citrinos): período fixo das cheias, 1 Mar – 30 Abr, os dois meses
+  // mais chuvosos nas estações INAMET de Quiminha e Zango (zona R1, com a «pequena estiagem» em Jan–Fev).
+  // Anexo A.5, excesso: I > 140% → 25%, I > 160% → 50%, I > 180% → 100% (limites estritos).
+  // As normais (mm) saem de data/cache/icolo_bengo_inamet_1991_2025.json, por estação.
+  const icoloBengoProducts: Array<{ code: string; crop: string; phases: string[]; sensitivePhase: string }> = [
+    {
+      code: 'IB-MANDIOCA',
+      crop: 'Mandioca',
+      phases: ['Estabelecimento', 'Crescimento vegetativo', 'Engrossamento das raízes', 'Colheita (contínua)'],
+      sensitivePhase: 'Raízes em solo encharcado (podridão)',
+    },
+    {
+      code: 'IB-BANANA',
+      crop: 'Banana',
+      phases: ['Rebentação', 'Crescimento vegetativo', 'Floração', 'Enchimento do cacho'],
+      sensitivePhase: 'Raízes em solo encharcado e queda de plantas',
+    },
+    {
+      code: 'IB-CITRINOS',
+      crop: 'Citrinos',
+      phases: ['Repouso', 'Floração', 'Vingamento', 'Crescimento do fruto', 'Maturação'],
+      sensitivePhase: 'Raízes em solo encharcado (asfixia e podridão do colo)',
+    },
+  ];
+
+  for (const def of icoloBengoProducts) {
+    const name = `Seguro de Cheias — ${def.crop} (Icolo e Bengo)`;
+    const terms = `Condições Gerais v1.0 — Seguro de Cheias para ${def.crop} (Icolo e Bengo). Medimos a chuva de 1 de Março a 30 de Abril na estação do INAMET mais próxima da sua lavra (até 20 km) e comparamos com a chuva normal dessa estação. Se chover mais de 140% do normal recebe 25% do capital; mais de 160%, recebe 50%; mais de 180%, recebe 100%. A decisão é tomada 10 dias depois do fim do período e o pagamento é automático, sem peritagem. Atenção ao risco de base: o seguro mede a chuva da zona e não a perda directa na lavra.`;
+    const config: ProductSchemaConfig = {
+      productCode: def.code,
+      version: 1,
+      inametParams: {
+        regionName: 'Icolo e Bengo (Catete, Zango)',
+        climateZoneCode: 'R1',
+        crop: def.crop,
+        agriculturalCalendar: 'Cultura perene: período fixo das cheias, Mar–Abr (a confirmar com o INAMET)',
+        cycleDurationDays: 61,
+        phenologicalPhases: def.phases,
+        climateRisk: 'Excesso de chuva e cheias',
+        relevantIndex: 'Chuva acumulada na janela em % da normal da estação (Anexo A.5)',
+        mostSensitivePhase: def.sensitivePhase,
+      },
+      settlementModel: 'PARAMETRIC_AUTOMATIC',
+      subscriptionStartMonthDay: '12-01',
+      subscriptionEndMonthDay: '02-15',
+      minCapitalKz: '50000',
+      maxCapitalKz: '100000',
+      loadingPct: '25',
+      minRatePct: '0',
+      maxRatePct: '100',
+      defaultSubsidyPct: '60',
+      pricingParams: annexAPricing,
+      windows: [
+        {
+          windowId: 'CHEIAS_MAR_ABR',
+          label: 'Período das cheias (1 Mar – 30 Abr)',
+          startMonthDay: '03-01',
+          endMonthDay: '04-30',
+          weightPct: '100',
+          direction: 'EXCESSO',
+          triggerT: PCT_OF_NORMAL_PLACEHOLDER,
+          exitE: PCT_OF_NORMAL_PLACEHOLDER,
+          curveMode: 'ESCALOES',
+          breakpoints: [],
+          pctOfNormal: { tiers: ANNEX_A5_EXCESS_TIERS },
+        },
+      ],
+      earlyPayout: {
+        enabled: false,
+        percentileKey: 'P95_RESTANTE',
+        minElapsedDekads: 3,
+      },
+    };
+
+    const product = await prisma.product.upsert({
+      where: { code: def.code },
+      update: { name, isPilot: false, active: true },
+      create: { code: def.code, name, isPilot: false, active: true },
+    });
+
+    await prisma.productVersion.upsert({
+      where: { productId_version: { productId: product.id, version: 1 } },
+      update: {
+        status: ProductVersionStatus.PUBLISHED,
+        settlementModel: SettlementModel.PARAMETRIC_AUTOMATIC,
+        configJson: config as unknown as Prisma.InputJsonValue,
+        termsText: terms,
+        publishedAt: new Date('2026-08-01T00:00:00.000Z'),
+      },
+      create: {
+        productId: product.id,
+        version: 1,
+        status: ProductVersionStatus.PUBLISHED,
+        settlementModel: SettlementModel.PARAMETRIC_AUTOMATIC,
+        configJson: config as unknown as Prisma.InputJsonValue,
+        termsText: terms,
+        publishedAt: new Date('2026-08-01T00:00:00.000Z'),
+      },
+    });
+  }
+
   // O antigo piloto do Cunene deixa de ser vendido (as versões ficam para o histórico).
   await prisma.product.updateMany({
     where: { code: 'PROD_A_CUNENE' },
@@ -490,7 +593,7 @@ async function main(): Promise<void> {
   const existingAuditCount = await prisma.auditLog.count();
   if (existingAuditCount === 0) {
     const normalizedPayload = normalizeAuditPayload({
-      products: [...cuanzaSulProducts.map((p) => p.code), 'PROD_B_EXCESSO'],
+      products: [...cuanzaSulProducts.map((p) => p.code), ...icoloBengoProducts.map((p) => p.code), 'PROD_B_EXCESSO'],
       dataSourcesCount: dataSources.length,
       clockMode: 'REAL',
     });

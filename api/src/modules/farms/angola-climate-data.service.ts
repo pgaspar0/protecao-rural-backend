@@ -121,7 +121,13 @@ export interface CuanzaSulCache {
 }
 
 export const CUANZA_SUL_CACHE_FILE = 'cuanza_sul_inamet_1991_2025.json';
-const CUANZA_SUL_SOURCE_CODE = 'FONTE_COMBINADA_NACIONAL';
+export const ICOLO_BENGO_CACHE_FILE = 'icolo_bengo_inamet_1991_2025.json';
+/** Caches de estações INAMET (mesmo formato), por província normalizada. */
+export const STATION_CACHE_FILES: Record<string, string> = {
+  'cuanza sul': CUANZA_SUL_CACHE_FILE,
+  'icolo e bengo': ICOLO_BENGO_CACHE_FILE,
+};
+const STATION_SOURCE_CODE = 'FONTE_COMBINADA_NACIONAL';
 
 interface ManifestArtifact {
   sourceCode: string;
@@ -506,11 +512,33 @@ const PROVINCES_18: ProvinceMetadata[] = [
     drainageClass: 'SANDY_KALAHARI',
     baselineNdvi: '0.50',
   },
+  {
+    // Província criada na divisão de 2024 (antes parte de Luanda). Estações INAMET: Quiminha e Zango.
+    code: 'ICB',
+    name: 'Icolo e Bengo',
+    defaultZoneCode: ClimateZoneCode.R1,
+    climateZones: [ClimateZoneCode.R1],
+    capitalOrHub: 'Catete',
+    pixelId: 'AO-ICB-01',
+    lat: '-9.1094',
+    lon: '13.7065',
+    nearestInametStationId: 'INAMET-QUIMINHA',
+    ggpenCultivatedAreaHa: '12500.00',
+    ggpenAreaPrecision: 'APPROXIMATE_SLIDE_16',
+    primaryCrops: ['Mandioca', 'Banana', 'Citrinos'],
+    normalDecMarRainfallMm: '289.7',
+    slopePct: '1.5',
+    elevationM: '36',
+    drainageClass: 'POOR_FLOODPLAIN',
+    baselineNdvi: '0.50',
+  },
 ];
 
 const PROVINCE_ALIASES: Record<string, string> = {
   'kwanza norte': 'cuanza norte',
   'kwanza sul': 'cuanza sul',
+  'icolo bengo': 'icolo e bengo',
+  'icolo i bengo': 'icolo e bengo',
   'kuando kubango': 'cuando cubango',
 };
 
@@ -662,21 +690,22 @@ export class AngolaClimateDataService {
     let baselineNdvi = cachedProv?.baselineNdvi ?? provMeta.baselineNdvi;
     let normalDecMarRainfallMm = provMeta.normalDecMarRainfallMm;
 
-    if (normProv === 'cuanza sul') {
+    if (Object.prototype.hasOwnProperty.call(STATION_CACHE_FILES, normProv)) {
       // Anexo A.1/A.4: a lavra usa a estação INAMET mais próxima, até ao raio de referência.
-      // Fora do raio fica no pixel provincial e os produtos do Cuanza Sul não a cobrem.
-      const station = this.findReferenceStation(lat, lon);
+      // Fora do raio fica no pixel provincial e os produtos da província não a cobrem.
+      const station = this.findReferenceStation(lat, lon, normProv);
       if (station) {
-        const cache = this.loadCuanzaSulCache();
         const px = this.stationPixel(station.pixelId);
         pixelId = station.pixelId;
-        nearestInametStationId = `INAMET-${station.pixelId.replace(/^AO-CSU-/, '')}`;
+        nearestInametStationId = `INAMET-${station.pixelId.replace(/^AO-[A-Z]+-/, '')}`;
         if (px?.altitudeM) {
           elevationM = px.altitudeM;
         }
-        const milho = px?.windows['MILHO_NOV_MAR'];
-        if (milho) {
-          normalDecMarRainfallMm = milho.normalMm;
+        const mainWindow = px
+          ? (ownValue(px.windows, 'MILHO_NOV_MAR') ?? Object.values(px.windows)[0])
+          : undefined;
+        if (mainWindow) {
+          normalDecMarRainfallMm = mainWindow.normalMm;
         }
       }
     }
@@ -931,38 +960,62 @@ export class AngolaClimateDataService {
     return this.readCacheJsonWithManifestCheck<CuanzaSulCache>(CUANZA_SUL_CACHE_FILE);
   }
 
-  /** Estação do Cuanza Sul por pixelId (só chaves próprias: nunca 'constructor' & companhia). */
+  /** Caches de estações INAMET disponíveis (Cuanza Sul, Icolo e Bengo), opcionalmente de uma província. */
+  loadStationCaches(provinceNorm?: string): Array<{ data: CuanzaSulCache; sha256: string }> {
+    const out: Array<{ data: CuanzaSulCache; sha256: string }> = [];
+    for (const [prov, file] of Object.entries(STATION_CACHE_FILES)) {
+      if (provinceNorm && prov !== provinceNorm) {
+        continue;
+      }
+      const cache = this.readCacheJsonWithManifestCheck<CuanzaSulCache>(file);
+      if (cache) {
+        out.push(cache);
+      }
+    }
+    return out;
+  }
+
+  /** Cache e estação de um pixelId (só chaves próprias: nunca 'constructor' & companhia). */
+  private stationEntry(
+    pixelId: string,
+  ): { cache: { data: CuanzaSulCache; sha256: string }; px: CuanzaSulPixel } | undefined {
+    for (const cache of this.loadStationCaches()) {
+      const px = ownValue(cache.data.pixels, pixelId);
+      if (px) {
+        return { cache, px };
+      }
+    }
+    return undefined;
+  }
+
   private stationPixel(pixelId: string): CuanzaSulPixel | undefined {
-    const cache = this.loadCuanzaSulCache();
-    return cache ? ownValue(cache.data.pixels, pixelId) : undefined;
+    return this.stationEntry(pixelId)?.px;
   }
 
   /** Estação de referência mais próxima (Anexo A.1/A.4), dentro do raio da cache (20 km). */
-  findReferenceStation(lat: number, lon: number): ReferenceStation | null {
-    const cache = this.loadCuanzaSulCache();
-    if (!cache) {
-      return null;
-    }
-    const radius = new Decimal(cache.data.referenceRadiusKm ?? 20);
+  findReferenceStation(lat: number, lon: number, provinceNorm?: string): ReferenceStation | null {
     let best: ReferenceStation | null = null;
     let bestKm: Decimal | null = null;
-    for (const px of Object.values(cache.data.pixels)) {
-      const km = haversineKm(lat, lon, Number(px.lat), Number(px.lon));
-      if (km.gt(radius)) {
-        continue;
-      }
-      if (bestKm === null || km.lt(bestKm)) {
-        bestKm = km;
-        best = {
-          pixelId: px.pixelId,
-          stationName: px.stationName,
-          municipality: px.municipality,
-          lat: px.lat,
-          lon: px.lon,
-          sourceType: px.sourceType,
-          seriesFilledBySatellite: px.seriesFilledBySatellite,
-          distanceKm: km.toDecimalPlaces(1, Decimal.ROUND_HALF_EVEN).toFixed(1),
-        };
+    for (const cache of this.loadStationCaches(provinceNorm)) {
+      const radius = new Decimal(cache.data.referenceRadiusKm ?? 20);
+      for (const px of Object.values(cache.data.pixels)) {
+        const km = haversineKm(lat, lon, Number(px.lat), Number(px.lon));
+        if (km.gt(radius)) {
+          continue;
+        }
+        if (bestKm === null || km.lt(bestKm)) {
+          bestKm = km;
+          best = {
+            pixelId: px.pixelId,
+            stationName: px.stationName,
+            municipality: px.municipality,
+            lat: px.lat,
+            lon: px.lon,
+            sourceType: px.sourceType,
+            seriesFilledBySatellite: px.seriesFilledBySatellite,
+            distanceKm: km.toDecimalPlaces(1, Decimal.ROUND_HALF_EVEN).toFixed(1),
+          };
+        }
       }
     }
     return best;
@@ -970,7 +1023,21 @@ export class AngolaClimateDataService {
 
   /** Aptidão da cultura no ponto (mapas oficiais de aptidão, grelha de 0,05°). */
   getCropSuitability(lat: number, lon: number, crop: string): CropSuitability {
-    const grid = this.loadCuanzaSulCache()?.data.suitabilityGrid;
+    for (const cache of this.loadStationCaches()) {
+      const found = this.suitabilityInGrid(cache.data.suitabilityGrid, lat, lon, crop);
+      if (found !== 'SEM_MAPA') {
+        return found;
+      }
+    }
+    return 'SEM_MAPA';
+  }
+
+  private suitabilityInGrid(
+    grid: CuanzaSulCache['suitabilityGrid'] | undefined,
+    lat: number,
+    lon: number,
+    crop: string,
+  ): CropSuitability {
     if (!grid) {
       return 'SEM_MAPA';
     }
@@ -1087,8 +1154,9 @@ export class AngolaClimateDataService {
   }
 
   private getStationSeries(pixelId: string, config: ProductSchemaConfig): QuoteSeriesResult {
-    const cache = this.loadCuanzaSulCache();
-    const px = cache ? ownValue(cache.data.pixels, pixelId) : undefined;
+    const entry = this.stationEntry(pixelId);
+    const cache = entry?.cache;
+    const px = entry?.px;
     if (!cache || !px) {
       throw new RuleException(
         'REGION_NOT_COVERED',
@@ -1124,7 +1192,7 @@ export class AngolaClimateDataService {
       });
     return {
       seasons,
-      sourceCode: CUANZA_SUL_SOURCE_CODE,
+      sourceCode: STATION_SOURCE_CODE,
       datasetHash: cache.sha256,
       seriesFilledBySatellite: px.seriesFilledBySatellite,
       referenceStation: px.stationName,

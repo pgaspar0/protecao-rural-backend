@@ -11,7 +11,7 @@ import {
 } from '@prisma/client';
 import { createVerificationReceipt, ProductSchemaConfig } from '@shared/engine';
 import { RuleException } from '../../common/filters/rule-exception';
-import { EvaluationService } from './evaluation.service';
+import { EvaluationService, finalDecisionDate } from './evaluation.service';
 
 const PRODUCT_A_CONFIG: ProductSchemaConfig = {
   productCode: 'CS-MILHO',
@@ -176,7 +176,7 @@ describe('EvaluationService', () => {
     };
 
     clockService = {
-      now: jest.fn().mockResolvedValue(new Date('2027-04-01T10:00:00.000Z')),
+      now: jest.fn().mockResolvedValue(new Date('2027-04-11T10:00:00.000Z')), // 31/3 + 10 dias (RN-50)
       getState: jest.fn().mockResolvedValue({
         id: 1,
         mode: 'SIMULATED',
@@ -277,6 +277,33 @@ describe('EvaluationService', () => {
     expect(paymentsService.createAndDispatchForClaim).toHaveBeenCalledTimes(1);
     // Verify post-commit call omits tx (only 2 args)
     expect(paymentsService.createAndDispatchForClaim.mock.calls[0]).toHaveLength(2);
+  });
+
+  it('RN-50: does not decide before the window end + 10 days (31/3 -> 10/4), then decides on 10/4', async () => {
+    observationsService.getWindowObservations.mockImplementation(async (_px: string, src: string) => {
+      if (src === 'FONTE_COMBINADA_NACIONAL') return makeDailyObs(250, 121);
+      if (src === 'ERA5_LAND') return makeDailyObs(250, 121, 'ERA5_LAND');
+      return [];
+    });
+
+    clockService.now.mockResolvedValueOnce(new Date('2027-04-09T23:59:59.000Z'));
+    const early = await service.runEvaluation({ policyId: 'pol-1' }, { id: 'mgr-1', role: 'MANAGER' });
+    expect(early.claims).toHaveLength(0);
+    expect(early.exceptions).toHaveLength(0);
+    expect(auditService.record).toHaveBeenCalledWith(
+      prisma,
+      expect.objectContaining({ action: 'EVALUATION_WAITING_WINDOW_END', ruleCode: 'RN-50' }),
+    );
+
+    clockService.now.mockResolvedValueOnce(new Date('2027-04-10T00:00:00.000Z'));
+    const onTime = await service.runEvaluation({ policyId: 'pol-1' }, { id: 'mgr-1', role: 'MANAGER' });
+    expect(onTime.claims).toHaveLength(1);
+  });
+
+  it('RN-50: finalDecisionDate adds 10 days across month ends', () => {
+    expect(finalDecisionDate('2027-03-31')).toBe('2027-04-10');
+    expect(finalDecisionDate('2027-04-30')).toBe('2027-05-10');
+    expect(finalDecisionDate('2028-02-29')).toBe('2028-03-10');
   });
 
   it('RN-34: waits without DADOS_INSUFICIENTES when CHIRPS_V3_PRELIM is 279.0 mm (inside [279, 341])', async () => {

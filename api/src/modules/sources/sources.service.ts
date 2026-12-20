@@ -268,22 +268,33 @@ export class SourcesService {
   async getComparison(query: SourceComparisonQuery = {}) {
     const pixel = query.pixel?.trim() || 'AO-HUI-01';
 
-    // Estações do Cuanza Sul: ainda sem fonte de confirmação (ERA5-Land) extraída para elas.
-    const cuanza = this.cacheAdapter.readCacheJsonWithManifestCheck<{
-      pixels?: Record<string, { stationName: string }>;
-    }>('cuanza_sul_inamet_1991_2025.json');
-    const cuanzaPixels = cuanza.data.pixels ?? {};
-    const station = Object.prototype.hasOwnProperty.call(cuanzaPixels, pixel)
-      ? cuanzaPixels[pixel]
-      : undefined;
-    if (station) {
+    // Estações INAMET (Cuanza Sul, Icolo e Bengo): ainda sem fonte de confirmação (ERA5-Land) extraída.
+    for (const file of ['cuanza_sul_inamet_1991_2025.json', 'icolo_bengo_inamet_1991_2025.json']) {
+      let stations: { data: { pixels?: Record<string, { stationName: string }> }; sha256: string };
+      try {
+        stations = this.cacheAdapter.readCacheJsonWithManifestCheck<{
+          pixels?: Record<string, { stationName: string }>;
+        }>(file);
+      } catch (err) {
+        if (err instanceof RuleException && err.code === 'CACHE_ARTIFACT_NOT_FOUND') {
+          continue;
+        }
+        throw err;
+      }
+      const stationPixels = stations.data.pixels ?? {};
+      const station = Object.prototype.hasOwnProperty.call(stationPixels, pixel)
+        ? stationPixels[pixel]
+        : undefined;
+      if (!station) {
+        continue;
+      }
       return {
         pixelId: pixel,
         status: 'PENDENTE',
         note: `Sem fonte de confirmação (ERA5-Land) para a estação ${station.stationName}: comparação por fazer.`,
         primarySourceCode: 'FONTE_COMBINADA_NACIONAL',
         confirmationSourceCode: 'ERA5_LAND',
-        datasetSha256: cuanza.sha256,
+        datasetSha256: stations.sha256,
         totalSeasons: 0,
         conflictCount: 0,
         conflictRatePct: null,

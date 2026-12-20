@@ -257,8 +257,8 @@ model Quote {
   sponsorShareKz         Int
   farmerShareKz          Int
   subsidyPct             Decimal      @db.Decimal(6, 2)
-  triggerT               Decimal      @db.Decimal(8, 1)
-  exitE                  Decimal      @db.Decimal(8, 1)
+  triggerT               Decimal      @db.Decimal(10, 2)
+  exitE                  Decimal      @db.Decimal(10, 2)
   historicalTriggerCount Int
   historicalTotalYears   Int
   severityTableJson      Json

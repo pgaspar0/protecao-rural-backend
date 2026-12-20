@@ -61,6 +61,7 @@ const PROVINCE_STRESS_TARGETS: Array<{
     { norm: 'cunene', province: 'Cunene', pixelId: 'AO-CUN-01', zones: ['R6'] },
     { norm: 'huila', province: 'Huíla', pixelId: 'AO-HUI-01', zones: ['R6'] },
     { norm: 'cuando cubango', province: 'Cuando Cubango', pixelId: 'AO-CCU-01', zones: ['R7'] },
+    { norm: 'icolo e bengo', province: 'Icolo e Bengo', pixelId: 'AO-ICB-01', zones: ['R1'] },
   ];
 
 const ZONE_DEFAULT_TARGETS: Record<string, { pixelId: string; province: string }> = {
@@ -74,14 +75,19 @@ const ZONE_DEFAULT_TARGETS: Record<string, { pixelId: string; province: string }
 };
 
 const CUANZA_SUL_PILOT_PIXEL = 'AO-CSU-CELA-EEAC';
+/** Estação de referência dos produtos IB-* (Icolo e Bengo, cheias): Quiminha, junto a Catete. */
+const ICOLO_BENGO_REFERENCE_PIXEL = 'AO-ICB-QUIMINHA';
 
 function resolveStressTargetPixel(
   _productCode: string,
   config?: ProductSchemaConfig,
   pilotPixelId?: string,
 ): { pixelId: string; province: string } {
-  // Produtos do Cuanza Sul (limites em % da normal): estação de referência do piloto.
+  // Produtos com limites em % da normal: estação de referência da província do produto.
   if (config?.windows?.some((w) => Boolean(w.pctOfNormal))) {
+    if (normalizeToken(config.inametParams?.regionName ?? '').includes('icolo e bengo')) {
+      return { pixelId: ICOLO_BENGO_REFERENCE_PIXEL, province: 'Icolo e Bengo' };
+    }
     return { pixelId: pilotPixelId ?? CUANZA_SUL_PILOT_PIXEL, province: 'Cuanza Sul' };
   }
 

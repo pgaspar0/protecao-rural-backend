@@ -106,6 +106,15 @@ function parseMonthDayParts(md: string): { month: number; day: number } {
 
 const CAMPAIGN_START_MONTH = 9;
 
+/** Anexo A (R30) / RN-50: dias entre o fim da janela e a decisão final (dados consolidados). */
+export const FINAL_DECISION_DELAY_DAYS = 10;
+
+/** Data (AAAA-MM-DD) a partir da qual a janela que termina em `windowEnd` pode ser decidida. */
+export function finalDecisionDate(windowEnd: string): string {
+  const ms = Date.parse(`${windowEnd}T00:00:00Z`) + FINAL_DECISION_DELAY_DAYS * MS_PER_DAY;
+  return new Date(ms).toISOString().slice(0, 10);
+}
+
 export function resolveWindowDateRange(
   season: string,
   windowCfg: ProductWindowConfig,
@@ -1042,6 +1051,30 @@ export class EvaluationService {
           policy.season,
           windowCfg,
         );
+
+        // RN-50 / Anexo A (R30): a decisão final só se toma no fim da janela + 10 dias
+        // (dados consolidados). Antes disso o índice é só estado provisório e nada se paga.
+        // O REPLAY reproduz épocas já fechadas e não espera.
+        if (policy.campaignMode !== CampaignMode.REPLAY) {
+          const decisionDate = finalDecisionDate(toDate);
+          if (now.getTime() < Date.parse(`${decisionDate}T00:00:00Z`)) {
+            await this.auditService.record(this.prisma, {
+              actorId: actor.id ?? null,
+              actorRole: actor.role,
+              action: 'EVALUATION_WAITING_WINDOW_END',
+              entityType: 'Policy',
+              entityId: policy.id,
+              ruleCode: 'RN-50',
+              payloadJson: {
+                windowId: windowCfg.windowId,
+                windowEnd: toDate,
+                decisionDate,
+                message: 'A decisão só se toma 10 dias depois do fim do período coberto.',
+              },
+            });
+            continue;
+          }
+        }
 
         const decisionCandidates =
           policy.campaignMode === CampaignMode.REPLAY

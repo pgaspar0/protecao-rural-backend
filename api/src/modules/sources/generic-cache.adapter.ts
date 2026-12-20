@@ -27,7 +27,8 @@ interface CuanzaSulObservationsCache {
   pixels?: Record<string, { windows?: Record<string, { p95RemainingByDekad?: string[] }> }>;
 }
 
-const CUANZA_SUL_CACHE = 'cuanza_sul_inamet_1991_2025.json';
+/** Caches de estações INAMET (mesmo formato): Cuanza Sul e Icolo e Bengo. */
+const STATION_CACHES = ['cuanza_sul_inamet_1991_2025.json', 'icolo_bengo_inamet_1991_2025.json'];
 
 interface GgpenProvincesCache {
   observations?: CanonicalObservationRecord[];
@@ -192,13 +193,16 @@ export class GenericCacheAdapter implements SourceAdapter {
   }
 
   /**
-   * P95 da chuva restante por década (adiantamento opcional). Estações do Cuanza Sul: da janela
+   * P95 da chuva restante por década (adiantamento opcional). Estações INAMET (Cuanza Sul, Icolo e Bengo): da janela
    * do produto (o número de décadas depende da janela). Outros pixéis: 12 décadas Dez–Mar.
    */
   getP95RemainingByDekad(pixelId: string, windowId?: string): string[] {
     const cacheDir = path.join(this.resolveDataDir(), 'cache');
-    if (fs.existsSync(path.join(cacheDir, CUANZA_SUL_CACHE))) {
-      const { data } = this.readCacheJsonWithManifestCheck<CuanzaSulObservationsCache>(CUANZA_SUL_CACHE);
+    for (const file of STATION_CACHES) {
+      if (!fs.existsSync(path.join(cacheDir, file))) {
+        continue;
+      }
+      const { data } = this.readCacheJsonWithManifestCheck<CuanzaSulObservationsCache>(file);
       const pixels = data.pixels ?? {};
       const windows = Object.prototype.hasOwnProperty.call(pixels, pixelId)
         ? pixels[pixelId].windows
@@ -248,10 +252,13 @@ export class GenericCacheAdapter implements SourceAdapter {
 
     const cacheDir = path.join(this.resolveDataDir(), 'cache');
 
-    // Cuanza Sul: só somas por década das épocas de demonstração (nunca a série diária INAMET).
-    if (fs.existsSync(path.join(cacheDir, CUANZA_SUL_CACHE))) {
-      const cuanza = this.readCacheJsonWithManifestCheck<CuanzaSulObservationsCache>(CUANZA_SUL_CACHE);
-      for (const obs of cuanza.data.observations ?? []) {
+    // Estações INAMET: só somas por década das épocas de demonstração (nunca a série diária INAMET).
+    for (const file of STATION_CACHES) {
+      if (!fs.existsSync(path.join(cacheDir, file))) {
+        continue;
+      }
+      const stations = this.readCacheJsonWithManifestCheck<CuanzaSulObservationsCache>(file);
+      for (const obs of stations.data.observations ?? []) {
         if (obs.sourceCode !== 'INAMET_STATION') {
           addRecord(obs);
         }
