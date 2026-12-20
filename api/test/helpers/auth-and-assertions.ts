@@ -505,10 +505,11 @@ export async function loginRole(
       ? process.env.E2E_MANAGER_EMAIL ?? 'gestor@nossa.ao'
       : process.env.E2E_OPERATOR_EMAIL ?? 'operador@nossa.ao';
 
-  const password =
-    role === 'MANAGER'
-      ? process.env.E2E_MANAGER_PASSWORD ?? '***REMOVIDO***'
-      : process.env.E2E_OPERATOR_PASSWORD ?? '***REMOVIDO***';
+  // Sem valor por omissão no código (eliminatória 8): as palavras-passe vêm do .env (ver .env.example).
+  const password = role === 'MANAGER' ? process.env.E2E_MANAGER_PASSWORD : process.env.E2E_OPERATOR_PASSWORD;
+  if (!password) {
+    throw new Error(`Defina ${role === 'MANAGER' ? 'E2E_MANAGER_PASSWORD' : 'E2E_OPERATOR_PASSWORD'} no .env para os testes E2E.`);
+  }
 
   const res = await harness
     .agent()

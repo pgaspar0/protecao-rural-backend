@@ -2300,8 +2300,8 @@ describe('Tier 2 — Boundary Value Analysis, Corner & Negative E2E Cases (Featu
         .set('Authorization', `Bearer ${managerToken}`)
         .expect(200);
       const serialized = JSON.stringify(res.body);
-      expect(serialized).not.toContain('***REMOVIDO***');
-      expect(serialized).not.toContain('***REMOVIDO***');
+      expect(serialized).not.toContain(process.env.E2E_MANAGER_PASSWORD as string);
+      expect(serialized).not.toContain(process.env.E2E_OPERATOR_PASSWORD as string);
     });
 
     it('30.5 AuditLog chain remains valid { valid: true } after all negative/boundary probes', async () => {

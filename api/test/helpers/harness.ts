@@ -90,9 +90,9 @@ export class E2EHarness {
 
     process.env.DEMO_MODE = process.env.DEMO_MODE || 'true';
     process.env.THROTTLE_LIMIT = process.env.THROTTLE_LIMIT || '10000';
-    process.env.DATABASE_URL =
-      process.env.DATABASE_URL ||
-      'postgresql://nossa:nossa_dev_password@localhost:5433/nossa_rural?schema=public';
+    if (!process.env.DATABASE_URL) {
+      throw new Error('Defina DATABASE_URL no .env para os testes E2E (ver .env.example).');
+    }
 
     const nestTestingPath = '@nestjs/testing';
     // eslint-disable-next-line @typescript-eslint/no-var-requires

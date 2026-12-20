@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { randomBytes } from 'crypto';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
@@ -65,7 +66,8 @@ import { PolicyRequestsModule } from './modules/policy-requests/policy-requests.
           throw new Error('JWT_SECRET must be configured in production mode.');
         }
         return {
-          secret: configuredSecret || 'dev-only-jwt-secret-change-before-prod',
+          // Sem JWT_SECRET fora de produção: segredo aleatório por arranque (nenhum segredo no código).
+          secret: configuredSecret || randomBytes(48).toString('base64url'),
           signOptions: {
             expiresIn: config.get<string>('JWT_EXPIRES_IN') || '1d',
           },

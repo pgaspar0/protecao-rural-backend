@@ -230,7 +230,7 @@ describe('AuditService (RN-52)', () => {
       entityId: 'u-1',
       payloadJson: {
         email: 'gestor@nossa.ao',
-        password: '***REMOVIDO***',
+        password: 'senha-ficticia-teste-unitario',
         nested: {
           passwordHash: 'argon2-hash',
           accessToken: 'jwt-abc',
@@ -242,7 +242,7 @@ describe('AuditService (RN-52)', () => {
     });
 
     const serialized = JSON.stringify(entry);
-    expect(serialized).not.toContain('***REMOVIDO***');
+    expect(serialized).not.toContain('senha-ficticia-teste-unitario');
     expect(serialized).not.toContain('argon2-hash');
     expect(serialized).not.toContain('jwt-abc');
     expect(serialized).not.toContain('123456');

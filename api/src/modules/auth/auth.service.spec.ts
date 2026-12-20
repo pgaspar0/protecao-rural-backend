@@ -174,7 +174,7 @@ describe('AuthService', () => {
 
   it('authenticates MANAGER with argon2 password hash and rejects wrong password', async () => {
     const { service, prisma } = makeDeps();
-    const hash = await argon2.hash('***REMOVIDO***');
+    const hash = await argon2.hash('senha-ficticia-teste-unitario');
     prisma.user.findUnique.mockResolvedValue({
       id: 'mgr-1',
       role: UserRole.MANAGER,
@@ -190,7 +190,7 @@ describe('AuthService', () => {
 
     const ok = await service.login({
       email: 'gestor@nossa.ao',
-      password: '***REMOVIDO***',
+      password: 'senha-ficticia-teste-unitario',
     });
     expect(ok.accessToken).toBe('jwt.token.signed');
     expect((ok.user as any).passwordHash).toBeUndefined();

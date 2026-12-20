@@ -6,6 +6,13 @@ Plataforma modular e configurável de seguro paramétrico agrícola desenvolvida
 
 ## 1. Visão Geral do Projecto
 
+**Ligações:**
+- Frontend (portal web Next.js + app mobile Expo, licença MIT): repositório `protecao-rural` (https://github.com/joissonm1/protecao-rural).
+- Demo: https://protecao-rural-lilac.vercel.app
+- API: https://api.13.140.175.150.sslip.io/api/v1, com documentação OpenAPI em https://api.13.140.175.150.sslip.io/docs
+- Backend (este repositório, licença MIT): https://github.com/pgaspar0/protecao-rural-backend
+
+
 ### Produtos piloto: seca no Cuanza Sul (`CS-MILHO`, `CS-BATATA`, `CS-FEIJAO-1`, `CS-FEIJAO-2`)
 - **Região:** Província do Cuanza Sul (Zona INAMET `R3`): estações INAMET de **Cela EEAC**, **Cela Bambuca**, **Gabela** e **Mussende** (virtual). A lavra usa a estação mais próxima, até **20 km** (Anexo A.1/A.4); fora do raio não há cobertura.
 - **Culturas e janelas (provisórias, a confirmar com FAO GIEWS / INAMET):** milho `01/11–31/03` (piloto) · batata-doce `01/11–fim de Fev` · feijão 1.ª época `01/10–31/12` · feijão 2.ª época `01/02–30/04`.

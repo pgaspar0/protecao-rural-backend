@@ -5,7 +5,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-nossa}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nossa_dev_password}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env (ver .env.example)}
       POSTGRES_DB: ${POSTGRES_DB:-nossa_rural}
     ports:
       - "${POSTGRES_PORT:-5433}:5432"
@@ -32,8 +32,8 @@ services:
     environment:
       NODE_ENV: ${NODE_ENV:-development}
       PORT: 3000
-      DATABASE_URL: postgresql://${POSTGRES_USER:-nossa}:${POSTGRES_PASSWORD:-nossa_dev_password}@db:5432/${POSTGRES_DB:-nossa_rural}?schema=public
-      JWT_SECRET: ${JWT_SECRET:-dev-only-jwt-secret-change-before-prod}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-nossa}:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}@db:5432/${POSTGRES_DB:-nossa_rural}?schema=public
+      JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET no .env (ver .env.example)}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1d}
       DEMO_MODE: ${DEMO_MODE:-true}
       DATA_DIR: /app/data

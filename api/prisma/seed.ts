@@ -8,6 +8,7 @@ import {
   UserRole,
 } from '@prisma/client';
 import * as argon2 from 'argon2';
+import { randomBytes } from 'crypto';
 import {
   ANNEX_A5_DROUGHT_TIERS,
   ANNEX_A5_EXCESS_TIERS,
@@ -41,20 +42,39 @@ function firstNonEmpty(names: string[], fallback: string): string {
   return fallback;
 }
 
+/**
+ * Palavra-passe de uma conta de demonstração, só a partir do ambiente (nenhuma fica no código).
+ * Sem variável, o seed não falha (o arranque do contentor corre o seed): a conta existente fica
+ * com a palavra-passe que tem e uma conta nova recebe uma palavra-passe aleatória que ninguém conhece.
+ */
+function secretFromEnv(names: string[]): string | null {
+  const value = firstNonEmpty(names, '');
+  if (value.length === 0) {
+    console.warn(`[seed] ${names.join(' / ')} não definida: a palavra-passe desta conta não é alterada.`);
+    return null;
+  }
+  return value;
+}
+
+/** Campos do upsert para a palavra-passe: actualiza só se houver variável; cria sempre com um hash. */
+async function passwordFields(
+  password: string | null,
+): Promise<{ update: { passwordHash?: string }; create: { passwordHash: string } }> {
+  const hash = await argon2.hash(password ?? randomBytes(32).toString('base64url'));
+  return { update: password ? { passwordHash: hash } : {}, create: { passwordHash: hash } };
+}
+
 async function main(): Promise<void> {
   const managerEmail = firstNonEmpty(['SEED_MANAGER_EMAIL', 'E2E_MANAGER_EMAIL'], 'gestor@nossa.ao');
-  const managerPassword = firstNonEmpty(['SEED_MANAGER_PASSWORD', 'E2E_MANAGER_PASSWORD'], '***REMOVIDO***');
+  const managerPassword = secretFromEnv(['SEED_MANAGER_PASSWORD', 'E2E_MANAGER_PASSWORD']);
   const operatorEmail = firstNonEmpty(['SEED_OPERATOR_EMAIL', 'E2E_OPERATOR_EMAIL'], 'operador@nossa.ao');
-  const operatorPassword = firstNonEmpty(
-    ['SEED_OPERATOR_PASSWORD', 'E2E_OPERATOR_PASSWORD'],
-    '***REMOVIDO***',
-  );
-  const clientPassword = firstNonEmpty(['SEED_CLIENT_PASSWORD'], '***REMOVIDO***');
+  const operatorPassword = secretFromEnv(['SEED_OPERATOR_PASSWORD', 'E2E_OPERATOR_PASSWORD']);
+  const clientPassword = secretFromEnv(['SEED_CLIENT_PASSWORD']);
 
-  const [managerHash, operatorHash, clientHash] = await Promise.all([
-    argon2.hash(managerPassword),
-    argon2.hash(operatorPassword),
-    argon2.hash(clientPassword),
+  const [managerPw, operatorPw, clientPw] = await Promise.all([
+    passwordFields(managerPassword),
+    passwordFields(operatorPassword),
+    passwordFields(clientPassword),
   ]);
 
   const manager = await prisma.user.upsert({
@@ -62,7 +82,7 @@ async function main(): Promise<void> {
     update: {
       name: 'Gestor Carteira NOSSA (Demo)',
       role: UserRole.MANAGER,
-      passwordHash: managerHash,
+      ...managerPw.update,
       isActive: true,
     },
     create: {
@@ -71,7 +91,7 @@ async function main(): Promise<void> {
       phone: '+244900000001',
       email: managerEmail,
       documentId: '000000001LA001',
-      passwordHash: managerHash,
+      ...managerPw.create,
       isActive: true,
     },
   });
@@ -81,7 +101,7 @@ async function main(): Promise<void> {
     update: {
       name: 'Operador Análise NOSSA (Demo)',
       role: UserRole.OPERATOR,
-      passwordHash: operatorHash,
+      ...operatorPw.update,
       isActive: true,
     },
     create: {
@@ -90,7 +110,7 @@ async function main(): Promise<void> {
       phone: '+244900000002',
       email: operatorEmail,
       documentId: '000000002LA002',
-      passwordHash: operatorHash,
+      ...operatorPw.create,
       isActive: true,
     },
   });
@@ -101,7 +121,7 @@ async function main(): Promise<void> {
       name: 'Dona Esperança (Demo Fictício)',
       role: UserRole.CLIENT,
       cooperativeName: 'Cooperativa Agrícola da Cela (Demo)',
-      passwordHash: clientHash,
+      ...clientPw.update,
       isActive: true,
     },
     create: {
@@ -110,7 +130,7 @@ async function main(): Promise<void> {
       phone: '+244900000003',
       email: 'esperanca.demo@rural.nossa.ao',
       documentId: '000000003KS003',
-      passwordHash: clientHash,
+      ...clientPw.create,
       cooperativeName: 'Cooperativa Agrícola da Cela (Demo)',
       isActive: true,
     },

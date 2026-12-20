@@ -46,9 +46,7 @@ describe('Tier 5 — Adversarial Hardening, Concurrency, Auth/IDOR, USSD, OpenAP
 
   beforeAll(async () => {
     harness = await createE2EHarness();
-    const dbUrl =
-      process.env.DATABASE_URL ||
-      'postgresql://nossa:nossa_dev_password@localhost:5433/nossa_rural?schema=public';
+    const dbUrl = process.env.DATABASE_URL as string;
     prisma = new PrismaClient({ datasources: { db: { url: dbUrl } } });
     await prisma.$connect();
 
@@ -143,8 +141,8 @@ describe('Tier 5 — Adversarial Hardening, Concurrency, Auth/IDOR, USSD, OpenAP
   // 2. Invalid JWT Claims & Revoked/Deleted User Guard Hardening
   // =========================================================================
   describe('T5.2 JWT Claims & DB Active-User Guard (RN-AUTH)', () => {
-    const jwtSecret =
-      process.env.JWT_SECRET || 'dev-only-jwt-secret-change-before-prod';
+    // A API e o teste têm de partilhar o mesmo segredo: vem do .env, nunca do código.
+    const jwtSecret = process.env.JWT_SECRET as string;
     const jwt = new JwtService({ secret: jwtSecret });
 
     it('rejects tampered, expired, missing-sub, and unknown-role SUPERADMIN JWTs with 401 RN-AUTH', async () => {
