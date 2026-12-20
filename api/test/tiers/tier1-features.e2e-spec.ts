@@ -2009,6 +2009,7 @@ describe('Tier 1 — Category-Partition Feature Coverage (Features #1–#30)', (
         .send({
           decision: 'RECUSAR',
           justification: 'Chuva confirmada acima do mínimo de cobertura pelas estações INAMET.',
+          clientReply: 'Verificámos a chuva medida na sua lavra: ficou acima do mínimo para receber, por isso não há pagamento.',
         });
       expect([200, 201]).toContain(decRes.status);
       expect((decRes.body as { status: string }).status).toBe('RECUSADA');

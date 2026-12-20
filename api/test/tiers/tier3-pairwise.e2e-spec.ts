@@ -362,7 +362,11 @@ describe('Tier 3 — Pairwise Combinatorial E2E Testing (>= 30 combinations)', (
         .agent()
         .post(`/api/v1/ops/exceptions/${caseId}/decision`)
         .set('Authorization', `Bearer ${operatorToken}`)
-        .send({ decision: 'RECUSAR', justification: 'Registado como risco de base para recalibração (RN-84).' });
+        .send({
+          decision: 'RECUSAR',
+          justification: 'Registado como risco de base para recalibração (RN-84).',
+          clientReply: 'Analisámos o seu pedido: a chuva medida ficou acima do mínimo para receber. O seu caso fica registado para melhorarmos o seguro.',
+        });
       expect([200, 201]).toContain(dec.status);
       expect((dec.body as { status: string }).status).toBe('RECUSADA');
     });
@@ -385,7 +389,12 @@ describe('Tier 3 — Pairwise Combinatorial E2E Testing (>= 30 combinations)', (
         .agent()
         .post(`/api/v1/ops/exceptions/${caseId}/decision`)
         .set('Authorization', `Bearer ${operatorToken}`)
-        .send({ decision: 'APROVAR', chosenSourceCode: 'INAMET_STATION', justification: 'Estação INAMET confirma seca.' });
+        .send({
+          decision: 'APROVAR',
+          chosenSourceCode: 'INAMET_STATION',
+          justification: 'Estação INAMET confirma seca.',
+          clientReply: 'Confirmámos a seca na sua zona com a estação do INAMET. O pagamento vai ser feito.',
+        });
       expect([200, 201]).toContain(dec.status);
       expect((dec.body as { status: string }).status).toBe('APROVADA');
     });

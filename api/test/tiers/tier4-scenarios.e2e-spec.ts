@@ -618,7 +618,11 @@ describe('Tier 4 — Real-World End-to-End Application Scenarios (15 Scenarios)'
       .agent()
       .post(`/api/v1/ops/exceptions/${caseId}/decision`)
       .set('Authorization', `Bearer ${operatorToken}`)
-      .send({ decision: 'RECUSAR', justification: 'Chuva medida de 410 mm acima do mínimo da época; registado para revisão.' })
+      .send({
+        decision: 'RECUSAR',
+        justification: 'Chuva medida de 410 mm acima do mínimo da época; registado para revisão.',
+        clientReply: 'Verificámos a chuva medida na sua lavra: 410 mm, acima do mínimo para receber. Não há pagamento nesta época.',
+      })
       .expect((r) => expect([200, 201]).toContain(r.status));
 
     const notifs = await harness
