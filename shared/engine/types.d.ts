@@ -14,6 +14,12 @@ export interface CurveBreakpoint {
     severity: SeverityLabel;
     directionSide?: 'SECA' | 'EXCESSO';
 }
+export interface IndexTier {
+    limitPct: string;
+    payoutPct: string;
+    severity: SeverityLabel;
+}
+export type IndexBasis = 'MM' | 'PERCENT_OF_NORMAL';
 export interface EarlyPayoutConfig {
     enabled: boolean;
     percentileKey: 'P95_RESTANTE' | 'MAX_HISTORICO_RESTANTE';
@@ -38,15 +44,14 @@ export interface ProductWindowConfig {
     pctOfNormal?: PctOfNormalTable;
     normalMm?: string;
     strictBoundaries?: boolean;
+    indexBasis?: IndexBasis;
+    indexTiers?: IndexTier[];
+    sourceConflictPp?: string;
 }
 export declare const PCT_OF_NORMAL_PLACEHOLDER = "POR_LOCALIZACAO";
-export interface PctOfNormalTier {
-    limitPct: string;
-    payoutPct: string;
-    severity: SeverityLabel;
-}
+export type PctOfNormalTier = IndexTier;
 export interface PctOfNormalTable {
-    tiers: PctOfNormalTier[];
+    tiers: readonly PctOfNormalTier[];
 }
 export interface ProductSchemaConfig {
     productCode: string;
@@ -142,6 +147,7 @@ export interface WindowEvaluationResult {
     alreadyPaidKz: string;
     netPayableKz: string;
     ruleCodesApplied: string[];
+    indexPct?: string;
 }
 export interface AdvanceEvaluationResult {
     windowId: string;

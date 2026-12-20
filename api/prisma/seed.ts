@@ -23,14 +23,33 @@ import {
 
 const prisma = new PrismaClient();
 
+/**
+ * Primeira variável com valor. Uma variável vazia (ex.: SERVICE_PASSWORD_* do Coolify sem valor)
+ * conta como ausente: sem isto o seed gravava uma palavra-passe vazia e a conta ficava inutilizável,
+ * porque o login recusa palavra-passe vazia.
+ */
+function firstNonEmpty(names: string[], fallback: string): string {
+  for (const name of names) {
+    const value = process.env[name];
+    if (value !== undefined && value.trim().length > 0) {
+      return value;
+    }
+    if (value !== undefined) {
+      console.warn(`[seed] ${name} está vazia; a ignorar.`);
+    }
+  }
+  return fallback;
+}
+
 async function main(): Promise<void> {
-  const managerEmail = process.env.SEED_MANAGER_EMAIL ?? process.env.E2E_MANAGER_EMAIL ?? 'gestor@nossa.ao';
-  const managerPassword =
-    process.env.SEED_MANAGER_PASSWORD ?? process.env.E2E_MANAGER_PASSWORD ?? '***REMOVIDO***';
-  const operatorEmail = process.env.SEED_OPERATOR_EMAIL ?? process.env.E2E_OPERATOR_EMAIL ?? 'operador@nossa.ao';
-  const operatorPassword =
-    process.env.SEED_OPERATOR_PASSWORD ?? process.env.E2E_OPERATOR_PASSWORD ?? '***REMOVIDO***';
-  const clientPassword = process.env.SEED_CLIENT_PASSWORD ?? '***REMOVIDO***';
+  const managerEmail = firstNonEmpty(['SEED_MANAGER_EMAIL', 'E2E_MANAGER_EMAIL'], 'gestor@nossa.ao');
+  const managerPassword = firstNonEmpty(['SEED_MANAGER_PASSWORD', 'E2E_MANAGER_PASSWORD'], '***REMOVIDO***');
+  const operatorEmail = firstNonEmpty(['SEED_OPERATOR_EMAIL', 'E2E_OPERATOR_EMAIL'], 'operador@nossa.ao');
+  const operatorPassword = firstNonEmpty(
+    ['SEED_OPERATOR_PASSWORD', 'E2E_OPERATOR_PASSWORD'],
+    '***REMOVIDO***',
+  );
+  const clientPassword = firstNonEmpty(['SEED_CLIENT_PASSWORD'], '***REMOVIDO***');
 
   const [managerHash, operatorHash, clientHash] = await Promise.all([
     argon2.hash(managerPassword),

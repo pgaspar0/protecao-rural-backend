@@ -3,7 +3,6 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ANNEX_A5_EXCESS_TIERS = exports.ANNEX_A5_DROUGHT_TIERS = void 0;
 exports.indexPctOfNormal = indexPctOfNormal;
 exports.resolveWindowForNormal = resolveWindowForNormal;
 exports.isUnresolvedPctWindow = isUnresolvedPctWindow;
@@ -13,16 +12,6 @@ const curve_1 = require("./curve");
 const types_1 = require("./types");
 const ZERO = new decimal_js_1.default(0);
 const HUNDRED = new decimal_js_1.default(100);
-exports.ANNEX_A5_DROUGHT_TIERS = [
-    { limitPct: '75', payoutPct: '25', severity: 'LEVE' },
-    { limitPct: '60', payoutPct: '50', severity: 'MODERADA' },
-    { limitPct: '45', payoutPct: '100', severity: 'SEVERA' },
-];
-exports.ANNEX_A5_EXCESS_TIERS = [
-    { limitPct: '140', payoutPct: '25', severity: 'LEVE' },
-    { limitPct: '160', payoutPct: '50', severity: 'MODERADA' },
-    { limitPct: '180', payoutPct: '100', severity: 'SEVERA' },
-];
 function indexPctOfNormal(rainfallMm, normalMm) {
     const rain = (0, curve_1.parseStrictDecimal)(rainfallMm, 'rainfallMm', 'R26', 'VALOR_INVALIDO');
     const normal = (0, curve_1.parseStrictDecimal)(normalMm, 'normalMm', 'R26', 'CONFIG_INVALIDA');

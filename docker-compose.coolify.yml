@@ -44,6 +44,10 @@ services:
       SHARED_DIR: /app/shared
       INTEGRATION_MODE: ${INTEGRATION_MODE:-LOCAL_SIMULATED}
       CORS_ORIGINS: ${CORS_ORIGINS}
+      # Envio real de email (Resend) e SMS (TelcoSMS). Opcionais: vazias, a API arranca
+      # e as mensagens ficam só na caixa simulada. Definir os valores nas variáveis do Coolify.
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      TELCOSMS_API_KEY: ${TELCOSMS_API_KEY:-}
       # O seed corre sozinho em cada arranque (api/Dockerfile); SEED_ON_START=false desliga-o.
       # Para o correr à mão no terminal do Coolify: `npm run prisma:seed` (não `npm run seed`).
       SEED_ON_START: ${SEED_ON_START:-true}

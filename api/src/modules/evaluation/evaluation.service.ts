@@ -20,6 +20,8 @@ import {
   buildExplanation,
   createVerificationReceipt,
   DailyObsInput,
+  detectIndexConflictPp,
+  IndexConflictResult,
   EngineRuleError,
   evaluateEarlyAdvance,
   evaluateWindow,
@@ -1252,6 +1254,8 @@ export class EvaluationService {
         let confirmationSourceCode: string | null = null;
         let confirmationRainfallMm: string | null = null;
         let hasConflict = syntheticConflict;
+        // Anexo R35/R42: em janelas em % da normal o conflito mede-se em p.p. de I, não em mm.
+        let indexConflict: IndexConflictResult | null = null;
 
         if (!unavailable.has('ERA5_LAND')) {
           const confirmObs = await this.observationsService.getWindowObservations(
@@ -1279,7 +1283,17 @@ export class EvaluationService {
               confirmationSourceCode = 'ERA5_LAND';
               confirmationRainfallMm = confDec.toFixed(1);
 
-              if (
+              if (windowCfg.indexBasis === 'PERCENT_OF_NORMAL' && windowCfg.normalMm) {
+                indexConflict = detectIndexConflictPp(
+                  evalRes.observedRainfallMm,
+                  confirmationRainfallMm,
+                  windowCfg.normalMm,
+                  windowCfg.sourceConflictPp,
+                );
+                if (indexConflict.conflict) {
+                  hasConflict = true;
+                }
+              } else if (
                 detectStrictConflictRn36(
                   decisionRainfallDec,
                   confDec,
@@ -1303,6 +1317,9 @@ export class EvaluationService {
         const ruleCodesApplied = [...evalRes.ruleCodesApplied, 'RN-96'];
         if (hasConflict) {
           ruleCodesApplied.push('RN-36');
+          if (indexConflict?.conflict) {
+            ruleCodesApplied.push('R35');
+          }
         }
 
         const receipt = createVerificationReceipt({
@@ -1482,6 +1499,16 @@ export class EvaluationService {
               deltaMm: conflictDeltaMm.toFixed(1),
               syntheticConflict,
               ruleCode: 'RN-36',
+              // R35/R42: presente só nas janelas em % da normal.
+              ...(indexConflict
+                ? {
+                    indexRule: 'R35',
+                    decisionIndexPct: indexConflict.decisionIndexPct,
+                    confirmationIndexPct: indexConflict.confirmationIndexPct,
+                    differencePp: indexConflict.differencePp,
+                    thresholdPp: indexConflict.thresholdPp,
+                  }
+                : {}),
             },
             actor,
             'RN-36',

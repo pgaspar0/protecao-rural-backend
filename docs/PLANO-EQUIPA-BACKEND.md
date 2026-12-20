@@ -102,10 +102,18 @@ Decidimos recomeçar com **duas províncias novas**: Cuanza Sul e Icolo e Bengo.
 **Tarefas:**
 1. [ ] **As 8 variáveis do INAMET** para cada cultura, como acima. Explicar porque o período é fixo (cultura perene).
 2. [ ] **Período de cobertura.** A zona R1 tem duas chuvas e uma pausa seca a meio (a «pequena estiagem»), por isso a janela de Dezembro a Março do Cunene **não serve**. Escolher o período das cheias com os dados do Walter.
-3. [ ] **Tabela A.5 do excesso:** acima de 140–160% → 25%, 160–180% → 50%, acima de 180% → 100%. Verificar os limites exactos 140, 160 e 180 (R28).
-4. [ ] **Conflito entre fontes em p.p. de I (R35, R42):** se as duas fontes diferirem 10 p.p. ou mais, não há pagamento automático e o caso vai ao Operador com o motivo. Hoje `detectStrictConflictRn36` só vê lados opostos do limite em mm.
+3. [x] **Tabela A.5 do excesso:** acima de 140–160% → 25%, 160–180% → 50%, acima de 180% → 100%. Verificar os limites exactos 140, 160 e 180 (R28).
+   - Feito em `shared/engine/annex-a5.ts`. Uma janela com `indexBasis: 'PERCENT_OF_NORMAL'`, `normalMm` e `indexTiers` usa a tabela; as janelas em mm (Produto A) ficam iguais.
+   - **Regra assumida para os limites exactos:** o limite fica no escalão que paga menos (I = 140,0% → 0%; 140,1% → 25%; 160,0% → 25%). Na seca é ao contrário (I = 75,0% → 0%; 74,9% → 25%). **Confirmar com o texto do R28.**
+   - I é arredondado a 1 casa (ROUND_HALF_EVEN) antes de se comparar, para que o valor mostrado seja o que decide.
+   - As tabelas da seca e do excesso estão as duas no módulo: o Carlos pode usar a da seca.
+4. [x] **Conflito entre fontes em p.p. de I (R35, R42):** se as duas fontes diferirem 10 p.p. ou mais, não há pagamento automático e o caso vai ao Operador com o motivo. Hoje `detectStrictConflictRn36` só vê lados opostos do limite em mm.
+   - Feito: `detectIndexConflictPp` no motor; a avaliação final da API usa-o nas janelas em % da normal (tolerância `sourceConflictPp`, por omissão 10). A excepção `CONFLITO_FONTES` leva os dois I, a diferença em p.p. e a regra R35. As janelas em mm continuam com a regra antiga.
 5. [ ] **Adiantamento desligável:** campo no produto, desligado por omissão. Hoje `evaluateEarlyAdvance` corre sempre.
+   - Verificado: a API já só corre o adiantamento com `earlyPayout.enabled: true` no produto. Falta pôr `enabled: false` nos produtos novos do seed e o ecrã do gestor para o ligar.
+   - Numa janela em % da normal o adiantamento passa a usar a tabela A.5 (antes lia os limites em mm).
 6. [ ] **Excesso antes do fim (R31):** pode decidir-se com dados consolidados; se depois subir de nível, paga só a diferença.
+   - Feito no motor: com um valor já pago, `evaluateWindow` paga só a diferença e regista R31. Falta na API a decisão a meio da época com dados consolidados.
 7. [ ] **Calibração, seed e teste**, como o Carlos.
 
 ## Comum a todos
@@ -152,6 +160,16 @@ Os três começam ao mesmo tempo.
   - O teste `src/common/resend/resend.service.spec.ts` falha sem a variável `RESEND_API_KEY` no `.env`.
 - **Se a API local não arrancar** com `Cannot find module …`: `rm -rf api/dist api/tsconfig.build.tsbuildinfo` e arrancar de novo.
 
+## Primeira remessa de dados (19/12, `data/wherehouse.zip`)
+
+Cuanza Sul, chuva diária 1991–2025 em 5 pontos: Calulo, Cela Bambuca, Cela EEAC, Gabela e Mussende. Ainda **não** há dados de Icolo e Bengo.
+
+- Sem dias em falta, sem negativos e nada acima de 300 mm/dia (R39–R40).
+- **Calulo está errado:** a chuva cai de Junho a Setembro (Agosto 216 mm, Janeiro 3 mm), ao contrário das outras 4 estações. Parece a série de 10° Norte em vez de 10° Sul (sinal da latitude). Na coluna `Location` aparece «Caculo» em vez de Calulo.
+- Cela Bambuca acaba em 2023 (faltam 2024 e 2025).
+- Calulo e Mussende são «Virtual Station»: falta dizer de onde vêm e com que licença, e o SHA-256 do ficheiro (R50; condições eliminatórias 2 e 6).
+- O zip não vai para o git (`*.zip` no `.gitignore`).
+
 ## Perguntas em aberto
 
 - [ ] Lista oficial dos municípios (divisão de 2024) do Cuanza Sul e de Icolo e Bengo.
@@ -159,3 +177,4 @@ Os três começam ao mesmo tempo.
 - [ ] Impostos e prémio mínimo da NOSSA (R17, R19).
 - [ ] Datas reais das campanhas do feijão (1.ª e 2.ª épocas) no Cuanza Sul.
 - [ ] Período das cheias em Icolo e Bengo.
+- [ ] Texto do R28: o limite exacto (140, 160, 180 / 75, 60, 45) fica no escalão que paga menos ou no que paga mais?

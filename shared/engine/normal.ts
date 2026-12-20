@@ -4,7 +4,6 @@ import {
   CurveBreakpoint,
   EngineRuleError,
   PCT_OF_NORMAL_PLACEHOLDER,
-  PctOfNormalTier,
   ProductSchemaConfig,
   ProductWindowConfig,
 } from './types';
@@ -12,19 +11,7 @@ import {
 const ZERO = new Decimal(0);
 const HUNDRED = new Decimal(100);
 
-/** Tabela de seca do Anexo A.5: I < 75% → 25%, I < 60% → 50%, I < 45% → 100%. */
-export const ANNEX_A5_DROUGHT_TIERS: PctOfNormalTier[] = [
-  { limitPct: '75', payoutPct: '25', severity: 'LEVE' },
-  { limitPct: '60', payoutPct: '50', severity: 'MODERADA' },
-  { limitPct: '45', payoutPct: '100', severity: 'SEVERA' },
-];
-
-/** Tabela de excesso do Anexo A.5: I > 140% → 25%, I > 160% → 50%, I > 180% → 100%. */
-export const ANNEX_A5_EXCESS_TIERS: PctOfNormalTier[] = [
-  { limitPct: '140', payoutPct: '25', severity: 'LEVE' },
-  { limitPct: '160', payoutPct: '50', severity: 'MODERADA' },
-  { limitPct: '180', payoutPct: '100', severity: 'SEVERA' },
-];
+// As tabelas A.5 (ANNEX_A5_DROUGHT_TIERS / ANNEX_A5_EXCESS_TIERS) vivem em annex-a5.ts: uma só fonte.
 
 /** Índice do Anexo A.5: I = chuva acumulada ÷ normal × 100, com 2 casas (ROUND_HALF_EVEN). */
 export function indexPctOfNormal(rainfallMm: string, normalMm: string): string {
