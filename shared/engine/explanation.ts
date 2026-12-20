@@ -25,15 +25,35 @@ export function assertPlainLanguage(text: string): void {
   }
 }
 
+/** «552,8» / «310»: vírgula decimal, sem casas inúteis (texto para o agricultor). */
+function mmText(v: string | undefined): string {
+  const d = new Decimal(v ?? '0');
+  return (d.isInteger() ? d.toFixed(0) : d.toDecimalPlaces(1).toFixed(1)).replace('.', ',');
+}
+
+/** «100 000»: milhares com espaço, Kz inteiros por defeito (RN-57). */
+function kzText(v: string | number | Decimal | undefined): string {
+  return new Decimal(v ?? 0)
+    .toDecimalPlaces(0, Decimal.ROUND_DOWN)
+    .toFixed(0)
+    .replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+}
+
+/**
+ * Camada 1 (RN-89), reescrita a 20/12: frases curtas, com «limite» e sem «chuva mínima», «chuva medida» nem
+ * «chuva de referência», que confundiam o agricultor. O lado («abaixo»/«acima») sai sempre da direcção do risco.
+ */
 function buildDefaultSummary(input: ExplanationInput, mode: ExplanationMode): string {
   const indemnity = new Decimal(input.indemnityKz);
   const netPayable = input.netPayableKz !== undefined ? new Decimal(input.netPayableKz) : indemnity;
+  const excess = input.direction === 'EXCESSO';
   const riskPhrase =
     input.direction === 'EXCESSO'
-      ? 'chuva em excesso'
+      ? 'a chuva a mais'
       : input.direction === 'AMBOS'
-        ? 'seca ou chuva em excesso'
-        : 'seca';
+        ? 'a seca e a chuva a mais'
+        : 'a seca';
+  const T = mmText(input.triggerMm);
 
   if (mode === 'QUOTE') {
     const histPart =
@@ -41,18 +61,16 @@ function buildDefaultSummary(input: ExplanationInput, mode: ExplanationMode): st
         ? ` Em ${input.historicalTriggerCount} dos últimos ${input.historicalTotalYears} anos este seguro teria pago.`
         : '';
     const premiumPart =
-      input.farmerShareKz !== undefined
-        ? ` A sua parte do prémio é de ${input.farmerShareKz} Kz.`
-        : '';
-    const rulePhrase =
+      input.farmerShareKz !== undefined ? ` A sua parte do prémio é de ${kzText(input.farmerShareKz)} Kz.` : '';
+    const when =
       input.direction === 'EXCESSO'
-        ? `com pagamento quando a chuva ultrapassar ${input.triggerMm} mm`
+        ? `se na época chover mais de ${T} mm`
         : input.direction === 'AMBOS'
-          ? `com protecção abaixo de ${input.triggerMm} mm ou acima de ${input.excessTriggerMm ?? input.exitMm} mm`
-          : `com chuva mínima para receber abaixo de ${input.triggerMm} mm`;
+          ? `se na época chover menos de ${T} mm ou mais de ${mmText(input.excessTriggerMm ?? input.exitMm)} mm`
+          : `se na época chover menos de ${T} mm`;
     return (
-      `Protecção para a sua lavra de ${input.crop} contra ${riskPhrase}, ` +
-      `${rulePhrase} e capital seguro de ${input.capitalKz} Kz.` +
+      `Protecção para a sua lavra de ${input.crop} contra ${riskPhrase}: ${when}, recebe dinheiro. ` +
+      `Capital seguro de ${kzText(input.capitalKz)} Kz.` +
       premiumPart +
       histPart
     );
@@ -60,42 +78,33 @@ function buildDefaultSummary(input: ExplanationInput, mode: ExplanationMode): st
 
   if (mode === 'ADVANCE') {
     return (
-      `Adiantamento garantido para a sua lavra de ${input.crop}: a chuva medida até agora (${input.accumulatedMm ?? '0'} mm) ` +
-      `mais o máximo provável até ao fim da época (${input.maxPossibleMm ?? '0'} mm) fica abaixo da chuva mínima para receber (${input.triggerMm} mm). ` +
-      `Pagamento antecipado aprovado de ${netPayable.toFixed(0)} Kz.`
+      `Adiantamento garantido para a sua lavra de ${input.crop}: até agora choveu ${mmText(input.accumulatedMm)} mm e, ` +
+      `mesmo com o máximo provável até ao fim da época, não passa de ${mmText(input.maxPossibleMm)} mm, ` +
+      `abaixo do limite de ${T} mm. Adiantamento aprovado de ${kzText(netPayable)} Kz.`
     );
   }
 
   if (mode === 'MONITORING') {
-    return (
-      `Acompanhamento da sua lavra de ${input.crop}: a chuva medida até agora é de ${input.observedMm ?? input.accumulatedMm ?? '0'} mm ` +
-      `(referência de chuva para a época: ${input.triggerMm} mm).`
-    );
+    return `Até hoje choveu ${mmText(input.observedMm ?? input.accumulatedMm)} mm na sua zona; o limite é ${T} mm.`;
   }
 
   // FINAL_SETTLEMENT
+  const rain = mmText(input.observedMm);
   if (indemnity.gt(0)) {
     const advanceNote =
       input.alreadyPaidKz !== undefined && new Decimal(input.alreadyPaidKz).gt(0)
-        ? ` Como já recebeu ${input.alreadyPaidKz} Kz de adiantamento, o pagamento final restante é de ${netPayable.toFixed(0)} Kz.`
-        : ` Pagamento aprovado de ${netPayable.toFixed(0)} Kz.`;
+        ? ` Como já recebeu ${kzText(input.alreadyPaidKz)} Kz de adiantamento, falta pagar ${kzText(netPayable)} Kz.`
+        : ` Vai receber ${kzText(netPayable)} Kz.`;
+    const what = excess ? 'Houve chuva a mais' : input.direction === 'AMBOS' ? 'Houve um problema de chuva' : 'Houve seca';
     return (
-      `Houve ${riskPhrase} na sua lavra de ${input.crop}: a chuva medida foi de ${input.observedMm ?? '0'} mm, ` +
-      `${input.direction === 'EXCESSO' ? 'acima' : 'abaixo'} da chuva de referência (${input.triggerMm} mm).` +
+      `${what} na sua lavra de ${input.crop}: choveu ${rain} mm, ${excess ? 'acima' : 'abaixo'} do limite de ${T} mm.` +
       advanceNote
     );
   }
 
-  if (input.direction === 'EXCESSO') {
-    return (
-      `Na época concluída para a sua lavra de ${input.crop}, a chuva medida foi de ${input.observedMm ?? '0'} mm, ` +
-      `ficando dentro do normal até ${input.triggerMm} mm, pelo que não há lugar a pagamento.`
-    );
-  }
-
   return (
-    `Na época concluída para a sua lavra de ${input.crop}, a chuva medida foi de ${input.observedMm ?? '0'} mm, ` +
-    `cumprindo a chuva mínima para receber (${input.triggerMm} mm), pelo que não há lugar a pagamento.`
+    `Na época que acabou choveu ${rain} mm na sua lavra de ${input.crop}, ` +
+    `${excess ? 'abaixo' : 'acima'} do limite de ${T} mm. Não há pagamento.`
   );
 }
 

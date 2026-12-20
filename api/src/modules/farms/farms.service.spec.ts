@@ -151,6 +151,35 @@ describe('FarmsService & AngolaClimateDataService (Cuanza Sul)', () => {
     );
   });
 
+  it('guarda o contorno desenhado e recusa um ponto fora dele (decisão 186 do front)', async () => {
+    const { service, prisma, auditService } = makeService();
+    prisma.farm.create.mockImplementation(async ({ data }: any) => ({
+      id: 'farm-2',
+      ...data,
+      createdAt: fixedCreatedAt,
+      updatedAt: fixedCreatedAt,
+    }));
+    const outline = [
+      { lat: -11.3005, lon: 15.0495 },
+      { lat: -11.3005, lon: 15.0505 },
+      { lat: -11.2995, lon: 15.0505 },
+      { lat: -11.2995, lon: 15.0495 },
+    ];
+
+    const farm = await service.create(clientUser, { name: 'Com contorno', ...CELA, declaredAreaHa: 1.2, declaredCrop: 'milho', outline });
+    expect(farm.outline).toEqual(outline);
+    expect(prisma.farm.create).toHaveBeenCalledWith({ data: expect.objectContaining({ outline }) });
+    expect(auditService.record).toHaveBeenCalledWith(prisma, expect.objectContaining({ payloadJson: expect.objectContaining({ outlineCorners: 4 }) }));
+
+    const far = outline.map((p) => ({ lat: p.lat + 0.1, lon: p.lon }));
+    await expect(
+      service.create(clientUser, { name: 'Longe', ...CELA, declaredAreaHa: 1.2, declaredCrop: 'milho', outline: far }),
+    ).rejects.toMatchObject({ code: 'CONTORNO_INVALIDO', rule: 'RN-02' });
+
+    const plain = await service.create(clientUser, { name: 'Sem contorno', ...CELA, declaredAreaHa: 1.2, declaredCrop: 'milho' });
+    expect(plain.outline).toBeNull();
+  });
+
   it('aptidão das culturas: mapa oficial no ponto da lavra', () => {
     const { climateData } = makeService();
     expect(climateData.getCropSuitability(CELA.lat, CELA.lon, 'Milho')).toMatch(

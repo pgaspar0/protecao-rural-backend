@@ -569,7 +569,7 @@ describe('PoliciesService', () => {
       },
       quote: {
         explanationJson: {
-          summary: 'Protecção para a sua lavra de Milho contra seca com chuva mínima para receber abaixo de 310.0 mm.',
+          summary: 'Protecção para a sua lavra de Milho contra a seca: se na época chover menos de 310 mm, recebe dinheiro.',
           calculation: { rules: ['RN-10'] },
         },
       },

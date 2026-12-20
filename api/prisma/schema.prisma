@@ -187,6 +187,8 @@ model Farm {
   climateZone            ClimateZoneCode
   lat                    Float
   lon                    Float
+  /// Contorno desenhado pelo agricultor (cantos [{lat, lon}], 3 a 100). Opcional: sem ele a lavra é o ponto.
+  outline                Json?
   pixelId                String
   nearestInametStationId String
   declaredAreaHa         Decimal         @db.Decimal(10, 2)

@@ -30,6 +30,7 @@ export interface FarmResponsePayload {
   climateZone: string;
   lat: number;
   lon: number;
+  outline: { lat: number; lon: number }[] | null;
   pixelId: string;
   nearestInametStationId: string;
   declaredAreaHa: string;
@@ -64,6 +65,7 @@ export class FarmsService {
       climateZone: farm.climateZone,
       lat: farm.lat,
       lon: farm.lon,
+      outline: Array.isArray(farm.outline) ? (farm.outline as { lat: number; lon: number }[]) : null,
       pixelId: farm.pixelId,
       nearestInametStationId: farm.nearestInametStationId,
       declaredAreaHa: farm.declaredAreaHa.toString(),
@@ -147,6 +149,7 @@ export class FarmsService {
 
     // RN-06: Declared area in [0.25, 5.00] ha using Decimal
     const declaredArea = new Decimal(String(dto.declaredAreaHa));
+    const outline = this.checkOutline(dto);
     if (declaredArea.lt(MIN_FARM_AREA_HA) || declaredArea.gt(MAX_FARM_AREA_HA)) {
       throw new RuleException(
         'INVALID_FARM_AREA',
@@ -228,6 +231,7 @@ export class FarmsService {
           climateZone: resolved.climateZone,
           lat: dto.lat,
           lon: dto.lon,
+          ...(outline ? { outline } : {}),
           pixelId: resolved.pixelId,
           nearestInametStationId: resolved.nearestInametStationId,
           declaredAreaHa: declaredArea.toFixed(2),
@@ -257,6 +261,7 @@ export class FarmsService {
           pixelId: created.pixelId,
           declaredAreaHa: created.declaredAreaHa.toString(),
           declaredCrop: created.declaredCrop,
+          outlineCorners: outline?.length ?? 0,
           warnings,
         },
       });
@@ -265,6 +270,31 @@ export class FarmsService {
     });
 
     return this.serializeFarm(farm, warnings);
+  }
+
+  /**
+   * Contorno da lavra (opcional): cantos arredondados a 6 casas (~0,1 m). O ponto enviado tem de ficar dentro do
+   * contorno ou a menos de 1 km dele, para o ponto e a área não contarem histórias diferentes.
+   */
+  private checkOutline(dto: CreateFarmDto): { lat: number; lon: number }[] | null {
+    if (!dto.outline?.length) return null;
+    const pts = dto.outline.map((p) => ({ lat: Math.round(p.lat * 1e6) / 1e6, lon: Math.round(p.lon * 1e6) / 1e6 }));
+    const lats = pts.map((p) => p.lat);
+    const lons = pts.map((p) => p.lon);
+    const pad = 0.009; // ~1 km
+    const inBox =
+      dto.lat >= Math.min(...lats) - pad &&
+      dto.lat <= Math.max(...lats) + pad &&
+      dto.lon >= Math.min(...lons) - pad &&
+      dto.lon <= Math.max(...lons) + pad;
+    if (!inBox) {
+      throw new RuleException(
+        'CONTORNO_INVALIDO',
+        'O ponto da lavra tem de ficar dentro da área desenhada.',
+        'RN-02',
+      );
+    }
+    return pts;
   }
 
   async findAllForUser(userId: string): Promise<FarmResponsePayload[]> {
