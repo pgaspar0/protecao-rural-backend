@@ -7,6 +7,7 @@ import {
 import { Prisma, ProductVersionStatus, SettlementModel } from '@prisma/client';
 import {
   assertPlainLanguage,
+  calculatePremium,
   evaluateCurveAtRainfall,
   PCT_OF_NORMAL_PLACEHOLDER,
   parseStrictDecimal,
@@ -22,6 +23,7 @@ import { PrismaService } from '../../common/prisma/prisma.service';
 import {
   AngolaClimateDataService,
 } from '../farms/angola-climate-data.service';
+import { historicalPayoutPcts, seriesFilledBySatellite } from '../farms/historical-payouts';
 import {
   CreateProductDto,
   CreateProductVersionDto,
@@ -347,9 +349,39 @@ export class ProductsService {
       return this.climateData.doesCropMatch(farm.declaredCrop, cfg.inametParams?.crop ?? '');
     });
 
-    return matched.map((v) => {
+    // R18: na estação da lavra, a taxa comercial pode passar o máximo e o produto não se vende ali. Diz-se já aqui,
+    // com o motivo em linguagem simples, em vez de o agricultor só o descobrir na simulação (os vendáveis primeiro).
+    const sellability = (v: (typeof matched)[number]): { sellable: boolean; notSellableReason: string | null } => {
+      if (!farm) return { sellable: true, notSellableReason: null };
+      try {
+        const cfg = this.climateData.resolveProductConfig(v.configJson as unknown as ProductSchemaConfig, farm.pixelId);
+        const series = this.climateData.getSeasonSeriesForQuote(farm.pixelId, farm.province, v.product.code, cfg);
+        const pricing = calculatePremium(
+          cfg,
+          historicalPayoutPcts(cfg, series),
+          String(cfg.maxCapitalKz ?? cfg.minCapitalKz ?? '100000'),
+          undefined,
+          { seriesFilledBySatellite: seriesFilledBySatellite(series) },
+        );
+        return pricing.sellable
+          ? { sellable: true, notSellableReason: null }
+          : {
+              sellable: false,
+              notSellableReason: `Ainda não há seguro de ${cfg.inametParams?.crop ?? 'esta cultura'} nesta zona: aqui ${cfg.windows?.[0]?.direction === 'EXCESSO' ? 'a chuva a mais' : 'a seca'} é frequente demais para um preço justo.`,
+            };
+      } catch {
+        // Sem série ou configuração por resolver: a simulação dá o erro certo; aqui não se esconde nada.
+        return { sellable: true, notSellableReason: null };
+      }
+    };
+    const rows = matched.map((v) => ({ v, ...sellability(v) }));
+    rows.sort((a, b) => Number(b.sellable) - Number(a.sellable));
+
+    return rows.map(({ v, sellable, notSellableReason }) => {
       const cfg = v.configJson as unknown as ProductSchemaConfig;
       return {
+        sellable,
+        notSellableReason,
         productId: v.productId,
         productVersionId: v.id,
         code: v.product.code,
