@@ -132,6 +132,8 @@ Notas de segurança:
 
 ## 4. Declaração de Componentes Pré-Existentes, Licenças OSS e Fontes de Dados
 
+**Licença do código:** MIT (ficheiro [`LICENSE`](LICENSE)). Os dados de terceiros (em particular as séries INAMET, de uso exclusivo do Hackathon) mantêm as suas licenças e não estão cobertos pela MIT.
+
 *(Conformidade com o Regulamento do Hackathon §4.2, §4.3, §4.7, §5.1 e Condição Eliminatória #6)*
 
 ### 4.1 Código Desenvolvido no Hackathon e Componentes Pré-Existentes

@@ -170,7 +170,7 @@ export class UssdService {
 
     if (text === '1') {
       return sanitizeUssdResponse(
-        'CON Escolha capital (Massango):\n1. 50 000 Kz\n2. 100 000 Kz\n0. Sair',
+        'CON Escolha capital (Milho, Cela):\n1. 50 000 Kz\n2. 100 000 Kz\n0. Sair',
       );
     }
 

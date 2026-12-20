@@ -2786,11 +2786,11 @@
         "properties": {
           "code": {
             "type": "string",
-            "example": "PROD_B_HUILA"
+            "example": "IB-MANDIOCA"
           },
           "name": {
             "type": "string",
-            "example": "Seguro Milho Excesso Huíla"
+            "example": "Seguro de Cheias — Mandioca (Icolo e Bengo)"
           },
           "isPilot": {
             "type": "boolean",

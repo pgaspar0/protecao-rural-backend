@@ -554,18 +554,20 @@ async function main(): Promise<void> {
     },
   };
 
+  // Produto antigo da Huíla: fica na base (apólices e auditoria antigas), mas fora do catálogo.
+  // A cobertura actual é só Cuanza Sul (CS-*) e Icolo e Bengo (IB-*).
   const productB = await prisma.product.upsert({
     where: { code: 'PROD_B_EXCESSO' },
     update: {
       name: 'Seguro Paramétrico de Excesso de Chuva — Huíla',
       isPilot: false,
-      active: true,
+      active: false,
     },
     create: {
       code: 'PROD_B_EXCESSO',
       name: 'Seguro Paramétrico de Excesso de Chuva — Huíla',
       isPilot: false,
-      active: true,
+      active: false,
     },
   });
 

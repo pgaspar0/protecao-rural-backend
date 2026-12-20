@@ -28,12 +28,12 @@ export class CreateProductVersionDto {
 }
 
 export class CreateProductDto {
-  @ApiProperty({ example: 'PROD_B_HUILA' })
+  @ApiProperty({ example: 'IB-MANDIOCA' })
   @IsString()
   @IsNotEmpty()
   code!: string;
 
-  @ApiProperty({ example: 'Seguro Milho Excesso Huíla' })
+  @ApiProperty({ example: 'Seguro de Cheias — Mandioca (Icolo e Bengo)' })
   @IsString()
   @IsNotEmpty()
   name!: string;
