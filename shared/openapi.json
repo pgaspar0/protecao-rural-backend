@@ -2919,6 +2919,17 @@
             "type": "string",
             "format": "uuid"
           },
+          "topic": {
+            "type": "string",
+            "enum": [
+              "PAGAMENTO",
+              "CHUVA_MEDIDA",
+              "DADOS_DA_LAVRA",
+              "APOLICE",
+              "OUTRO"
+            ],
+            "default": "OUTRO"
+          },
           "description": {
             "type": "string",
             "example": "Perdi a colheita na minha lavra e não recebi."
@@ -3206,6 +3217,11 @@
             "type": "string",
             "description": "Justificação obrigatória validada em OpsService (RN-81)",
             "example": "Confirmação física ERA5-Land consistente com stress vegetativo."
+          },
+          "clientReply": {
+            "type": "string",
+            "description": "Resposta para o cliente, em linguagem simples (RN-89). Obrigatória ao APROVAR ou RECUSAR uma RECLAMACAO (RN-83).",
+            "example": "Verificámos a chuva medida na sua lavra: ficou acima do mínimo para receber, por isso não há pagamento."
           },
           "deadlineAt": {
             "type": "string",

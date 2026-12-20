@@ -64,14 +64,12 @@
 
 ---
 
-## 4. Casos de Referência Obrigatórios (Produto A · `C = 100 000 Kz`, `T = 310 mm`, `E = 185 mm`)
+## 4. Casos de Referência Obrigatórios (`C = 100 000 Kz`)
 
-Qualquer alteração ao motor tem de passar estes valores exactamente ao Kwanza:
-- `2010/11` (`R = 724.0 mm`): `0 Kz` (`0%`, não activa)
-- `2012/13` (`R = 261.4 mm`): `38 880 Kz` (`100 000 × (310 - 261.4) / 125 = 38 880`)
-- `2018/19` (`R = 195.3 mm`): `91 760 Kz` (`100 000 × (310 - 195.3) / 125 = 91 760`)
-- Limite de saída (`R = 185.0 mm` ou `120.0 mm`): `100 000 Kz` (`100%`)
-- Truncagem (`R = 309.9 mm`): `100 000 × 0.1 / 125 = 80 Kz` (`ROUND_DOWN`)
+Qualquer alteração ao motor, ao seed ou à cache tem de passar estes valores exactamente ao Kwanza (testes em `api/test/` e `data/pipeline/tests/`):
+- **CS-MILHO, Cela EEAC** (normal `737,0 mm`, limites `552,75 / 442,20 / 331,65 mm`): prémio `7 143 Kz` (`7,14%`; agricultor `2 858`, subsídio `4 285`) · `1999/00` (`R = 743,4 mm`) → `0 Kz` · `2016/17` (`R = 445,1 mm`, `I = 60,39%`) → `25 000 Kz` · `R = 250 mm` (`33,92%`) → `100 000 Kz`.
+- **IB-*, Quiminha** (normal `289,7 mm`, limites `405,58 / 463,52 / 521,46 mm`): `300 mm` → `0 Kz` · `405,5 mm` (`139,97%`) → `0 Kz` · `405,6 mm` (`140,01%`) → `25 000 Kz` · `530 mm` (`182,95%`) → `100 000 Kz`.
+- Indemnização com `ROUND_DOWN` só no total final (ex.: `25 000,9 Kz → 25 000 Kz`).
 
 ---
 

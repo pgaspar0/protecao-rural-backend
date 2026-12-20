@@ -137,7 +137,7 @@ Todas sob `/api/v1` (`app.setGlobalPrefix`), JSON, autenticação Bearer (JWT). 
 |---|---|---|---|---|---|
 | GET | `/ops/exceptions?reason=` | Fila de excepções (dados insuficientes, fonte indisponível, conflito, limite de carteira, reclamação, **segunda opinião**) | O | 10 | P0 |
 | GET | `/ops/exceptions/{id}` | Caso com evidências de cada fonte | O | 10 | P0 |
-| POST | `/ops/exceptions/{id}/decision` | Aprovar (fonte escolhida) / recusar / aguardar (prazo); justificação obrigatória (RN-81, RN-82) | O | 10 | P0 |
+| POST | `/ops/exceptions/{id}/decision` | Aprovar (fonte escolhida) / recusar / aguardar (prazo); justificação obrigatória (RN-81, RN-82); numa RECLAMACAO, `clientReply` em linguagem simples obrigatório para aprovar ou recusar (RN-83) | O | 10 | P0 |
 
 ### 2.5 Modo demonstração (só com `DEMO_MODE=true`)
 

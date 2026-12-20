@@ -100,8 +100,10 @@ Decidimos recomeçar com **duas províncias novas**: Cuanza Sul e Icolo e Bengo.
 | IB-CITRINOS | Citrinos |
 
 **Tarefas:**
-1. [ ] **As 8 variáveis do INAMET** para cada cultura, como acima. Explicar porque o período é fixo (cultura perene).
-2. [ ] **Período de cobertura.** A zona R1 tem duas chuvas e uma pausa seca a meio (a «pequena estiagem»), por isso a janela de Dezembro a Março do Cunene **não serve**. Escolher o período das cheias com os dados do Walter.
+1. [x] **As 8 variáveis do INAMET** para cada cultura, como acima. Explicar porque o período é fixo (cultura perene).
+   - Feito no seed (`inametParams` de IB-MANDIOCA, IB-BANANA, IB-CITRINOS).
+2. [x] **Período de cobertura.** A zona R1 tem duas chuvas e uma pausa seca a meio (a «pequena estiagem»), por isso a janela de Dezembro a Março do Cunene **não serve**. Escolher o período das cheias com os dados do Walter.
+   - Feito (provisório): **1/3–30/4** (`CHEIAS_MAR_ABR`), os dois meses seguidos mais chuvosos nas duas estações (Quiminha: Mar 117, Abr 172 mm). O pipeline volta a verificá-lo a cada execução. Falta confirmar com o INAMET.
 3. [x] **Tabela A.5 do excesso:** acima de 140–160% → 25%, 160–180% → 50%, acima de 180% → 100%. Verificar os limites exactos 140, 160 e 180 (R28).
    - Feito em `shared/engine/annex-a5.ts`. Uma janela com `indexBasis: 'PERCENT_OF_NORMAL'`, `normalMm` e `indexTiers` usa a tabela; as janelas em mm (Produto A) ficam iguais.
    - **Regra assumida para os limites exactos:** o limite fica no escalão que paga menos (I = 140,0% → 0%; 140,1% → 25%; 160,0% → 25%). Na seca é ao contrário (I = 75,0% → 0%; 74,9% → 25%). **Confirmar com o texto do R28.**
@@ -110,11 +112,13 @@ Decidimos recomeçar com **duas províncias novas**: Cuanza Sul e Icolo e Bengo.
 4. [x] **Conflito entre fontes em p.p. de I (R35, R42):** se as duas fontes diferirem 10 p.p. ou mais, não há pagamento automático e o caso vai ao Operador com o motivo. Hoje `detectStrictConflictRn36` só vê lados opostos do limite em mm.
    - Feito: `detectIndexConflictPp` no motor; a avaliação final da API usa-o nas janelas em % da normal (tolerância `sourceConflictPp`, por omissão 10). A excepção `CONFLITO_FONTES` leva os dois I, a diferença em p.p. e a regra R35. As janelas em mm continuam com a regra antiga.
 5. [ ] **Adiantamento desligável:** campo no produto, desligado por omissão. Hoje `evaluateEarlyAdvance` corre sempre.
-   - Verificado: a API já só corre o adiantamento com `earlyPayout.enabled: true` no produto. Falta pôr `enabled: false` nos produtos novos do seed e o ecrã do gestor para o ligar.
+   - Verificado: a API já só corre o adiantamento com `earlyPayout.enabled: true` no produto. Os produtos CS-* e IB-* do seed já vêm com `enabled: false`. Falta o ecrã do gestor para o ligar.
    - Numa janela em % da normal o adiantamento passa a usar a tabela A.5 (antes lia os limites em mm).
 6. [ ] **Excesso antes do fim (R31):** pode decidir-se com dados consolidados; se depois subir de nível, paga só a diferença.
    - Feito no motor: com um valor já pago, `evaluateWindow` paga só a diferença e regista R31. Falta na API a decisão a meio da época com dados consolidados.
-7. [ ] **Calibração, seed e teste**, como o Carlos.
+7. [x] **Calibração, seed e teste**, como o Carlos.
+   - Feito: `data/pipeline/build_icolo_bengo.py` gera `data/cache/icolo_bengo_inamet_1991_2025.json` (SHA-256 no manifesto). Quiminha: normal 289,7 mm, 3 cheias em 35 épocas, PE 2,86%, σ 9,95%, taxa **7,79%**. Zango: normal 257,3 mm, taxa **10,18%**. As duas vendem.
+   - Testes: `api/test/icolo-bengo.e2e-spec.ts` (9 casos com números à mão) e `data/pipeline/tests/test_pipeline.py`.
 
 ## Comum a todos
 
@@ -122,6 +126,7 @@ Decidimos recomeçar com **duas províncias novas**: Cuanza Sul e Icolo e Bengo.
   - **Impostos e prémio mínimo: 0 até a NOSSA confirmar.** Não inventar.
 - **Capital (R5):** custo de produção/ha × área. Falta saber **quem nos dá o custo por hectare** de cada cultura. Não inventar.
 - **Seca só no fim + 10 dias (R30).** Durante a época, o índice é só estado provisório e não gera pagamento (R29).
+  - Feito na API: numa apólice de produção, a decisão final antes do fim da janela + 10 dias não sai; fica `EVALUATION_WAITING_WINDOW_END` na auditoria (RN-50). Vale para a seca e para as cheias.
 - **Dinheiro:** `decimal.js`, Kz inteiros, arredondamento por defeito.
 
 ## Ordem
@@ -162,7 +167,7 @@ Os três começam ao mesmo tempo.
 
 ## Primeira remessa de dados (19/12, `data/wherehouse.zip`)
 
-Cuanza Sul, chuva diária 1991–2025 em 5 pontos: Calulo, Cela Bambuca, Cela EEAC, Gabela e Mussende. Ainda **não** há dados de Icolo e Bengo.
+Cuanza Sul, chuva diária 1991–2025 em 5 pontos: Calulo, Cela Bambuca, Cela EEAC, Gabela e Mussende.
 
 - Sem dias em falta, sem negativos e nada acima de 300 mm/dia (R39–R40).
 - **Calulo está errado até Junho de 2023:** a chuva cai de Junho a Setembro (Agosto 216 mm, Janeiro 3 mm), ao contrário das outras 4 estações. Comparado com a NASA POWER, coincide com a chuva a **10° Norte** (correlação mensal 0,84) e é oposto à de Calulo a 10° Sul (−0,50). A partir de Julho de 2023 a série passa a ter a forma certa. Na coluna `Location` aparece «Caculo» em vez de Calulo. **Não usar Calulo até ser corrigido.**
@@ -184,11 +189,34 @@ Cuanza Sul, chuva diária 1991–2025 em 5 pontos: Calulo, Cela Bambuca, Cela EE
 - Com a série errada de Calulo o normal da seca dá 1,1 mm e o produto pagaria em quase metade das épocas: um erro de dados destes passa a preço. O pipeline deve recusar um ponto cujo normal da época de chuvas seja absurdo.
 - **Conflito entre fontes:** entre Cela EEAC e Cela Bambuca (≈19 km), as fontes diferem 10 p.p. ou mais em 14 de 32 épocas, mas em 13 dessas nenhuma pagaria. Por isso o caso só vai ao Operador quando, além do conflito, pelo menos uma fonte paga; e cada fonte compara-se com o seu próprio normal (`confirmationNormalMm`). **Confirmar esta leitura do R35.**
 
+## Segunda remessa de dados (20/12, `data/warehouse.zip`): Icolo e Bengo
+
+Chuva diária 1991–2025 das estações INAMET de **Quiminha** (Catete, −9,055 / 13,756) e **Zango** (−9,076 / 13,422), num só ficheiro, com agregados anuais e mensais. Ficheiros originais em `data/datasets/icolo-bengo-inamet/`.
+
+- Sem dias em falta, sem negativos e nada acima de 300 mm/dia (R39–R40).
+- Zango fica no limite com Viana.
+- Integração: estações `AO-ICB-QUIMINHA` e `AO-ICB-ZANGO` (lavra até 20 km), província «Icolo e Bengo» (R1), produtos IB-* no seed. A comparação de fontes fica `PENDENTE` até haver ERA5-Land nestas estações. Detalhe em `docs/04-dados-calibracao-e-comparacao-fontes.md`, secção 7.
+
+## Duas implementações da tabela A.5 (a unificar)
+
+Depois de juntar `master` e `feat/dados-reais-operador` em `feat/cuanza-sul` (20/12), o motor tem dois caminhos para o mesmo Anexo A.5. A tabela de escalões é uma só (`shared/engine/annex-a5.ts`, com `SEVERA` no escalão de 100%).
+
+| | `pctOfNormal` (produtos CS-* e IB-* do seed) | `indexBasis: 'PERCENT_OF_NORMAL'` (Victor) |
+|---|---|---|
+| Como decide | converte os limites em mm com a normal da estação (2 casas) e compara a chuva R | calcula I = 100 × R ÷ N com 1 casa e compara I |
+| Fontes em desacordo | regra antiga em mm (δ = 10% da normal, RN-36) | p.p. de I (R35), só se alguma fonte pagar |
+
+- **Os dois dão resultados diferentes mesmo junto ao limite.** Quiminha com 405,6 mm: I = 140,01%. O primeiro paga 25%; o segundo arredonda para 140,0% e não paga. Os testes E2E seguem o primeiro.
+- **A regra do conflito em p.p. (R35) ainda não se aplica aos produtos do seed**, porque as janelas deles chegam ao motor já convertidas em mm.
+- Decidir com o texto do R28 (arredondar I antes de comparar, ou não) e passar os produtos para um só caminho.
+
 ## Perguntas em aberto
 
 - [ ] Lista oficial dos municípios (divisão de 2024) do Cuanza Sul e de Icolo e Bengo.
 - [ ] Custo de produção por hectare de cada cultura (para o capital, R5).
 - [ ] Impostos e prémio mínimo da NOSSA (R17, R19).
 - [ ] Datas reais das campanhas do feijão (1.ª e 2.ª épocas) no Cuanza Sul.
-- [ ] Período das cheias em Icolo e Bengo.
+- [ ] Período das cheias em Icolo e Bengo: usamos 1/3–30/4 pelos dados; falta a confirmação do INAMET.
+- [ ] ERA5-Land (ou outra 2.ª fonte) para Quiminha e Zango.
+- [ ] Arredondar I a 1 casa antes de comparar com o limite? (ver «Duas implementações da tabela A.5»)
 - [ ] Texto do R28: o limite exacto (140, 160, 180 / 75, 60, 45) fica no escalão que paga menos ou no que paga mais?
