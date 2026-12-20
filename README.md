@@ -21,6 +21,21 @@ Plataforma modular e configurável de seguro paramétrico agrícola desenvolvida
 - **Índice (Anexo A.5, excesso):** `I > 140%` → 25% · `I > 160%` → 50% · `I > 180%` → 100% (limites estritos). Normal e limites em mm por estação (`data/cache/icolo_bengo_inamet_1991_2025.json`, gerada por `data/pipeline/build_icolo_bengo.py`).
 - **Caso de referência (Quiminha, `C = 100 000 Kz`):** 35 épocas, normal `289,7 mm`, limites `405,58 / 463,52 / 521,46 mm`, 3 cheias → PE `2,86%`, σ `9,95%`, taxa `7,79%` (vende). Zango: normal `257,3 mm`, taxa `10,18%`. Decisão a 10/5 (fim + 10 dias).
 
+### Chuva esperada até ao fim da época (API de previsão da equipa, `RN-85`)
+- **Origem:** *Cuanza-Sul Precipitation API* (FastAPI + RandomForest treinado com 2010–2025), feita por Water Santana para a equipa. Rotas: `/health`, `/provinces`, `/stations`, `/predict` (estação, mês, altitude → chuva esperada do mês em mm).
+- **Só informa, nunca decide (`RN-85`):** a projecção é *chuva medida + chuva esperada nos dias que faltam*. Nunca entra no cálculo de prémios, pagamentos ou pedidos de pagamento (`decidesPayment: false`).
+- **Sem chamadas em tempo real:** a API do backend lê um retrato versionado, `data/ml/rain_outlook_cuanza_sul.json`. Assim a demonstração funciona offline e a fronteira `api/` ↔ `data/` mantém-se.
+- **Gerar o retrato** (a partir da raiz; URL por omissão em `RAIN_OUTLOOK_API_URL` ou `http://212.85.1.223:3007`):
+  ```
+  python -I data/pipeline/fetch_rain_outlook.py [URL_BASE]
+  ```
+- **Formato do retrato:**
+  - Campos de topo: `schemaVersion`, `kind: RAIN_OUTLOOK`, `generatedAtUtc`, `decidesPayment: false`, `rule: RN-85`, `source` (nome, autor, modelo, período de treino, limitação), `comparedWith` (cache INAMET e o seu SHA-256).
+  - `stations[<pixelId>]`: `apiStation`, `altitudeM`, `monthlyExpectedMm` (`"1"`–`"12"`, em texto decimal), `peakMonth`, `responseSha256ByMonth` (o SHA-256 de cada resposta da API) e `agreementWithInametNormal` por janela. Exemplo: em Cela EEAC, o modelo dá 684,8 mm em Nov–Mar, 92,92% da normal INAMET de 737,0 mm; a diferença é corrigida por um factor de viés por janela.
+  - `excludedStations`: estações com sazonalidade invertida (pico em Maio–Setembro), hoje o Calulo.
+- **Rotas do backend:** `GET /policies/:id/rain-outlook` (cliente), `GET /admin/portfolio/rain-outlook` e `GET /admin/sources/rain-outlook` (gestor).
+- **Limitação:** o modelo não usa dados do ano em curso. Dá a chuva típica de cada mês, não uma previsão sazonal. Ainda não cobre o Icolo e Bengo.
+
 ### Plataforma Genérica Configurável
 Região, cultura, calendário agrícola, direcção do risco (`SECA`, `EXCESSO`, `AMBOS`), janelas, modo de curva (`LINEAR` ou `ESCALOES`) e modelo de liquidação (`PARAMETRIC_AUTOMATIC`, `HYBRID_REMOTE_SENSING`, `TRADITIONAL_INDEMNITY`) são **configuração versionada de produto** (`ProductVersion`), sem código rígido. Inclui o **Produto B (`PROD_B_EXCESSO`)** configurável via Product Studio (ex.: Milho · Excesso de Chuva · Huíla/Benguela).
 
