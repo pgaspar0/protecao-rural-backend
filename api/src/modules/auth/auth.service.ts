@@ -16,8 +16,8 @@ import {
 import { LoginDto, OtpRequestDto, OtpVerifyDto } from './dto/auth.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { RegisterDto } from './dto/register.dto';
-import { TelcoSmsService } from '@/common/telco-sms/telco-sms.service';
-import { ResendService } from '@/common/resend/resend.service';
+import { TelcoSmsService } from '../../common/telco-sms/telco-sms.service';
+import { ResendService } from '../../common/resend/resend.service';
 
 export interface SanitizedUser {
   id: string;
@@ -178,7 +178,7 @@ export class AuthService {
       throw error;
     }
 
-    this.resendService.sendEmail(created.email!, `Conta criada com sucesso. Bem-vindo a Nossa Protecção Rural, ${created.name}!`);
+    void this.resendService.sendEmail(created.email!, `Conta criada com sucesso. Bem-vindo a Nossa Protecção Rural, ${created.name}!`);
 
     return { user: this.sanitizeUser(created) };
   }
@@ -207,9 +207,9 @@ export class AuthService {
 
     const otpResult = await this.authExternalPort.requestOtp(phone);
     const summaryText = `O seu código de acesso à NOSSA Protecção Rural é ${otpResult.otpCode}. Válido por 10 minutos.`;
-    console.log('Debug OTP:', { otpCode: otpResult.otpCode, reference: otpResult.reference });
-    this.telcoSmsService.sendSms(phone, summaryText);
     assertPlainLanguage(summaryText);
+    // Nunca escrever o código no log (eliminatória 8). O envio real não bloqueia nem falha o pedido.
+    void this.telcoSmsService.sendSms(phone, summaryText);
 
     await this.notificationExternalPort.dispatchNotification({
       userId: user.id,
