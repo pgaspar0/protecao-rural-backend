@@ -1289,8 +1289,13 @@ export class EvaluationService {
                   confirmationRainfallMm,
                   windowCfg.normalMm,
                   windowCfg.sourceConflictPp,
+                  {
+                    confirmationNormalMm: windowCfg.confirmationNormalMm,
+                    direction: windowCfg.direction === 'AMBOS' ? undefined : windowCfg.direction,
+                    tiers: windowCfg.indexTiers,
+                  },
                 );
-                if (indexConflict.conflict) {
+                if (indexConflict.requiresOperator) {
                   hasConflict = true;
                 }
               } else if (
@@ -1317,7 +1322,7 @@ export class EvaluationService {
         const ruleCodesApplied = [...evalRes.ruleCodesApplied, 'RN-96'];
         if (hasConflict) {
           ruleCodesApplied.push('RN-36');
-          if (indexConflict?.conflict) {
+          if (indexConflict?.requiresOperator) {
             ruleCodesApplied.push('R35');
           }
         }
@@ -1507,6 +1512,8 @@ export class EvaluationService {
                     confirmationIndexPct: indexConflict.confirmationIndexPct,
                     differencePp: indexConflict.differencePp,
                     thresholdPp: indexConflict.thresholdPp,
+                    decisionPayoutPct: indexConflict.decisionPayoutPct ?? null,
+                    confirmationPayoutPct: indexConflict.confirmationPayoutPct ?? null,
                   }
                 : {}),
             },

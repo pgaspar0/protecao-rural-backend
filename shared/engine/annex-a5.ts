@@ -44,11 +44,28 @@ export interface IndexTierOutcome {
 }
 
 export interface IndexConflictResult {
+  /** As fontes diferem thresholdPp ou mais. */
   conflict: boolean;
+  /**
+   * Vai ao Operador (R36): há conflito E pelo menos uma das fontes paga. Se nenhuma paga, não há
+   * dinheiro a decidir e a decisão «sem pagamento» é automática. Sem tabela, é igual a `conflict`.
+   */
+  requiresOperator: boolean;
   decisionIndexPct: string;
   confirmationIndexPct: string;
   differencePp: string;
   thresholdPp: string;
+  /** Só quando se passa a tabela: o escalão que cada fonte pagaria. */
+  decisionPayoutPct?: string;
+  confirmationPayoutPct?: string;
+}
+
+export interface IndexConflictOptions {
+  /** Normal da fonte de confirmação (ex.: ERA5-Land). Por omissão, o mesmo normal da decisão. */
+  confirmationNormalMm?: string;
+  /** Com direcção e tabela, o resultado diz se a diferença mexe no pagamento. */
+  direction?: 'SECA' | 'EXCESSO';
+  tiers?: readonly IndexTier[];
 }
 
 function dec(value: string, field: string, rule: string): Decimal {
@@ -178,27 +195,51 @@ export function tierLimitsInMm(
 
 /**
  * R35/R42: as duas fontes (decisão e confirmação) discordam quando os seus índices I
- * diferem 10 p.p. ou mais. Nesse caso não há pagamento automático: vai ao Operador (R36).
- * Os dois I são arredondados como em computeIndexPct antes da diferença.
+ * diferem 10 p.p. ou mais. Cada fonte compara-se com o seu próprio normal, porque o CHIRPS e o
+ * ERA5-Land têm desvios diferentes. Os dois I são arredondados como em computeIndexPct.
+ *
+ * Só vai ao Operador (R36) quando, além do conflito, pelo menos uma fonte paga: com dados reais do
+ * Cuanza Sul, 13 de 14 conflitos eram «nenhuma fonte paga» e iriam ao Operador sem nada a decidir.
  */
 export function detectIndexConflictPp(
   decisionRainfallMm: string,
   confirmationRainfallMm: string,
   normalMm: string,
   thresholdPp: string = ANNEX_SOURCE_CONFLICT_PP,
+  options: IndexConflictOptions = {},
 ): IndexConflictResult {
   const threshold = dec(thresholdPp, 'thresholdPp', 'R35');
   if (threshold.lte(ZERO)) {
     throw new EngineRuleError('CONFIG_INVALIDA', 'A tolerância entre fontes tem de ser positiva.', 'R35');
   }
   const iDecision = new Decimal(computeIndexPct(decisionRainfallMm, normalMm));
-  const iConfirmation = new Decimal(computeIndexPct(confirmationRainfallMm, normalMm));
+  const iConfirmation = new Decimal(
+    computeIndexPct(confirmationRainfallMm, options.confirmationNormalMm ?? normalMm),
+  );
   const difference = iDecision.minus(iConfirmation).abs();
-  return {
-    conflict: difference.gte(threshold),
+  const conflict = difference.gte(threshold);
+
+  const base = {
+    conflict,
     decisionIndexPct: iDecision.toFixed(1),
     confirmationIndexPct: iConfirmation.toFixed(1),
     differencePp: difference.toFixed(1),
     thresholdPp: threshold.toString(),
+  };
+  if (!options.direction || !options.tiers) {
+    return { ...base, requiresOperator: conflict };
+  }
+  const decisionPayoutPct = evaluateIndexTier(base.decisionIndexPct, options.direction, options.tiers).payoutPct;
+  const confirmationPayoutPct = evaluateIndexTier(
+    base.confirmationIndexPct,
+    options.direction,
+    options.tiers,
+  ).payoutPct;
+  const somebodyPays = decisionPayoutPct !== '0' || confirmationPayoutPct !== '0';
+  return {
+    ...base,
+    requiresOperator: conflict && somebodyPays,
+    decisionPayoutPct,
+    confirmationPayoutPct,
   };
 }

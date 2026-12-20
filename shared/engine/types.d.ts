@@ -47,6 +47,7 @@ export interface ProductWindowConfig {
     indexBasis?: IndexBasis;
     indexTiers?: IndexTier[];
     sourceConflictPp?: string;
+    confirmationNormalMm?: string;
 }
 export declare const PCT_OF_NORMAL_PLACEHOLDER = "POR_LOCALIZACAO";
 export type PctOfNormalTier = IndexTier;

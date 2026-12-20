@@ -6,6 +6,7 @@ import {
   IsArray,
   IsBoolean,
   IsEnum,
+  IsIn,
   IsInt,
   IsNotEmpty,
   IsOptional,
@@ -33,10 +34,19 @@ export class PayPremiumDto {
   channel?: PaymentChannel;
 }
 
+/** Tema da reclamação: ajuda o Operador a juntar o contexto certo sem procurar à mão (RN-83). */
+export const COMPLAINT_TOPICS = ['PAGAMENTO', 'CHUVA_MEDIDA', 'DADOS_DA_LAVRA', 'APOLICE', 'OUTRO'] as const;
+export type ComplaintTopic = (typeof COMPLAINT_TOPICS)[number];
+
 export class CreateComplaintDto {
   @ApiProperty({ format: 'uuid' })
   @IsUUID()
   policyId!: string;
+
+  @ApiPropertyOptional({ enum: COMPLAINT_TOPICS, default: 'OUTRO' })
+  @IsOptional()
+  @IsIn(COMPLAINT_TOPICS)
+  topic?: ComplaintTopic;
 
   @ApiProperty({ example: 'Perdi a colheita na minha lavra e não recebi.' })
   @IsString()

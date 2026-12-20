@@ -217,6 +217,72 @@ describe('OpsService', () => {
     );
   });
 
+  describe('RN-83: reclamações', () => {
+    const complaintCase = {
+      ...baseCase,
+      claimId: null,
+      reason: ExceptionReason.RECLAMACAO,
+      evidenceJson: { description: 'Não recebi o pagamento.', topic: 'PAGAMENTO' },
+    };
+    const op = { id: 'op-1', role: 'OPERATOR' as const };
+
+    beforeEach(() => {
+      prisma.exceptionCase.findUnique.mockResolvedValue(complaintCase);
+    });
+
+    it('recusa encerrar sem resposta ao cliente', async () => {
+      await expect(
+        service.decide('exc-1', { decision: 'RECUSAR', justification: 'Pagamento já confirmado.' }, op),
+      ).rejects.toMatchObject({ code: 'CLIENT_REPLY_REQUIRED', rule: 'RN-83' });
+    });
+
+    it('recusa resposta com termos técnicos proibidos (RN-89)', async () => {
+      await expect(
+        service.decide(
+          'exc-1',
+          {
+            decision: 'RECUSAR',
+            justification: 'Pagamento já confirmado.',
+            clientReply: 'O seu sinistro foi pago.',
+          },
+          op,
+        ),
+      ).rejects.toMatchObject({ code: 'PLAIN_LANGUAGE_VIOLATION', rule: 'RN-89' });
+    });
+
+    it('envia ao cliente a resposta escrita e grava-a na auditoria', async () => {
+      const reply = 'O pagamento de 25 000 Kz foi enviado a 12 de Abril. Confirme na sua conta Unitel Money.';
+      await service.decide(
+        'exc-1',
+        { decision: 'RECUSAR', justification: 'Ordem de pagamento CONFIRMADO.', clientReply: reply },
+        op,
+      );
+      expect(notificationsService.sendClientNotification).toHaveBeenCalledWith(
+        expect.objectContaining({
+          messageType: 'COMPLAINT_RESOLVED',
+          summaryText: `Resposta à sua reclamação sobre a apólice NS-PAR-2026-000001: ${reply}`,
+        }),
+      );
+      expect(auditService.record).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ payloadJson: expect.objectContaining({ clientReply: reply }) }),
+      );
+    });
+
+    it('AGUARDAR não precisa de resposta e avisa que ainda está em análise', async () => {
+      await service.decide(
+        'exc-1',
+        { decision: 'AGUARDAR', justification: 'Pedido de extracto ao banco.' },
+        op,
+      );
+      expect(notificationsService.sendClientNotification).toHaveBeenCalledWith(
+        expect.objectContaining({
+          summaryText: expect.stringContaining('Ainda estamos a analisar'),
+        }),
+      );
+    });
+  });
+
   it('AGUARDAR transitions case to AGUARDANDO_DADOS with deadlineAt (including date-only normalization)', async () => {
     const res = await service.decide(
       'exc-1',

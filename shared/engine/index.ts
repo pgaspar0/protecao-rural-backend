@@ -16,7 +16,7 @@ export {
   evaluateIndexTier,
   tierLimitsInMm,
 } from './annex-a5';
-export type { IndexConflictResult, IndexTierOutcome } from './annex-a5';
+export type { IndexConflictOptions, IndexConflictResult, IndexTierOutcome } from './annex-a5';
 export { calculatePremium, isSatelliteSeries } from './pricing';
 export {
   indexPctOfNormal,
